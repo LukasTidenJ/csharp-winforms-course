@@ -1,0 +1,336 @@
+# 01 — Mental model: what is actually on your screen
+
+**Goal:** you can point at every file Visual Studio generated and say what it does, and you understand the chain from your typed text to a running window. Everything later in the course hangs on this chapter. Read it twice.
+
+---
+
+## 1. Three separate things people call "C#"
+
+Beginners blur these together and then every error message is confusing. Keep them apart.
+
+```
+ ┌─────────────────────────────────────────────────────────────┐
+ │  1. C#  — the LANGUAGE                                      │
+ │     Syntax: if, for, class, int, try/catch.                 │
+ │     It is just text. It does nothing on its own.            │
+ └─────────────────────────────────────────────────────────────┘
+                              │ compiled by csc (Roslyn)
+                              ▼
+ ┌─────────────────────────────────────────────────────────────┐
+ │  2. .NET — the PLATFORM (runtime + library)                 │
+ │     • CLR    : the engine that executes your program        │
+ │     • BCL    : thousands of ready-made classes              │
+ │               (Console, List<T>, File, HttpClient, ...)     │
+ │     • WinForms : a BCL part that draws windows and controls │
+ └─────────────────────────────────────────────────────────────┘
+                              │
+                              ▼
+ ┌─────────────────────────────────────────────────────────────┐
+ │  3. Visual Studio — the TOOL                                │
+ │     Editor + designer + debugger. Optional.                 │
+ │     It does not make your program work; it makes you faster.│
+ └─────────────────────────────────────────────────────────────┘
+```
+
+So "C#.NET med Windows Forms" means: *write C# source, run it on the .NET runtime, and use WinForms classes from that runtime to draw the UI.*
+
+---
+
+## 2. What happens when you press F5
+
+This is worth knowing precisely, because it explains why your program sometimes keeps running after the window closes, and why edits sometimes "don't take".
+
+```
+  Program.cs, Form1.cs, Form1.Designer.cs
+              │
+              │  (1) BUILD  — csc compiles .cs → .exe
+              ▼
+      HelloWinForms.exe        ← a file in bin\Debug
+      contains IL (Intermediate Language), a half-compiled form
+              │
+              │  (2) START — the CLR loads the .exe
+              ▼
+      CLR reads IL and JIT-compiles each method to real
+      machine code the first time it is called
+              │
+              │  (3) RUN — Main() executes
+              ▼
+      Application.Run(new Form1())  → the message loop:
+      Windows sends messages ("mouse moved", "paint yourself",
+      "key pressed"); WinForms translates each into a C# EVENT
+      and calls your event handler, if you attached one.
+```
+
+Three consequences you will actually feel:
+
+- **You must rebuild after editing.** The `.exe` is a snapshot. Editing `.cs` and not rebuilding means you run the old program. Visual Studio rebuilds automatically on F5, so this bites mainly when you launch the `.exe` from Explorer.
+- **Your program is idle 99,99 % of the time.** It sits in the message loop waiting. All real work in a WinForms app happens *inside an event handler*, in response to a message. That is why there is no `Main` full of logic — `Main` only starts the loop.
+- **Nothing "draws the form" by itself.** `InitializeComponent()` sets properties; Windows then sends a paint message; WinForms draws. This is why setting a property at runtime (e.g. `label1.Text = "hej"`) instantly changes what you see — the setter tells Windows "invalidate, repaint".
+
+> **Vocab:** *IL* / *MSIL* = Intermediate Language, the compiler's output. *JIT* = Just-In-Time compilation, turning IL into machine code at runtime. You are not examined on JIT internals, but "C# compiles to IL which the CLR executes" is a fair exam statement, and "C# is interpreted line by line" is not.
+
+---
+
+## 3. .NET Framework vs .NET — the question you will be asked
+
+| | **.NET Framework** | **.NET** (Core / 5 / 6 / 7 / 8 / 9) |
+|---|---|---|
+| Versions | 1.0 → 4.8.1. **Dead end, frozen.** | 5, 6, 7, 8, 9... keeps moving |
+| Ships with Windows | Yes, 4.8 is built into Win10/11 | No, you install the runtime |
+| WinForms | Yes (since 1.0) | Yes, Windows-only, since .NET Core 3.0 |
+| Cross-platform | **No.** Windows only | Yes for console/web; WinForms still Windows-only |
+| Your course requires | **.NET Framework 4.6 or newer** | ❌ not accepted |
+
+Your course was written against .NET Framework because it wants WinForms, Swedish Windows, and nothing else. Use **4.7.2** and do not worry about the fact that it is old; every exam question about the platform is asking whether you know the difference, not whether you like it.
+
+**The trap:** `System.Windows.Forms` exists in *both*. So a snippet of WinForms code is valid in both. But `ApplicationConfiguration.Initialize()`, `net8.0-windows`, `System.Text.Json` by default, and top-level statements are *modern-.NET-only*. If you copy a tutorial from the internet that uses them, it will not compile in your project. When something "should work" and doesn't, check which .NET the tutorial was written for.
+
+---
+
+## 4. Solution, project, file — three nesting levels
+
+```
+HelloWinForms.sln                  ← SOLUTION: a container for 1..n projects.
+ │  (plain text; double-click opens VS. You rarely edit it.)
+ │
+ └── HelloWinForms\                ← PROJECT: one compile unit → one .exe
+     │  (folder)
+     ├── HelloWinForms.csproj      ← the project file: which files, which
+     │                               framework, which output type, which
+     │                               references. The real configuration.
+     ├── Program.cs                ← entry point: static void Main()
+     ├── Form1.cs                  ← YOUR code for the window
+     ├── Form1.Designer.cs         ← MACHINE code for the window
+     ├── Form1.resx                ← resources (images, icons) for the form
+     ├── App.config                ← runtime config (rarely touched)
+     ├── Properties\
+     │   └── AssemblyInfo.cs       ← assembly metadata: version, title
+     ├── bin\Debug\                ← build output. Generated. Ignore.
+     └── obj\                      ← intermediate build junk. Generated. Ignore.
+```
+
+**Rule:** `bin` and `obj` are disposable. Delete them whenever VS behaves strangely; they are regenerated. Never commit them to git.
+
+> **Vocab:** *Solution* = `sln`, a group of projects. *Project* = `csproj`, one program. A lab with a store and a separate test app would be one solution, two projects. For your labs, one project each is enough.
+
+---
+
+## 5. The generated code, line by line
+
+### 5.1 `Program.cs`
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace HelloWinForms
+{
+    static class Program
+    {
+        [STAThread]
+        static void Main()
+        {
+            Application.EnableVisualStyles();
+            Application.SetCompatibleTextRenderingDefault(false);
+            Application.Run(new Form1());
+        }
+    }
+}
+```
+
+| Piece | Meaning |
+|---|---|
+| `using System.Windows.Forms;` | "let me write `Form` instead of `System.Windows.Forms.Form`". A *shortcut*, not an import of code. It does not affect what gets compiled in any meaningful way. |
+| `namespace HelloWinForms { ... }` | a name box around everything in this file. Two files in the same namespace can see each other's types by short name. Your project name becomes the namespace. |
+| `static class Program` | a class that cannot be instantiated; it exists only to host `Main`. |
+| `[STAThread]` | an **attribute**: "run this thread in Single-Threaded Apartment mode". Required for clipboard, drag-drop, and common dialogs to work correctly. WinForms apps need it; deleting it causes weird COM errors later. It is boilerplate — keep it. |
+| `static void Main()` | **the entry point.** The CLR looks for exactly this signature (`Main`, `static`, returns `void` or `int`, takes no args or `string[]`) and starts there. |
+| `Application.EnableVisualStyles()` | tells Windows to draw controls with the modern themed look instead of Windows 95 grey. Delete the line and your buttons turn flat and ugly. |
+| `Application.SetCompatibleTextRenderingDefault(false)` | picks the newer text-measuring engine. Must be called before any window is created. Boilerplate. |
+| `Application.Run(new Form1())` | creates one `Form1` object and starts the **message loop**. This call does not return until the form closes. |
+
+That last line is the whole architecture in miniature: **`new Form1()`** is the object; `Application.Run` is the engine that keeps it alive and feeds it events.
+
+### 5.2 `Form1.cs` — the file you own
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.ComponentModel;
+using System.Data;
+using System.Drawing;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace HelloWinForms
+{
+    public partial class Form1 : Form
+    {
+        public Form1()
+        {
+            InitializeComponent();
+        }
+    }
+}
+```
+
+| Piece | Meaning |
+|---|---|
+| `public partial class Form1 : Form` | A **class** named `Form1`. `: Form` means **inheritance**: `Form1` *is a* `Form`, so it gets everything a window has (title bar, size, controls collection, `Close()`, ...) and adds its own. `public` = visible outside this assembly. |
+| `partial` | "this class's source is split across several files; the compiler glues them together". That is the single most important keyword in this chapter — see §5.4. |
+| `public Form1()` | the **constructor**: runs once when you do `new Form1()`. Same name as the class, no return type. |
+| `InitializeComponent();` | the call that builds the window: creates the labels and buttons, sets their positions, sizes, colours, event wiring. Its body lives in `Form1.Designer.cs`. |
+
+**Where do you add code?** Inside the class, below the constructor. That is where fields, properties, methods and event handlers go. Never between `using` lines, never outside the namespace.
+
+### 5.3 `Form1.Designer.cs` — the file you do not own
+
+Trimmed:
+
+```csharp
+namespace HelloWinForms
+{
+    partial class Form1
+    {
+        private System.ComponentModel.IContainer components = null;
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && (components != null))
+            {
+                components.Dispose();
+            }
+            base.Dispose(disposing);
+        }
+
+        private void InitializeComponent()
+        {
+            this.SuspendLayout();
+            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.ClientSize = new System.Drawing.Size(800, 450);
+            this.Name = "Form1";
+            this.Text = "Form1";
+            this.ResumeLayout(false);
+        }
+    }
+}
+```
+
+| Piece | Meaning |
+|---|---|
+| `partial class Form1` (again) | the same class as in `Form1.cs`, different half. |
+| `components` | a bag holding non-visual components (timers, dialogs) so they get disposed. |
+| `Dispose` | cleanup when the form closes. `base.Dispose` matters — it chains to `Form.Dispose`. Don't touch. |
+| `SuspendLayout()` / `ResumeLayout()` | "stop recalculating layout while I move 40 controls around, then do it once". Performance. |
+| `AutoScaleMode.Font` | scales the layout with the system font size — why your form looks right on a 125 % DPI screen. |
+| `ClientSize` | inner size in pixels, *excluding* title bar and borders. |
+| `this.Text = "Form1"` | the title bar text. |
+
+**When you drag a button in the designer, Visual Studio writes code into this file.** That is the entire trick of the WinForms designer: it is a code generator with a picture on top. Which means:
+
+> **Never hand-edit `Form1.Designer.cs`.** The designer parses this file to draw the surface. One malformed line and the designer shows an error page instead of your form, often with a useless message. If you must change something at design time, change it in the Properties panel. If you must change it at runtime, write it in `Form1.cs`.
+
+If you *do* break it: Ctrl+Z immediately, or delete the form pair and recreate. That is faster than debugging a designer file.
+
+### 5.4 `partial` — why two files, one class
+
+C# requires a class to be declared in one place... *unless* you split it with `partial`. Then the compiler merges all the pieces. So at compile time `Form1` is a single class with:
+
+- the constructor and `InitializeComponent` (from `Designer.cs`),
+- `Dispose` (from `Designer.cs`),
+- anything you add (from `Form1.cs`),
+- all the members inherited from `Form`.
+
+Why bother? Because a real form's generated code is hundreds or thousands of lines of `button1.Location = new Point(...)`. You would go insane scrolling past it to find your three lines of logic. Splitting keeps *generated* and *hand-written* code apart. Human edits and machine edits never fight over the same file.
+
+Exam-relevant: `partial` classes can be spread across files; all parts must have the same name, namespace and accessibility; they are combined at compile time.
+
+### 5.5 `Form1.resx`
+
+An XML resource file: images, icons, localised strings attached to the form. Empty until you add a background image or an icon. Safe to ignore for these labs.
+
+---
+
+## 6. Fields, properties, methods — the three words you need today
+
+You will see these constantly. Don't need full OOP yet (`docs/04` does that), just recognition.
+
+- **Field** (sv. *fält*) — a variable that lives in an object, not in a method. Declared directly in the class body. `private int count;`
+- **Property** (sv. *egenskap*) — a field with a getter/setter, so you can control access. `public int Count { get; set; }`. In the Properties window, every row you see is a property.
+- **Method** (sv. *metod*) — a named block of code you can call. `void StartLottery() { ... }`
+- **Event** (sv. *händelse*) — a method the *framework* calls, not you. `private void button1_Click(object sender, EventArgs e)`. You attach it; Windows invokes it.
+
+The distinction that matters for labs: **you call methods, Windows calls events.** A `Click` handler is never called by your code — it is called by the message loop when a message arrives.
+
+---
+
+## 7. Design time vs runtime
+
+The single biggest source of "why is my button gone" confusion.
+
+| | **Design time** | **Runtime** |
+|---|---|---|
+| When | while you drag in the designer | while the `.exe` runs |
+| Properties panel | edits the value, writes it into `Designer.cs` | not visible |
+| `new Button()` in a method | ❌ you cannot add controls by writing code in the designer | ✅ `this.Controls.Add(b);` |
+| `Text` of the form | static text | whatever you set in code |
+| Code in constructor | runs | runs, before the form is shown |
+
+Concrete: `Form1.Designer.cs` says `this.Text = "Form1";` (design time value). If in your code you write `this.Text = "Lotto";` in the constructor, it overwrites that when the object is created. If you write it *after* `Application.Run` (you can't) it's too late. **Constructor and `Load` run before the window is visible; that is your window to set initial state.**
+
+Two exceptions worth knowing now, both used in labs:
+
+- **`Form.Load` event** — fires just before the form is first shown, after the constructor. Used to populate lists from files, set focus, etc.
+- **`Form.FormClosing`** — fires when the user tries to close, and it can **cancel** the close (`e.Cancel = true`). This is exactly how Lab 3 asks "save before quitting?".
+
+---
+
+## 8. The build system, in one paragraph
+
+`HelloWinForms.csproj` is XML listing `Compile` items (your `.cs` files), `Reference` items (which BCL assemblies you use — `System.Windows.Forms`, `System.Drawing`), and `PropertyGroup` settings (`OutputType=WinExe`, `TargetFrameworkVersion=v4.7.2`). When you add a new `.cs` file via **Project → Add → Class**, VS adds it to the `.csproj`. If you create a `.cs` file *outside* VS and drop it in the folder, **it is not part of the project until you add it** — and you get the confusing `CS0246: type not found` from §6 of the setup doc. That is the real cause of that error 90 % of the time.
+
+---
+
+## 9. Mini-project (20 minutes)
+
+Still no event handlers. Just prove you understand design time vs runtime and generated vs hand-written.
+
+1. In the designer: drag a `Label` onto the form. In Properties set `Text` to `Design time`. Run. You see "Design time".
+2. Open `Form1.Designer.cs` (Solution Explorer → the little arrow next to `Form1.cs`). Find the line `label1.Text = "Design time";`. Confirm that the designer wrote it for you. **Do not edit it.**
+3. Back in `Form1.cs`, inside the constructor after `InitializeComponent();`, add:
+
+   ```csharp
+   label1.Text = "Runtime";
+   ```
+
+   Run. Now it says "Runtime". You have just proved: the constructor runs *after* the designer code, so it wins.
+
+4. Add a **field** to the class, above the constructor:
+
+   ```csharp
+   private int clicks = 0;
+   ```
+
+   Compile. Nothing visible happens — that is correct. A field is data, not UI. In `docs/06` a button click will increment it.
+
+5. **Break the designer on purpose** (then fix it): in `Form1.Designer.cs`, change `this.Text = "Form1";` to `this.Text = "Form1"` (remove the semicolon). Build → a compile error, which is the *good* outcome. Now instead change `this.ClientSize = new System.Drawing.Size(800, 450);` to `this.ClientSize = new System.Drawing.Size(800, "x");` and build. Read the error. Fix both. **Lesson:** the designer file is real code, subject to the same rules. The only thing special about it is that a GUI parser also reads it.
+
+---
+
+## 10. Gate: 5 questions
+
+Answer without scrolling up. Write your answers down, then check with me.
+
+1. What is the difference between a *solution* and a *project*, and which file is which?
+2. Why does `Form1` exist as two files, and what does `partial` do?
+3. `Application.Run(new Form1())` — what does this line do, and why does deleting it leave you with no window?
+4. You add `label1.Text = "x";` in the constructor. The designer also set `label1.Text = "y";`. Which one do you see at runtime, and why?
+5. Name one thing that makes code compile in .NET 8 but not in .NET Framework.
+
+When you have answers — right or wrong — tell me and I grade them, then we start `docs/02` (types, conversion, the `Parse`/`TryParse` trap that decides half the lab marks).

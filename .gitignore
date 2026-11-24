@@ -1,0 +1,31 @@
+# Build results
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+# Visual Studio user state
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.userprefs
+
+# Rider / VS Code
+.idea/
+.vscode/
+
+# Windows junk
+Thumbs.db
+desktop.ini
+
+# NuGet
+*.nupkg
+packages/
+
+# macOS
+.DS_Store
+
+# Test output
+[Tt]est[Rr]esult*/
