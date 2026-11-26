@@ -8,6 +8,63 @@ This is not a tour of the C# language. It is the subset of C# + WinForms that th
 
 ---
 
+## How to install and do the course
+
+### 1. Install once (~60 minutes)
+
+- **Windows 10/11**.
+- **Visual Studio 2022 Community** with the **.NET desktop development** workload and the **.NET 8 SDK** (the workload installs it).
+- **Git for Windows**.
+- **SQL Server Express LocalDB** only when you reach Ch 13; `docs/14` shows how to check and install it.
+- No Node, Python, or extra SDKs are needed.
+
+### 2. Get the repo
+
+```bash
+git clone git@github.com:LukasTidenJ/csharp-winforms-course.git
+cd csharp-winforms-course
+```
+
+If you do not use SSH, copy the HTTPS clone URL from the repository page. The course itself is Markdown — Visual Studio, VS Code, or any editor can read it.
+
+### 3. Make your first project
+
+1. Follow `docs/00` from §1.
+2. Create **`Lab1Calculator`** with the plain **Windows Forms App** template, framework **.NET 8**.
+3. Put lab projects in `labs\` — one project per lab, not one project for the whole course.
+4. Press **F5**. Then do `docs/00` §5–6: add a label and a button, cause the four deliberate errors, and fix them.
+5. Read `docs/01` once. It explains every file Visual Studio generated and what F5 actually does.
+
+### 4. Follow the daily loop
+
+For each row in the schedule below:
+
+1. **Read** only the book pages listed for that day.
+2. **Read** the matching `docs/NN` brief.
+3. **Answer** its `Exam check` questions before looking at the key.
+4. **Build** the lab milestone or the day's 20-minute drill.
+5. **Tick** the progress log at the bottom only when you can do it without notes.
+
+If the day collapses to 90 minutes: brief → drill → code. Do not try to read the book cover to cover; the schedule is the map.
+
+### 5. Do the labs
+
+- One project per lab: `Lab1Calculator`, `Lab2Lotto`, `Lab3TextEditor`, `Lab4Store`, `Lab5Warehouse`.
+- Read the lab file and turn it into a numbered requirements list **before** typing C#.
+- Hand in the project folder **without** `bin\` and `obj\`, plus a `README.txt`. Lab 4 and Lab 5 also need `report.md`.
+- Rules, deadlines, and the monkey-test script: `labs/README.md`.
+
+### 6. Prepare for the exam
+
+- Do **Mock 1, 2, 3** in order. Each is 20 questions in Swedish, 25 minutes, pass = 12/20.
+- After every mock, write each miss in `exam/weak-spots.md` and fix that concept the same day.
+- On 8 Dec, rebuild `exam/cheatsheet.md` from memory; use the filled version only to check yourself.
+- **Exam: Wednesday 9 December 2026.**
+
+**If setup fails:** read the first error, not the last. Check that the project's `TargetFramework` is `net8.0-windows` and that you did **not** pick “Windows Forms App (.NET Framework)”. Then see `docs/00` §6 and `docs/01` §3. Never edit `Form1.Designer.cs` by hand.
+
+---
+
 ## The one rule
 
 > **You write the code. I never hand you a finished method.**
