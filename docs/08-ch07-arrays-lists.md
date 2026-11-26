@@ -1,0 +1,308 @@
+# 08 — Ch 7: Arrays and lists
+
+> **Book:** Ch 7 §7.1–7.9 (pp. 391–459). Skim §7.6; skip §7.10.
+> **Time:** 3–4 h.
+> **You are done when:** you can draw what `int[] b = a;` does to memory, find the largest value in an array of negatives, and choose `T[]` vs `List<T>` with a reason.
+
+---
+
+## Read this / skip that
+
+| Section | Pages | Do |
+|---|---|---|
+| 7.1 Value types and reference types | 391–393 | **Read twice.** Two boxes, one arrow — the whole chapter in 3 pages. |
+| 7.2 Array basics | 394–405 | **Read.** Declaration, initialisation, `Length`, loops, bounds. |
+| 7.3 Files and arrays | 406–408 | **Read.** Load a file into an array; write an array to a file. |
+| 7.4 Passing arrays to methods | 409–415 | **Read.** Reference semantics in practice. |
+| 7.5 Useful array algorithms (sum, average, max/min, search) | 416–430 | **Read and type.** Max/min initialisation is exam bait. |
+| 7.6 Selection sort, binary search, `Array.Sort` | 431–437 | **Skim.** Know what they do and their preconditions; you may call `Array.Sort`. |
+| 7.7 Two-dimensional arrays | 438–447 | **Read.** `[,]`, `GetLength`, nested loops. |
+| 7.8 Jagged arrays | 448 | **Skim.** `[][]`, rows of different lengths. |
+| 7.9 `List<T>` | 449–459 | **Read.** The collection you will actually use in labs. |
+| 7.10 `ImageList` | 460–472 | **Skip.** |
+
+---
+
+## Value vs reference — the diagram you must be able to draw
+
+```
+VALUE TYPE                          REFERENCE TYPE
+int x = 42;                         int[] a = {1, 2, 3};
+┌───────────┐                       ┌───────────┐        ┌───┬───┬───┐
+│  x │  42  │                       │  a │  ●──┼───────►│ 1 │ 2 │ 3 │
+└───────────┘                       └───────────┘        └───┴───┴───┘
+the variable IS the data            the variable holds an ARROW to the data
+```
+
+```csharp
+int x = 42;
+int y = x;          // copy of the value
+y = 99;             // x is still 42
+
+int[] a = { 1, 2, 3 };
+int[] b = a;        // copy of the REFERENCE — a and b point to the SAME array
+b[0] = 99;          // a[0] is now 99 too
+```
+
+This one behaviour explains: why a method can change your array's contents, why two forms accidentally share a list, and why `List<T> b = a` is not a backup. To copy an array: `int[] b = (int[])a.Clone();` or `a.ToArray()` (LINQ) or `new List<int>(a)`.
+
+`string` is a reference type but **immutable** — every "modification" returns a new string, so it *behaves* like a value in assignments. That special case is Ch 8.
+
+---
+
+## Arrays
+
+```csharp
+// three equivalent ways
+int[] numbers = new int[5];                 // 5 elements, all 0
+int[] primes  = { 2, 3, 5, 7, 11 };         // size inferred
+int[] scores  = new int[] { 90, 80, 70 };   // explicit
+
+numbers[0] = 10;                            // 0-based: valid indexes 0..4
+int last = numbers[numbers.Length - 1];     // last element
+
+for (int i = 0; i < numbers.Length; i++)    // < Length, never <=
+    numbers[i] = i * 2;
+
+foreach (int n in numbers)                  // read-only iteration
+    lst.Items.Add(n);
+```
+
+- **Fixed size.** `new int[5]` is five forever. You cannot append.
+- **Default values:** numeric arrays `0`, `bool` `false`, `char` `'\0'`, reference arrays `null`.
+- `Length` is a **property** (no parentheses) — `numbers.Length`, not `Length()`.
+- An **uninitialised array variable** (`int[] a;` then `a[0] = 1;`) is `null` → `NullReferenceException`.
+- Out-of-bounds read/write → **`IndexOutOfRangeException`** at runtime. `a[a.Length]` is the classic off-by-one.
+- `foreach` gives you a copy of each element; assigning to the loop variable does not write back (`CS1656`).
+
+**Array literals + `Split`** (used in every file lab):
+
+```csharp
+string line = "Anna;25;Göteborg";
+string[] parts = line.Split(';');     // { "Anna", "25", "Göteborg" }
+int age = int.Parse(parts[1]);
+```
+
+**Files ↔ arrays:**
+
+```csharp
+string[] lines = File.ReadAllLines("data.txt");      // whole file, one call
+File.WriteAllLines("out.txt", lines);                // array → file
+```
+
+Both throw `FileNotFoundException` / `IOException` — guard or catch.
+
+---
+
+## The algorithms you must be able to write
+
+```csharp
+// sum and average
+int sum = 0;
+for (int i = 0; i < a.Length; i++) sum += a[i];
+double avg = (double)sum / a.Length;          // cast, or integer division bites
+
+// max — initialise with the FIRST element, not 0
+int max = a[0];
+for (int i = 1; i < a.Length; i++)
+    if (a[i] > max) max = a[i];
+
+// min — same with <
+int min = a[0];
+
+// linear search
+int found = -1;
+for (int i = 0; i < a.Length; i++)
+    if (a[i] == target) { found = i; break; }
+
+// is the array sorted?
+bool sorted = true;
+for (int i = 1; i < a.Length; i++)
+    if (a[i] < a[i - 1]) { sorted = false; break; }
+```
+
+**Why `max = a[0]` and not `0`?** With `{-5, -2, -9}` the answer is `−2`; starting at `0` returns `0`, which is not even in the array. If the array can be empty, check `Length == 0` first and define a result.
+
+**Sorting and searching built in:**
+
+```csharp
+Array.Sort(a);                       // ascending, in place
+Array.Reverse(a);                    // descending after Sort
+int idx = Array.BinarySearch(a, 7);  // requires SORTED; negative if absent
+bool has = a.Contains(7);            // LINQ, Ch 15 (or List.Contains)
+```
+
+Selection sort and binary search are in the book to teach the *idea*; in real code use `Array.Sort` / `List.Sort`. Exam may ask: "vilket krav har binär sökning?" → array must be sorted. "Vad är komplexiteten?" is beyond this course — don't chase it.
+
+---
+
+## Two-dimensional and jagged arrays
+
+```csharp
+int[,] grid = new int[3, 4];              // 3 rows, 4 columns, all 0
+grid[1, 2] = 5;                           // row 1, column 2
+
+for (int r = 0; r < grid.GetLength(0); r++)        // rows
+    for (int c = 0; c < grid.GetLength(1); c++)    // columns
+        sum += grid[r, c];
+
+int[][] jagged = new int[3][];            // rows of different lengths
+jagged[0] = new int[] { 1, 2 };
+jagged[1] = new int[] { 3, 4, 5, 6 };
+jagged[2] = new int[] { 7 };
+```
+
+- `grid.Length` = **total** elements (12), not rows. Use `GetLength(0)` / `GetLength(1)`.
+- `grid[1, 2]` is `[row, column]`. Nested `for` with `r` outer, `c` inner matches memory order and printing order.
+- Jagged `[][]`: each row is its own array; `jagged[1].Length` may differ from `jagged[0].Length`.
+
+---
+
+## `List<T>`
+
+```csharp
+List<int> numbers = new List<int>();      // empty, grows as needed
+numbers.Add(10);
+numbers.Add(20);
+numbers.Insert(0, 5);                     // {5, 10, 20}
+numbers.Remove(10);                       // by value, first match
+numbers.RemoveAt(0);                      // by index
+bool has = numbers.Contains(20);
+int idx = numbers.IndexOf(20);            // -1 if absent
+numbers.Sort();
+numbers.Clear();
+
+for (int i = 0; i < numbers.Count; i++)   // Count, not Length
+    lst.Items.Add(numbers[i]);
+
+foreach (int n in numbers)
+    lst.Items.Add(n);
+```
+
+| | `T[]` array | `List<T>` |
+|---|---|---|
+| Size | fixed at creation | grows/shrinks |
+| Size property | `Length` | `Count` |
+| Add/remove | ❌ | ✅ `Add`, `Remove`, `Insert`, `RemoveAt` |
+| Indexing | `a[i]` | `list[i]` |
+| Default | `null` until `new` | `null` until `new` |
+| Best for | fixed-size data, 2-D grids, performance | almost everything in labs |
+
+**Both are reference types.** `List<int> b = a;` aliases. `new List<int>(a)` copies.
+
+`List<T>` lives in `System.Collections.Generic` — add `using System.Collections.Generic;` at the top (the WinForms template already includes it).
+
+**Never modify a collection inside `foreach`** (`InvalidOperationException: Collection was modified`). Iterate backwards with a `for` if you must remove:
+
+```csharp
+for (int i = list.Count - 1; i >= 0; i--)
+    if (list[i] < 0) list.RemoveAt(i);
+```
+
+---
+
+## Traps
+
+1. **`<=` in an array loop.** `for (i = 0; i <= a.Length; i++)` → `IndexOutOfRangeException` on the last iteration.
+2. **`a.Length()`** — it is a property, no parentheses (`CS1061`).
+3. **Aliasing.** `int[] b = a;` then `b[0] = …` changes `a`. Not a copy.
+4. **`new int[5]` is not "empty"** — five zeroes. `Length == 5` immediately.
+5. **Uninitialised array variable.** `int[] a; a[0] = 1;` → `NullReferenceException`, not index error.
+6. **`max = 0`** fails on all-negative arrays. Start from `a[0]`.
+7. **Integer average.** `sum / a.Length` is integer division; cast one side to `double`.
+8. **Binary search on unsorted data** returns garbage (may be negative). Sort first.
+9. **`grid.Length` for rows** — it is rows × columns. `GetLength(0)`.
+10. **`List<T>` not created.** `List<int> l; l.Add(1);` → `NullReferenceException`. `new List<int>()`.
+11. **`RemoveAt` vs `Remove`.** Index vs value. `Remove(2)` removes the *value* 2, not the element at index 2.
+12. **Modifying inside `foreach`** → `InvalidOperationException`.
+13. **`foreach` variable assignment** → compile error; it is read-only.
+14. **`List<string>` holds references to strings; sorting is alphabetical by default**, but culture affects `å ä ö` ordering. `StringComparer.Ordinal` for code-point order.
+
+---
+
+## Swedish exam words
+
+| Svenska | English | Note |
+|---|---|---|
+| fält, array | array | the book says "array"; Swedish exams often "fält" |
+| element | element | |
+| index, plats | index, position | 0-based |
+| storlek, längd | size, length | `Length` |
+| värdetyp | value type | |
+| referenstyp | reference type | |
+| referens | reference | the arrow |
+| kopiera | copy | deep vs reference |
+| tilldela | assign | |
+| tvådimensionell | two-dimensional | `[,]` |
+| taggig array | jagged array | `[][]` |
+| rad, kolumn | row, column | |
+| samling | collection | `List<T>` |
+| lista | list | |
+| lägga till | add | |
+| ta bort | remove | |
+| sortera | sort | |
+| söka | search | |
+| binär sökning | binary search | requires sorted |
+| linjär sökning | linear search | |
+| utanför gränserna | out of bounds | |
+
+---
+
+## Exam check
+
+1. Vad skrivs ut?
+
+```csharp
+int[] a = { 1, 2, 3 };
+int[] b = a;
+b[1] = 99;
+Console.WriteLine(a[1]);
+```
+
+2. Vilket undantag kastas av `int[] a = new int[3]; a[3] = 5;`?
+   a) `NullReferenceException`  b) `IndexOutOfRangeException`  c) `ArgumentOutOfRangeException`  d) `FormatException`
+
+3. Vad returnerar följande för `{ -5, -2, -9 }`?
+
+```csharp
+int max = 0;
+foreach (int n in arr) if (n > max) max = n;
+```
+
+Vad borde det vara, och hur skriver man det rätt?
+
+4. Hur många element har `int[,] g = new int[3, 4];` totalt, och vad är `g.Length`? Hur får man antalet rader?
+
+5. Vilken egenskap används för antal element i en `List<int>` respektive en `int[]`?
+
+6. Vad är skillnaden mellan `list.Remove(2)` och `list.RemoveAt(2)`?
+
+7. Varför får man `InvalidOperationException` av att ta bort element i en `foreach`?
+
+---
+
+### Key
+
+1. `99` — `b` and `a` reference the same array.
+2. **b.** Index 3 is outside 0–2.
+3. `0` — wrong, because all values are negative and `max` started at 0. Correct: `int max = arr[0];` then loop from index 1.
+4. 12 total; `g.Length` is 12; rows = `g.GetLength(0)` = 3.
+5. `Count` for `List<T>`, `Length` for arrays.
+6. `Remove(2)` removes the first element whose **value** is 2; `RemoveAt(2)` removes the element at **index** 2 (the third).
+7. `foreach` enumerates a live view; changing the collection invalidates the enumerator. Use a reverse `for` loop.
+
+---
+
+## Lab link & 20-minute drill
+
+**Drill:** "Statistik" — `txtInput`, `btnAdd`, `lstNumbers`, `lblStats`, `btnClear`.
+
+- `List<int> _numbers` as a **field**.
+- Add: `TryParse`, reject duplicates if you like, add and refresh the list.
+- Stats: count, sum, average (`double`), min, max, sorted copy (`new List<int>(_numbers)` then `Sort()`).
+- Clear: `_numbers.Clear()` **and** `lstNumbers.Items.Clear()` — two different collections.
+- Then prove aliasing: add `List<int> copy = _numbers; copy.Add(999);` and refresh only `_numbers`. Explain why 999 appears.
+
+**Lab 2 (Lotto)** is due tonight: 7 unique numbers from 1–35, sorted display, a `List<int>` of draws, and duplicate rejection. This chapter is the whole lab — do the lab instead of more drills.
+
+Next: `docs/09` — Ch 8, strings. The chapter that makes the text editor possible.

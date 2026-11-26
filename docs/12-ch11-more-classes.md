@@ -1,0 +1,368 @@
+# 12 — Ch 11: More about classes
+
+> **Book:** Ch 11 §11.1–11.10 (pp. 685–742), all sections.
+> **Time:** 2–3 h.
+> **You are done when:** `lst.Items.Add(product)` shows something readable, `null` no longer crashes your form, and you can explain shallow vs deep copy with a `List` field.
+
+---
+
+## Read this / skip that
+
+| Section | Pages | Do |
+|---|---|---|
+| 11.1 Returning objects from methods | 685–687 | **Read.** Returns a reference, not a copy. |
+| 11.2 Writing a `ToString` method | 688–693 | **Read twice.** Highest exam yield per page. |
+| 11.3 Working with `null` | 694–698 | **Read.** `NullReferenceException`, `?.`, `??`. |
+| 11.4 The `this` reference | 699–702 | **Read.** Already seen in Ch 10; now `this` as an argument. |
+| 11.5 Copying objects | 703–708 | **Read.** Copy constructor, shallow vs deep. |
+| 11.6 Object initializer syntax, init-only properties | 709–713 | **Read.** `init` works in your C# 10+ project. |
+| 11.7 Mutable and immutable classes | 714–721 | **Read.** `readonly` fields, get-only properties. |
+| 11.8 Aggregation and composition | 722–730 | **Read.** "Has-a" vs "is-a". |
+| 11.9 Anonymous objects | 731–732 | **Read.** `new { ... }`, `var`. |
+| 11.10 Class collaboration | 733–741 | **Skim.** Design taste, not syntax. |
+
+---
+
+## Returning objects
+
+```csharp
+private Product CreateDefaultProduct()
+{
+    return new Product("Okänd", 0m, 0);      // returns the REFERENCE
+}
+
+Product p = CreateDefaultProduct();          // p points at the new object
+```
+
+Returning an object is cheap (a reference) and does **not** copy it. Two calls return two different objects; assigning the result twice aliases the same one. A method can also return `null` to mean "nothing found" — then the caller must check (next section).
+
+**Factory pattern in one sentence:** a method that builds and returns a configured object, so the caller does not repeat the constructor arguments. Useful in labs for "create from text fields" or "create sample data".
+
+---
+
+## `ToString` — the one override you must know
+
+```csharp
+public class Product
+{
+    public string Name { get; set; }
+    public decimal Price { get; set; }
+
+    public override string ToString()
+    {
+        return $"{Name} ({Price:C})";
+    }
+}
+```
+
+What it buys you:
+
+```csharp
+Product p = new Product { Name = "Kaffe", Price = 49.90m };
+lbl.Text = p.ToString();          // "Kaffe (49,90 kr)"
+lbl.Text = p.ToString();          // same
+lbl.Text = $"{p}";                // interpolation calls ToString()
+lstProducts.Items.Add(p);         // ListBox calls ToString() — readable rows!
+Console.WriteLine(p);             // also ToString()
+```
+
+Without the override you get the type name: `"Lab4.Product"`. That is the single most common "why does my list look wrong?" bug in the labs.
+
+- Signature must be exactly `public override string ToString()` — `override`, no parameters, returns `string`.
+- If you write `public string ToString()` without `override`, the compiler warns (`CS0114`: hides inherited member) and **interpolation still calls the base version** in some contexts. Always `override`.
+- Every class inherits `ToString` from `object` (Ch 12's inheritance in one line: `object` is the root of everything).
+- Keep it short and stable; it is for debugging/display, not for round-trip serialisation (that needs a real format).
+
+---
+
+## `null`
+
+```csharp
+Product p = null;           // no object
+// p.Name                   // NullReferenceException at runtime
+
+if (p != null)
+    lbl.Text = p.Name;
+
+lbl.Text = p?.Name ?? "inget objekt";     // null-conditional + null-coalescing
+int? maybe = p?.Quantity;                 // int? (nullable int), null if p is null
+```
+
+- `null` is a valid value for every **reference type** (`class`, `string`, arrays, `List<T>`, `Form`). Not for `int`, `double`, `bool`, `struct` — unless you use `int?` (`Nullable<int>`).
+- Calling **anything** on `null` throws `NullReferenceException` — the most common runtime error in C#. The stack trace points at the line, not the cause; the cause is an earlier missing assignment or a lookup that returned `null`.
+- `?.` (null-conditional): if the left side is null, the whole expression is null instead of throwing. `p?.Name` is `string` (or null).
+- `??` (null-coalescing): `a ?? b` gives `a` if non-null, otherwise `b`.
+- `string.IsNullOrEmpty(s)` / `IsNullOrWhiteSpace(s)` for text; `list?.Count ?? 0` for collections.
+- `null` is **not** `""` and not `0`. A `TextBox.Text` is `""` when empty, never null.
+
+---
+
+## `this`
+
+```csharp
+public class Order
+{
+    private List<OrderLine> _lines = new List<OrderLine>();
+
+    public void AddLine(OrderLine line)
+    {
+        _lines.Add(line);
+        line.Order = this;             // pass the current object
+    }
+
+    public Order Clone()
+    {
+        return new Order(this);        // pass self to the copy constructor
+    }
+}
+```
+
+- Inside an instance member, `this` is the current object.
+- Uses: disambiguate a field from a parameter (`this._name = name;`), chain constructors (`: this(...)`), pass the whole object to another method/class.
+- `this` does not exist in a `static` method. `this.Close()` on a form is the same `this` — the form object.
+
+---
+
+## Copying objects
+
+```csharp
+Product original = new Product("Kaffe", 49.90m, 1);
+Product alias    = original;              // SAME object — not a copy
+Product copy     = new Product(original); // copy constructor — new object
+
+public Product(Product other)             // copy constructor
+{
+    _name = other._name;
+    _price = other._price;
+    _quantity = other._quantity;
+}
+```
+
+**Shallow vs deep:** a copy constructor that copies a `List<OrderLine>` field by reference shares the list:
+
+```csharp
+public Order(Order other)
+{
+    _lines = other._lines;        // SHALLOW: both orders share one list — bug
+    _lines = new List<OrderLine>(other._lines);   // DEEP: independent list of the SAME line objects
+}
+```
+
+Truly deep copying also clones each `OrderLine`. For this course: know the difference, and deep-copy collections of value-like data; do not attempt recursive deep copies of object graphs.
+
+`MemberwiseClone()` gives a shallow copy automatically — rarely worth it in lab code.
+
+---
+
+## Object initializers
+
+```csharp
+Product p = new Product
+{
+    Name = "Kaffe",
+    Price = 49.90m,
+    Quantity = 10
+};
+```
+
+- Calls the **parameterless constructor**, then assigns each property. So the class needs an accessible parameterless constructor — if you only wrote `Product(string, decimal, int)`, this fails to compile.
+- Equivalent to `new Product(); p.Name = ...;` but one expression, and it works nicely inside a `List` initialiser:
+  ```csharp
+  List<Product> products = new List<Product>
+  {
+      new Product { Name = "Kaffe", Price = 49.90m },
+      new Product { Name = "Te",    Price = 39.90m }
+  };
+  ```
+- **init-only properties** (`{ get; init; }`, §11.6) can only be set in an initializer or constructor — a C# 9 feature, supported by your C# 10+ project. Use `init` when the value should be fixed after construction; use `private set` when the class itself must change it later. Both appear in the book; know what each allows.
+- `required` properties are C# 11 — not in this book, not in your exam.
+
+---
+
+## Mutable vs immutable classes
+
+```csharp
+// MUTABLE: properties can change after construction
+public class Product
+{
+    public string Name { get; set; }
+    public decimal Price { get; set; }
+}
+
+// IMMUTABLE: state fixed at construction
+public class Money
+{
+    public decimal Amount { get; }
+    public string Currency { get; }
+
+    public Money(decimal amount, string currency)
+    {
+        Amount = amount;
+        Currency = currency;
+    }
+
+    public Money Add(Money other)      // returns a NEW object
+    {
+        if (other.Currency != Currency) throw new ArgumentException("Olika valutor");
+        return new Money(Amount + other.Amount, Currency);
+    }
+}
+```
+
+- An immutable class has **get-only properties / readonly fields**, all set in the constructor, and methods that return new instances instead of mutating.
+- Benefits: safe to share, safe as dictionary keys, no accidental aliasing bugs, thread-safe by construction.
+- `string` and `DateTime` are immutable — that is why `ToUpper()`/`AddDays()` return new values (Ch 8/9).
+- **A get-only `List<T>` property is not immutable** — callers can still `Add` to the list. Truly immutable collections are out of scope; know the caveat.
+
+---
+
+## Aggregation and composition
+
+```csharp
+public class OrderLine              // "has-a" Product
+{
+    public Product Product { get; set; }
+    public int Quantity { get; set; }
+    public decimal LineTotal => Product.Price * Quantity;
+}
+
+public class Order                 // "has-many" OrderLines, "has-a" Customer
+{
+    public Customer Customer { get; set; }
+    private List<OrderLine> _lines = new List<OrderLine>();
+
+    public void Add(Product p, int qty)
+    {
+        _lines.Add(new OrderLine { Product = p, Quantity = qty });
+    }
+
+    public decimal Total
+    {
+        get
+        {
+            decimal sum = 0m;
+            foreach (OrderLine l in _lines) sum += l.LineTotal;
+            return sum;
+        }
+    }
+}
+```
+
+- **Aggregation** = one object *has* another (`Order` has a `Customer`); the parts can exist independently.
+- **Composition** = one object *owns* its parts (`Order` owns its `OrderLine`s; a line without an order is meaningless). In code both are "a field of another type"; the difference is lifecycle and intent, not syntax.
+- **Inheritance** ("is-a", Ch 12) is the other relation: `CruiseShip` *is a* `Ship`. Do not use inheritance for "has-a".
+- Class collaboration: `Order.Total` asks each line, each line asks its product. Each class knows its own job — that is the design the rubric wants.
+
+---
+
+## Anonymous objects
+
+```csharp
+var item = new { Name = "Kaffe", Price = 49.90m };
+lbl.Text = $"{item.Name}: {item.Price:C}";
+
+var list = new[]
+{
+    new { Name = "Te", Price = 39.90m },
+    new { Name = "Juice", Price = 25m }
+};
+```
+
+- The compiler generates a class with read-only properties. You must use `var` — you cannot name the type.
+- Ideal for LINQ projections (Ch 15): `select new { p.Name, p.Price }`.
+- Cannot be returned from a method typed as a class; cannot be modified after creation. Not a replacement for a model class.
+
+---
+
+## Traps
+
+1. **`ToString` without `override`.** You get `CS0114` and string interpolation may still print the type name. Always `public override string ToString()`.
+2. **`lst.Items.Add(product)` shows `Lab4.Product`.** Missing `ToString` override, or you added the object instead of a formatted string.
+3. **`null` dereference.** `p.Name` when `p` is null → `NullReferenceException`. Check, `?.`, or `??`.
+4. **`null` vs empty string.** `txtName.Text` is `""`, never null. `string.IsNullOrEmpty` covers both.
+5. **Copy constructor shallow-copies a `List`.** Both objects then share the list. `new List<T>(other._list)`.
+6. **`Product alias = original;` is not a copy.** Assignment copies the reference.
+7. **Argument-less object initializer without a parameterless constructor** (`new Product { ... }`) → compile error. With constructor arguments (`new Product("Kaffe") { ... }`) it is fine.
+8. **Assigning an `init` property after construction** → `CS8852` (“init-only property can only be assigned in an object initializer or constructor”). Set it in the initializer/constructor, or use `private set`.
+9. **`this` in a static method** → `CS0026`.
+10. **Immutable class with a public `List` property** — not immutable; callers mutate the list.
+11. **`??` precedence.** `a ?? b + c` parses as `a ?? (b + c)`; parenthesise when mixing with `+` or `?:`.
+12. **Anonymous type outside the method** — cannot declare a field/return type for it.
+
+---
+
+## Swedish exam words
+
+| Svenska | English | Note |
+|---|---|---|
+| returnera ett objekt | return an object | returns a reference |
+| textrepresentation | string representation | `ToString` |
+| åsidosätta | override | `override` |
+| noll, null | null | no object |
+| nollreferens | null reference | |
+| nollvillkorlig operator | null-conditional | `?.` |
+| nollsammanfogning | null-coalescing | `??` |
+| referera till sig själv | refer to itself | `this` |
+| kopieringskonstruktor | copy constructor | |
+| ytlig kopia | shallow copy | shares references |
+| djup kopia | deep copy | copies contents |
+| objektinitierare | object initializer | `new X { ... }` |
+| oföränderlig klass | immutable class | |
+| föränderlig klass | mutable class | |
+| aggregering | aggregation | has-a |
+| komposition | composition | owns-a |
+| anonymt objekt | anonymous object | `new { ... }` |
+| klasssamverkan | class collaboration | |
+
+---
+
+## Exam check
+
+1. Du lägger `Product`-objekt i en `ListBox` men ser bara `Lab4.Product`. Vad saknas?
+   a) en `ToString`-override  b) en konstruktor  c) `public` på klassen  d) `List<string>`
+
+2. Vad skrivs ut?
+
+```csharp
+Product p = null;
+Console.WriteLine(p?.Name ?? "saknas");
+```
+
+3. Vad är skillnaden mellan `Product b = a;` och `Product b = new Product(a);`?
+
+4. Ett objekt har ett fält `List<int> _numbers`. Kopieringskonstruktorn gör `_numbers = other._numbers;`. Vad är problemet, och hur fixar man det?
+
+5. Vilken syntax skapar ett objekt med objektinitierare?
+   a) `new Product("Kaffe") { Price = 10m }`  b) `new Product { Name = "Kaffe", Price = 10m }`  c) `Product { Name = "Kaffe" }`  d) `Product.New(Name = "Kaffe")`
+
+6. Vad betyder det att en klass är **immutable**, och ge ett exempel på en inbyggd immutable typ.
+
+7. Vad är skillnaden mellan aggregering och arv? Ge ett exempel på var.
+
+---
+
+### Key
+
+1. **a.** `ListBox` calls `ToString()`; without the override you get the type name.
+2. `saknas` — `p?.Name` is null, `??` supplies the fallback.
+3. `b = a` copies the **reference** (same object); `new Product(a)` runs the copy constructor and creates a **new** object (field values copied).
+4. Shallow copy: both objects share the same list, so changes through one appear in the other. Fix: `_numbers = new List<int>(other._numbers);` (and copy elements too if they are mutable objects).
+5. **b.** (a also works if that constructor exists, but b is the initializer form.)
+6. State cannot change after construction; methods return new instances. Examples: `string`, `DateTime`, `decimal` (a struct).
+7. Aggregation = "has-a" (`Order` has `OrderLine`s, `Car` has an `Engine`); inheritance = "is-a" (`CruiseShip` is a `Ship`). Aggregation is a field of another type; inheritance is `: BaseClass`.
+
+---
+
+## Lab link & 20-minute drill
+
+**Drill:** upgrade yesterday's `Product`:
+
+- Add `public override string ToString() => $"{Name} ({Price:C})";` and add objects directly to the `ListBox`.
+- Add a copy constructor and a `Clone()` method; prove with a `List<Product>` that the clone is independent.
+- Add `Order` + `OrderLine` (aggregation) with a `Total` property; display the order total.
+- Add a factory: `Product FromTextBoxes()` returning `null` when parsing fails, and guard the caller with `?.`/`??`.
+- Add an anonymous object projection to a second ListBox: `new { Name = p.Name, Moms = p.Price * 0.25m }`.
+
+**Lab 4 is due tonight 23:59.** It needs `ToString`, null-safe lookups, a collection of objects, and (for the higher grade) an aggregate `Order`. This drill is literally the lab's model layer.
+
+Next: `docs/13` — Ch 12. Inheritance, polymorphism, abstract classes, interfaces, and extension methods.

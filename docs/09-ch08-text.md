@@ -1,0 +1,264 @@
+# 09 — Ch 8: Text and strings
+
+> **Book:** Ch 8 §8.1–8.7 (pp. 473–524). Skim §8.8–8.9 (pp. 525–528).
+> **Time:** 2.5 h.
+> **You are done when:** you can extract a substring by position, explain why `s.ToUpper()` alone changes nothing, and know when `StringBuilder` is the right tool.
+
+---
+
+## Read this / skip that
+
+| Section | Pages | Do |
+|---|---|---|
+| 8.1 Introduction | 473 | **Skim.** One page. |
+| 8.2 String interpolation | 474–477 | **Read.** `$"{value:N2}"` replaces most concatenation. |
+| 8.3 Working with characters | 478–487 | **Read.** `char.IsDigit`, `IsLetter`, `IsWhiteSpace`, `ToUpper`/`ToLower` on a char. |
+| 8.4 Working with substrings | 488–494 | **Read twice.** `Substring(start, length)`, `IndexOf`, `LastIndexOf`, `−1`. |
+| 8.5 Manipulating strings | 495–505 | **Read and type.** `Length`, `Trim`, `Replace`, `PadLeft`/`PadRight`, `Split`. |
+| 8.6 The `StringBuilder` class | 506–513 | **Read.** Mutable text for loops. |
+| 8.7 Tokenizing strings | 518–520 | **Read.** `Split` + `foreach`. |
+| 8.8 Method chaining | 525–526 | **Skim.** Chaining is used everywhere. |
+| 8.9 `String.Format` | 527–528 | **Skim.** Older formatting style; recognise it in exam code. |
+
+---
+
+## Creating strings
+
+```csharp
+string a = "Hej";                                   // literal
+string b = "Rad 1\nRad 2";                          // \n newline, \t tab, \" quote, \\ backslash
+string path = @"C:\Users\Anna\data.txt";            // verbatim: no escapes
+string multi = @"Rad 1
+Rad 2";                                             // verbatim can span lines
+
+string name = "Anna";
+int age = 25;
+string msg = $"Hej {name}, du är {age} år.";         // interpolation (preferred)
+string msg2 = string.Format("Hej {0}, du är {1} år.", name, age);
+string msg3 = "Hej " + name + ", du är " + age + " år.";   // works, noisy
+```
+
+Interpolation formats inline: `$"{price:C}"`, `$"{ratio:P1}"`, `$"{total,10:N2}"` (width 10, right-aligned). It compiles to `string.Format`, so it is not slower in any way you can measure.
+
+**Escapes you need:** `\n` newline, `\t` tab, `\"` quote inside a string, `\\` backslash, `\'` quote in a char. `Environment.NewLine` is `\r\n` on Windows; `"\n"` is enough for TextBox and most files.
+
+---
+
+## The methods that matter
+
+```csharp
+string s = "  Hello World  ";
+
+s.Length                 // 15  (property, no parentheses)
+s.Trim()                 // "Hello World"   both ends
+s.TrimStart()            // "Hello World  "
+s.ToUpper()              // "  HELLO WORLD  "
+s.ToLower()              // "  hello world  "
+s.Contains("World")      // true
+s.StartsWith("  He")     // true
+s.EndsWith("  ")         // true
+s.IndexOf("o")           // 6   first 'o'; -1 if absent
+s.LastIndexOf("o")       // 8
+s.Substring(2, 5)        // "Hello"   start index 2, LENGTH 5
+s.Substring(8)           // "World  " from index 8 to the end
+s.Replace("World", "C#") // "  Hello C#  "   returns a NEW string
+s.Remove(2)              // "  "  (from index 2 to end)
+s.Insert(0, ">> ")       // ">>   Hello World  "
+s.PadLeft(20)            // right-aligned in width 20
+s.PadRight(20, '.')      // "  Hello World  ....."
+s.Split(' ')             // { "", "", "Hello", "World", "", "" }
+s.Split(new[] { ' ', ',' }, StringSplitOptions.RemoveEmptyEntries)  // { "Hello", "World" }
+```
+
+- **`Substring(start, length)`** — the second argument is a **length**, not an end index. `"abcdef".Substring(1, 3)` = `"bcd"`. Out-of-range → `ArgumentOutOfRangeException`.
+- **`IndexOf` returns `−1`** when not found, never an exception. Always test `>= 0` before `Substring(index)`.
+- **`Split` keeps empty entries by default**; pass `StringSplitOptions.RemoveEmptyEntries` to drop them. `string.Join(";", parts)` is the inverse.
+- **`Replace` replaces all occurrences**, is case-sensitive, and returns a new string.
+- **`Trim`** removes all whitespace (space, tab, newline) from both ends — the first thing to do to TextBox input.
+
+**`char` helpers** (work on a single character):
+
+```csharp
+char c = '7';
+char.IsDigit(c)        // true
+char.IsLetter('ä')     // true
+char.IsWhiteSpace(' ') // true
+char.IsUpper('A')      // true
+char.ToUpper('a')      // 'A'   returns char
+```
+
+Loop over characters with `foreach (char c in text)` or `text[i]`. `text[i]` returns a `char`; comparing it to `'a'` uses single quotes.
+
+---
+
+## Immutability — the rule behind half the traps
+
+```csharp
+string s = "hej";
+s.ToUpper();                    // returns "HEJ", which is thrown away
+Console.WriteLine(s);           // "hej"
+
+s = s.ToUpper();                // correct: assign the result
+```
+
+A `string` never changes. Every method (`ToUpper`, `Replace`, `Trim`, `Substring`, `+`) **returns a new string**. Consequences:
+
+- `s.Replace("a", "b");` as a statement does nothing.
+- Building a string in a loop with `+=` creates a new string per iteration — O(n²) copying. Fine for 100 lines, bad for 100 000.
+- Passing a string to a method and "changing" it inside does not affect the caller's variable (though the method can return the new one).
+- `string` behaves like a value in assignment (`string b = a;` then `b = "x"` leaves `a` alone) even though it is a reference type. That is the "immutable reference type" exam answer.
+
+---
+
+## `StringBuilder` — mutable text
+
+```csharp
+using System.Text;                       // add at the top
+
+StringBuilder sb = new StringBuilder();
+for (int i = 0; i < 1000; i++)
+{
+    sb.Append(i);
+    sb.Append(", ");
+}
+sb.AppendLine("klar");
+string result = sb.ToString();           // convert once, at the end
+
+sb.Length        // current character count
+sb.Clear();      // reuse
+sb.Insert(0, ">");
+sb.Replace("1", "ett");
+```
+
+Use `StringBuilder` when you append in a loop or build a large report. Use `string` for everything else. `+=` in a loop of 10 items is fine; in a loop of 10 000 it is the slowest line in the program.
+
+---
+
+## Method chaining
+
+Because every string method returns a string, calls chain left to right:
+
+```csharp
+string clean = txtInput.Text.Trim().ToLower().Replace("  ", " ");
+```
+
+Read it as: trim, then lowercase, then collapse double spaces. If any step can fail (`Substring` on a short string), split the chain and guard with `if`.
+
+---
+
+## Tokenizing (the file-lab pattern)
+
+```csharp
+string line = "Anna;25;Göteborg";
+string[] fields = line.Split(';');
+
+if (fields.Length == 3)
+{
+    string name = fields[0].Trim();
+    int age = int.Parse(fields[1]);
+    string city = fields[2].Trim();
+}
+```
+
+CSV with quotes and embedded separators needs a real parser — out of scope. For this course, `;` or `,` with no quoting is enough, and `fields.Length` must be checked before indexing (otherwise `IndexOutOfRangeException` on a malformed line).
+
+---
+
+## Traps
+
+1. **`Substring(2, 5)` is start+length, not start+end.** `"abcdef".Substring(1, 3)` = `"bcd"`, not `"bcdef"`.
+2. **`IndexOf` returns `−1`,** and `Substring(-1)` throws. Check first.
+3. **Discarding the return value.** `s.Trim();` alone changes nothing.
+4. **`==` on strings compares content** — true in C#, unlike Java. Case-sensitive.
+5. **`ToUpper()` is culture-aware;** in Turkish `"i".ToUpper()` is `"İ"`. Irrelevant for the exam, relevant if you compare `"I"` in a Swedish app — use `StringComparison.OrdinalIgnoreCase`.
+6. **`Split` keeps empties.** `"a;;b".Split(';')` has 3 elements, one empty.
+7. **`Replace` is case-sensitive.** `"Hej".Replace("hej", "x")` does nothing.
+8. **`char` vs `string`.** `'a'` is a char, `"a"` is a string; `char + char` is an `int` (code points added!), `string + char` concatenates.
+9. **`Length` is a property.** `s.Length()` is `CS1061`.
+10. **Modifying a string in a `foreach` over its characters** — no such thing; build a `StringBuilder` or a `char[]`.
+11. **`StringBuilder` not imported.** `using System.Text;`.
+12. **`null` strings.** `null.Length` → `NullReferenceException`; `string.IsNullOrEmpty(s)` checks safely.
+
+---
+
+## Swedish exam words
+
+| Svenska | English | Note |
+|---|---|---|
+| teckensträng | string | |
+| tecken | character | `char` |
+| delsträng | substring | |
+| sammanfoga | concatenate | `+`, `Join` |
+| interpolation | interpolation | `$"..."` |
+| formatera | format | |
+| trimma | trim | whitespace |
+| ersätta | replace | |
+| dela upp | split | |
+| söka, hitta | search, find | `IndexOf` |
+| förekomst | occurrence | |
+| skiftlägeskänslig | case-sensitive | |
+| skiftlägesokänslig | case-insensitive | |
+| oföränderlig | immutable | |
+| föränderlig | mutable | `StringBuilder` |
+| bygga upp | build up | `Append` |
+| radbrytning | line break | |
+| citattecken | quotation mark | |
+
+---
+
+## Exam check
+
+1. Vad är resultatet av `"Programming".Substring(3, 4)`?
+   a) `"gram"`  b) `"gra"`  c) `"gramm"`  d) `"rogram"`
+
+2. Vad skrivs ut?
+
+```csharp
+string s = "abc";
+s.ToUpper();
+Console.WriteLine(s);
+```
+
+3. Vad returnerar `"banan".IndexOf("an")`? Och `"banan".IndexOf("xy")`?
+
+4. Vad skrivs ut?
+
+```csharp
+string s = "a,b,,c";
+string[] p = s.Split(',');
+Console.WriteLine(p.Length);
+```
+
+5. Vilket är bäst att använda för att bygga en lång text i en loop, och varför?
+   a) `string` med `+=`  b) `StringBuilder` med `Append`  c) `char[]`  d) `List<char>`
+
+6. Vad gör `Trim()` och varför anropas den ofta på `TextBox.Text`?
+
+7. Sant/falskt: `string` är en referenstyp, så `string b = a; b = "x";` ändrar även `a`.
+
+---
+
+### Key
+
+1. **a.** Start index 3 (`g`), length 4 → `"gram"`.
+2. `abc` — `ToUpper()` returned a new string that was discarded.
+3. `1` (first `"an"` starts at index 1) and `−1`.
+4. `4` — `{ "a", "b", "", "c" }`, empty entries kept.
+5. **b.** `StringBuilder` mutates its buffer; `+=` allocates a new string per iteration.
+6. Removes whitespace from both ends. Users type stray spaces; comparing or parsing `" 42 "` fails without trimming.
+7. **False.** `string` is immutable: `b = "x"` reassigns only `b`. `a` is unchanged.
+
+---
+
+## Lab link & 20-minute drill
+
+**Drill:** "Textverktyg" — `txtInput` (multiline), `lblStats`, `btnAnalyse`.
+
+- Count characters, words (`Split` with `RemoveEmptyEntries`), lines (`Split('\n')`).
+- Longest word; most common first letter (a `Dictionary<char,int>` preview from Ch 9, or a `int[26]`).
+- "Rensa" button: `Trim`, collapse spaces, capitalise the first letter of each sentence.
+- Then replace `+=` with a `StringBuilder` in the report loop and note the difference in code clarity.
+
+**Lab 3 (text editor, due in two days)** is this chapter plus files: open/save via dialogs, word count, find/replace, sentence capitalisation. Do the drill, then start the lab's open/save skeleton today.
+
+Next: `docs/10` — Ch 9. `struct`, `enum`, `DateTime`, `Dictionary`, tuples: small types that make lab models readable.

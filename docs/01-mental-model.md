@@ -71,19 +71,21 @@ Three consequences you will actually feel:
 
 ---
 
-## 3. .NET Framework vs .NET — the question you will be asked
+## 3. .NET Framework vs modern .NET — the question you will be asked
 
-| | **.NET Framework** | **.NET** (Core / 5 / 6 / 7 / 8 / 9) |
+| | **.NET Framework** | **Modern .NET** (6 / 8 / 10) |
 |---|---|---|
-| Versions | 1.0 → 4.8.1. **Dead end, frozen.** | 5, 6, 7, 8, 9... keeps moving |
-| Ships with Windows | Yes, 4.8 is built into Win10/11 | No, you install the runtime |
+| Versions | 1.0 → 4.8.1. **Frozen; no new features.** | 6, 8, 10... LTS releases every two years |
+| Ships with Windows | Yes, 4.8 is built into Win10/11 | No, install the SDK/runtime (VS does it) |
 | WinForms | Yes (since 1.0) | Yes, Windows-only, since .NET Core 3.0 |
 | Cross-platform | **No.** Windows only | Yes for console/web; WinForms still Windows-only |
-| Your course requires | **.NET Framework 4.6 or newer** | ❌ not accepted |
+| Your course requires | ❌ not accepted | **.NET 6 or newer** — this course uses **.NET 8** |
 
-Your course was written against .NET Framework because it wants WinForms, Swedish Windows, and nothing else. Use **4.7.2** and do not worry about the fact that it is old; every exam question about the platform is asking whether you know the difference, not whether you like it.
+Your professor requires **.NET 6+**, so this course uses **.NET 8 (`net8.0-windows`)** and the plain **Windows Forms App** template. The book's Chapters 1–12 use the same template (`net6.0-windows`), so its `Program.cs` — including `ApplicationConfiguration.Initialize()` — is exactly what you get. The C# is the same; only the target version in the `.csproj` differs.
 
-**The trap:** `System.Windows.Forms` exists in *both*. So a snippet of WinForms code is valid in both. But `ApplicationConfiguration.Initialize()`, `net8.0-windows`, `System.Text.Json` by default, and top-level statements are *modern-.NET-only*. If you copy a tutorial from the internet that uses them, it will not compile in your project. When something "should work" and doesn't, check which .NET the tutorial was written for.
+**Where the book diverges:** Chapter 13's **DataSet designer** and Chapter 15's **LINQ to SQL** are .NET Framework-only. On .NET 8 you use **ADO.NET (`Microsoft.Data.SqlClient`) + a `DataTable`** instead; `docs/14` gives the replacement. The exam's database concepts (tables, keys, SQL, `DataGridView`) do not change.
+
+**The other trap:** older tutorials often show the .NET Framework `Program.cs` (`Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false); ...`) or `<TargetFrameworkVersion>v4.8</TargetFrameworkVersion>`. Those belong to the old runtime. Your project uses `ApplicationConfiguration.Initialize()` and `<TargetFramework>net8.0-windows</TargetFramework>`. When a snippet "should work" and doesn't, check which .NET it was written for.
 
 ---
 
@@ -259,7 +261,7 @@ An XML resource file: images, icons, localised strings attached to the form. Emp
 
 ## 6. Fields, properties, methods — the three words you need today
 
-You will see these constantly. Don't need full OOP yet (`docs/04` does that), just recognition.
+You will see these constantly. Don't need full OOP yet (`docs/11` does that), just recognition.
 
 - **Field** (sv. *fält*) — a variable that lives in an object, not in a method. Declared directly in the class body. `private int count;`
 - **Property** (sv. *egenskap*) — a field with a getter/setter, so you can control access. `public int Count { get; set; }`. In the Properties window, every row you see is a property.
@@ -293,7 +295,7 @@ Two exceptions worth knowing now, both used in labs:
 
 ## 8. The build system, in one paragraph
 
-`HelloWinForms.csproj` is XML listing `Compile` items (your `.cs` files), `Reference` items (which BCL assemblies you use — `System.Windows.Forms`, `System.Drawing`), and `PropertyGroup` settings (`OutputType=WinExe`, `TargetFrameworkVersion=v4.7.2`). When you add a new `.cs` file via **Project → Add → Class**, VS adds it to the `.csproj`. If you create a `.cs` file *outside* VS and drop it in the folder, **it is not part of the project until you add it** — and you get the confusing `CS0246: type not found` from §6 of the setup doc. That is the real cause of that error 90 % of the time.
+`HelloWinForms.csproj` is a short **SDK-style** project file: `<OutputType>WinExe</OutputType>`, `<TargetFramework>net8.0-windows</TargetFramework>`, `<UseWindowsForms>true</UseWindowsForms>`, and `<Nullable>enable</Nullable>`. Unlike old .NET Framework projects, it does **not** list every `.cs` file — the SDK includes all `.cs` files under the project folder automatically. Adding a class via **Project → Add → Class** is still the habit to keep; if you drop a file into the folder, it is included on the next build. If a type is still “not found”, check the namespace and the file's location (`CS0246`).
 
 ---
 
@@ -317,7 +319,7 @@ Still no event handlers. Just prove you understand design time vs runtime and ge
    private int clicks = 0;
    ```
 
-   Compile. Nothing visible happens — that is correct. A field is data, not UI. In `docs/06` a button click will increment it.
+   Compile. Nothing visible happens — that is correct. A field is data, not UI. In `docs/06` a button click will increment it inside a loop.
 
 5. **Break the designer on purpose** (then fix it): in `Form1.Designer.cs`, change `this.Text = "Form1";` to `this.Text = "Form1"` (remove the semicolon). Build → a compile error, which is the *good* outcome. Now instead change `this.ClientSize = new System.Drawing.Size(800, 450);` to `this.ClientSize = new System.Drawing.Size(800, "x");` and build. Read the error. Fix both. **Lesson:** the designer file is real code, subject to the same rules. The only thing special about it is that a GUI parser also reads it.
 
@@ -333,4 +335,4 @@ Answer without scrolling up. Write your answers down, then check with me.
 4. You add `label1.Text = "x";` in the constructor. The designer also set `label1.Text = "y";`. Which one do you see at runtime, and why?
 5. Name one thing that makes code compile in .NET 8 but not in .NET Framework.
 
-When you have answers — right or wrong — tell me and I grade them, then we start `docs/02` (types, conversion, the `Parse`/`TryParse` trap that decides half the lab marks).
+When you have answers — right or wrong — tell me and I grade them, then we start `docs/02` (Ch 1: what the machine actually is) and `docs/03` (Ch 2: your first real form — types, conversion and the `Parse`/`TryParse` trap arrive in `docs/04`).

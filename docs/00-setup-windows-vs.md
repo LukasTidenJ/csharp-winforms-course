@@ -1,223 +1,201 @@
-# 00 — Setup: Windows, Visual Studio, and the first window
+# 00 — Setup: Visual Studio, one project, one run
 
-**Goal of this chapter:** by the end, a grey empty window with your own title bar is running on your machine, you understand what you clicked to get there, and you can tell a compiler error from a runtime error.
-
-Read this once fully. Then do the steps. It should take 45–90 minutes, most of it download time.
-
----
-
-## 1. Why Visual Studio and not "just a compiler"
-
-C# is compiled, not interpreted. You write `.cs` text files; something has to turn that text into machine code and then run it. That something is the **.NET SDK / .NET Framework**, plus a compiler called `csc` (C# compiler).
-
-You *could* run `csc` from a terminal forever. Nobody does, because a graphical program is made of dozens of files and hundreds of settings, and because you need:
-
-- a **project file** that lists every source file and every setting,
-- a **graphical designer** where you drag buttons onto a form instead of writing coordinates by hand,
-- a **debugger** that stops your program mid-line and lets you inspect variables,
-- an **error list** that tells you which line is broken *before* you run anything.
-
-Visual Studio is all four in one window, free, and it is what your course assumes. **Visual Studio Community 2022** is the version. Not "Visual Studio Code" — that is a different, lighter editor with no WinForms designer. Do not confuse them.
-
-> **Vocab:** *IDE* = Integrated Development Environment. A text editor + compiler + debugger + project manager in one program. Visual Studio is the IDE. `code` (VS Code) is not.
+> **Book:** Ch 2 §2.1–2.2 (pp. 51–62) shows the same steps with screenshots. Read it *after* this file if the clicks don't match your VS version.
+> **Time:** 45–75 min, mostly downloading.
+> **You are done when:** a form with your name on it opens, and you have caused and fixed three compile errors and one runtime exception.
 
 ---
 
-## 2. Install Visual Studio 2022 Community
+## 1. Install
 
-1. Go to <https://visualstudio.microsoft.com/vs/community/> and download the 2022 Community installer.
-2. Run it. You get a window called **Visual Studio Installer** with a list of **Workloads** — large bundles of tools.
-3. Tick exactly one workload: **.NET desktop development**.
-   - That workload includes the WinForms designer, the C# compiler, and the .NET Framework targeting packs. This is the only one you need.
-4. On the right side, click **Installation details** → **Individual components** and confirm these are ticked:
-   - **.NET Framework 4.7.2 targeting pack** (this is your target; "4.6 or newer" is satisfied)
-   - **.NET Framework 4.8 targeting pack** (optional, harmless)
-   - **C# and Visual Basic** (Roslyn compiler)
-5. Click **Install**. Expect 4–8 GB and 20–60 minutes depending on your connection. Let it finish.
-6. Launch Visual Studio. Sign in is optional; you can click "Skip this step" or "Not now". A Microsoft account only matters for syncing settings, not for building anything.
+1. Download **Visual Studio 2022 Community** (free): <https://visualstudio.microsoft.com/vs/community/>
+2. In the installer, tick **one** workload: **.NET desktop development**.
+3. In the right-hand *Installation details* pane, confirm these are ticked (they normally are):
+   - **.NET 8.0 SDK** (or newer; the workload normally installs it)
+   - **Windows Forms** / *.NET desktop for Visual C#*
+4. Install. Reboot if it asks.
 
-### If the targeting pack is missing
-
-Newer VS 2022 installers sometimes stop shipping 4.7.2 as a selectable pack. If you cannot find it, don't panic: install **4.8**, and when we create the project, pick `v4.8` under *Target framework*. Your course requires "4.6 or newer", so 4.8 is valid. Just be consistent — do not switch target mid-lab.
-
-Verify later by right-clicking your project → **Properties** → **Application** → **Target framework**. It must say `.NET Framework 4.7.2` (or 4.8). If it says `.NET 8.0` or `net8.0-windows`, you created the wrong kind of project — see §4.
+**Swedish Windows note:** install the **English** language pack for VS if you can (Tools → Get Tools and Features → Language packs). Every tutorial, every error message, and the book use English menu names. If you cannot, keep this file open and translate: *Verktyg* = Tools, *Felsökning* = Debug, *Skapa nytt projekt* = Create a new project.
 
 ---
 
-## 3. Check your Swedish environment
+## 2. Create the project — exactly once per lab
 
-The labs must "gå att köra på en svensk dator, med ett svenskt operativsystem". That is not decoration — it is where most lost points come from.
+1. **Create a new project**
+2. Search for **Windows Forms App** — the plain one, *not* **Windows Forms App (.NET Framework)**.
+3. **Next**, then:
+   - Project name: `Lab1Calculator` (no spaces, no Swedish letters, no `å ä ö` — ever)
+   - Location: your course folder, e.g. `C:\dev\csharp-course\labs\`
+   - Framework: **.NET 8.0 (Long Term Support)**
+4. **Create**. Wait for the designer to appear.
 
-Two things matter, and they are different things:
+If the list offers only **.NET 6.0**, that also satisfies your professor's “.NET 6 or newer” rule; the course code is identical. Prefer .NET 8 if it is available.
 
-| Thing | What it affects | Where you notice it |
-|---|---|---|
-| **OS locale** (`sv-SE`) | how dates, numbers and currency are *formatted and parsed* | `double.Parse("1,5")` works; `double.Parse("1.5")` throws |
-| **File encoding** | how bytes in a `.txt`/`.csv` become characters | `å ä ö` turning into `Ã¥ Ã¤ Ã¶` |
+> **Do not** choose **Windows Forms App (.NET Framework)**. That is the old, frozen runtime and the book's Ch 13/15 designer path — not what this course uses. One template, .NET 8, all labs. See `docs/01` §3.
 
-Check the locale once, in a PowerShell window:
+---
 
-```powershell
-Get-Culture
+## 3. What Visual Studio just generated
+
+This is worth 10 minutes, because **every** "where do I put this?" question is answered here.
+
+```
+Lab1Calculator.sln                 ← SOLUTION. Double-click to open. Rarely edited by hand.
+Lab1Calculator/
+ ├─ Form1.cs                       ← YOUR CODE. Event handlers, fields, methods. 99 % of your edits.
+ ├─ Form1.Designer.cs              ← GENERATED from the designer. Never edit by hand.
+ ├─ Form1.resx                     ← resources for the form (images, icons). Generated.
+ ├─ Program.cs                     ← [STAThread] Main() → Application.Run(new Form1())
+ ├─ Lab1Calculator.csproj          ← SDK-style project: target framework, WinForms switch, packages
+ ├─ bin\                           ← build output (ignored by Git)
+ └─ obj\                           ← intermediate files (ignored by Git)
 ```
 
-Expected output starts with `sv-SE`. If you see `en-US`, you will hit bugs on *your* machine that a Swedish grader never sees — the worst kind. Change it: **Settings → Time & Language → Language & region → Windows display language → Svenska**, then sign out and back in.
+How the three form files cooperate:
 
-> **Why this is a trap on labs, not just theory:** a Swedish machine formats the number `1234.5` as `1234,5`. If you write `double.Parse(textBox.Text)` and test on an `en-US` machine, it silently accepts `1.5`. On the grader's Swedish machine it throws `FormatException`. Same code, different result. Later, in `docs/02`, you learn the fix: `double.Parse(text, CultureInfo.InvariantCulture)` or `double.Parse(text, CultureInfo.CurrentCulture)`, chosen deliberately rather than by accident.
+```
+Form1.Designer.cs  ──defines──►  partial class Form1   ◄──defines──  Form1.cs
+ (controls, layout,                (one class, two files)             (your handlers)
+  InitializeComponent)
+        │
+        └── called from Form1's constructor, which the designer wrote in Designer.cs
+```
+
+That is why `Form1.cs` can use `lblResult` even though you never declared it: `InitializeComponent()` in the *other* half of the partial class created it.
+
+**Do not rename `Form1` by editing files.** If you must rename it, use the designer (click the form → Properties → (Name)) or Solution Explorer → right-click → Rename, and let VS update all three files.
 
 ---
 
-## 4. Create the project — and avoid the template trap
+## 4. Book vs you — almost identical
 
-This is the single most common way beginners lose an evening.
-
-**File → New → Project**. In the search box type `Windows Forms`.
-
-You will see **two almost identical entries**. They are not the same:
-
-| Template name | What it actually is | Take it? |
-|---|---|---|
-| **Windows Forms App (.NET Framework)** | .NET Framework 4.7.2/4.8, classic WinForms designer, matches the course | ✅ **THIS ONE** |
-| Windows Forms App | .NET 8 / modern .NET, different runtime, different project format | ❌ no |
-
-If the description pane mentions `.NET Framework 4.7.2` or `4.8`, you have the right one. If it mentions `.NET 8.0`, back out and pick the other.
-
-Then:
-
-- **Project name:** `HelloWinForms`
-- **Location:** `C:\csharp-course\labs\scratch`
-- **Solution name:** leave as `HelloWinForms`
-- **Framework:** `.NET Framework 4.7.2`
-
-Click **Create**.
-
-### How to tell immediately if you picked wrong
-
-Open `Program.cs`. It must look roughly like this:
+Your `Program.cs` is exactly the book's Ch 1–12 version:
 
 ```csharp
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using System.Windows.Forms;
+namespace HelloWinForms;
 
-namespace HelloWinForms
+internal static class Program
 {
-    static class Program
+    [STAThread]
+    static void Main()
     {
-        [STAThread]
-        static void Main()
-        {
-            Application.EnableVisualStyles();
-            Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new Form1());
-        }
+        ApplicationConfiguration.Initialize();   // .NET 6+ WinForms
+        Application.Run(new Form1());
     }
 }
 ```
 
-If instead you see:
+| Book (Ch 1–12) | You (.NET 8) | Why it matters |
+|---|---|---|
+| **Windows Forms App**, `net6.0-windows` | **Windows Forms App**, `net8.0-windows` | Same template and code; only the target version differs. |
+| `ApplicationConfiguration.Initialize()` | identical | Do not replace it with the old three-line .NET Framework startup. |
+| File-scoped `namespace X;` | identical | C# 10+ syntax, available to you (.NET 8 defaults to C# 12). |
+| §11.6 `init`-only properties | identical | `init` works on .NET 8; `private set` still works too. |
+| Ch 13 DataSet designer / Ch 15 LINQ to SQL | **ADO.NET + `Microsoft.Data.SqlClient`** | Both designer paths are .NET Framework-only; `docs/14` gives the code-based replacement. |
+
+Everything else — controls, events, `MessageBox.Show`, `int.Parse`, classes, LINQ to Objects — compiles identically. The only chapter where you must follow different steps is Ch 13.
+
+---
+
+## 5. Your first run
+
+1. In **Toolbox** (left), find **Label**, drag it onto the form.
+2. Click the label. In **Properties** (bottom right):
+   - `(Name)` → `lblMessage`
+   - `Text` → `Hej från C#!`
+   - `Font` → size 20
+3. Drag a **Button**:
+   - `(Name)` → `btnClose`
+   - `Text` → `Stäng`
+4. **Double-click the button** on the form. VS writes this and puts your cursor inside it:
 
 ```csharp
-ApplicationConfiguration.Initialize();
-Application.Run(new Form1());
+private void btnClose_Click(object sender, EventArgs e)
+{
+
+}
 ```
 
-…then you are on .NET 8. `ApplicationConfiguration` does not exist in .NET Framework and none of the course's sample code will line up. Delete the project and create it again with the other template. Do this now, while the project is one file old, not on day five.
+5. Type one line inside the braces:
+
+```csharp
+this.Close();
+```
+
+6. Press **F5** (or the green ▶). Click the button. The form closes.
+
+**What just happened:** the designer generated a *subscription* (`btnClose.Click += btnClose_Click;`) in `Form1.Designer.cs`, and you wrote the *handler* in `Form1.cs`. That split — layout in the designer, behaviour in code — is the whole architecture of a WinForms app. `docs/03` takes it apart.
+
+> If F5 shows **"There were build errors. Would you like to continue…?"** — click **No**. Always. That dialog means your *old* program is about to run; the errors are in the **Error List** (View → Error List).
 
 ---
 
-## 5. Run it
+## 6. Break it on purpose (do this — it is the fastest way to learn to read errors)
 
-Press **F5**. After a few seconds a grey empty window appears, titled `Form1`.
+Make each error, read the message, then fix it. Write down the code in **bold** in your own words.
 
-That is a working Windows program. Note what you did *not* write:
+| # | Type this | Error you should see | What it means |
+|---|---|---|---|
+| 1 | `lblMessage.Text = "Hej"` (no `;`) | `CS1002: ; expected` | The compiler found the end of the line without the terminator. The caret often points at the *next* line — look one line up. |
+| 2 | `lblMesage.Text = "Hej";` | `CS0103: The name 'lblMesage' does not exist in the current context` | Spelling. `lblMessage` ≠ `lblMesage`. The name must match the `(Name)` property **exactly**, including case. |
+| 3 | `int number = "5";` | `CS0029: Cannot implicitly convert type 'string' to 'int'` | A TextBox's `Text` is a string. Numbers must be *parsed*. This one error is why Ch 3 exists. |
+| 4 | Run, leave a TextBox empty, click a button that does `int.Parse(txtInput.Text)` | Runtime: `System.FormatException: Input string was not in a correct format.` | Compiles fine, crashes at runtime. Ch 4's `TryParse` is the fix. |
 
-- no line creating a window,
-- no line drawing the title bar,
-- no event loop.
-
-All of it is inside `System.Windows.Forms`. `Application.Run(new Form1())` is the line that hands control to Windows and says "here is my window, keep it alive until the user closes it".
-
-Stop it with the red ■ button in the toolbar, or **Shift+F5**.
-
----
-
-## 6. The 5 deliberate errors — learn to read the Error List
-
-Errors are 80 % of a beginner's day. Get comfortable with them now, while nothing is at stake.
-
-For each step: make the change, press **Ctrl+Shift+B** (build without running), read the **Error List** at the bottom, then undo the change.
-
-1. Delete the semicolon after `Application.Run(new Form1());`
-   → `CS1002: ; expected`. The compiler is literal-minded. It tells you the *position* where it gave up, not always the *cause*.
-2. Change `new Form1()` to `new Form2()`
-   → `CS0246: The type or namespace name 'Form2' could not be found`. Meaning: I have never heard of this name. Either you misspelled it, or the file containing it isn't in the project.
-3. Rename the namespace in `Program.cs` to `HelloWinForm` (drop the `s`) but leave `Form1.cs` alone
-   → `CS0246` again, but this time it is telling you the two files are no longer in the same namespace. This is the error you will meet most often in labs, and it usually means *"you moved a class into a different namespace"*.
-4. Delete the closing `}` at the end of `Form1.cs`
-   → `CS1513: } expected`. Braces come in pairs. When the compiler complains about a brace, the missing one is usually *above* the line it names.
-5. Write `int x = "hej";`
-   → `CS0029: Cannot implicitly convert type 'string' to 'int'`. This is C# being statically typed: a variable's type is fixed at declaration, and you cannot pour text into a number slot. You will convert explicitly instead (`int.Parse`, `TryParse`) — that is `docs/02`.
-
-**The distinction that matters for the rest of this course:**
-
-- **Compile-time error** — the program never starts. The Error List shows it, with a `CS` code. Fix the code.
-- **Runtime error (exception)** — the program starts, runs, and then explodes on some input. Nothing in the Error List beforehand. You see a dialog box or the program dies silently. This is what the labs mean by *"Hantera alla fel med exceptions"*.
-
-Everything up to `docs/04` is mostly compile-time errors. From exceptions onward it is mostly runtime.
+Rule of thumb: **`CS` errors are compile-time** (the program never starts), **exceptions** are runtime (the program started and died). The exam asks this distinction by name (`kompileringsfel` vs `körtidsfel`).
 
 ---
 
-## 7. Explore the window for two minutes
+## 7. Habits that save marks
 
-Click around; you need to recognise these five panels by name, because I will refer to them constantly.
-
-| Panel | Where | What it's for |
-|---|---|---|
-| **Solution Explorer** | right | the file tree. Solution → Project → files. Double-click a file to open it. |
-| **Toolbox** | left | the list of controls you drag onto a form. If it's missing: **View → Toolbox**. |
-| **Properties** | bottom-right | shows the settings of whatever is selected (the form, a button). If missing: **View → Properties Window** (F4). |
-| **Error List** | bottom | compile errors and warnings. Double-click an error to jump to the line. |
-| **Output** | bottom | build log, debug messages (`Debug.WriteLine`). Different from Error List. |
-
-The **designer surface** is the grey window in the middle. When you double-click `Form1.cs` in Solution Explorer you get *code*. **Shift+F7** and **F7** toggle between designer and code.
+- **Build before you run.** Ctrl+Shift+B. A green build means the only bugs left are logic.
+- **Save all** (Ctrl+Shift+S) before you debug, so the running code matches the files.
+- **One change, one run.** If you change three things and it breaks, you don't know which one did it.
+- **Read the first error, not the last.** Later errors are often echoes. Double-click an error to jump to the line.
+- **Never edit `*.Designer.cs`.** If the designer seems corrupted: close VS, delete `Form1.Designer.cs`'s *code* only if you can restore it, otherwise `git checkout` the file. Prevention: commit after every working milestone.
+- **Commit messages:** `Lab1: calculator adds two numbers` beats `update`.
 
 ---
 
-## 8. Exercises
+## 8. Exam check
 
-Do these, in this order. Do not skip 3.
+Answer first; key at the bottom.
 
-1. **Retitle the window.** Select the form (click its grey background, not a control). In Properties, find `Text` and change `Form1` to `Hello`. Run. The title bar changes. Now find `Text` for the *project* — that's in Properties → Application, and it is what the `.exe` is called. Two different `Text`s; only one is the title bar.
-2. **Resize-lock.** With the form selected, find `FormBorderStyle` and set it to `FixedSingle`. Run, and try to drag the window edges. Now set `MaximizeBox` to `False`. Run. Then put both back to defaults. You will need exactly this for the calculator.
-3. **Break it on purpose, then fix it.** Add a `Button` from the Toolbox. Run. Click it — nothing happens. That is not a bug: a control does nothing until an **event handler** is attached. You will attach one in `docs/06`. For now, just confirm you can drag a control, move it, and see it appear in Properties.
-4. **Find the build output.** In Solution Explorer, expand `bin → Debug`. There is a `HelloWinForms.exe`. That file — not your `.cs` files — is what runs. Delete `bin` and `obj`, then press F5 and watch them reappear. This is why "it works on my machine" and "send me your source" are different things.
+1. Du skapar ett nytt projekt. Vilken projekttyp ska du välja för den här kursen?
+   a) Windows Forms App
+   b) Windows Forms App (.NET Framework)
+   c) Console App
+   d) Class Library
 
----
+2. Vilken fil innehåller metoden `Main`?
+   a) `Form1.cs`  b) `Form1.Designer.cs`  c) `Program.cs`  d) `App.config`
 
-## 9. Troubleshooting
+3. Du dubbelklickar på en knapp i designern. Vad skapas?
+   a) en ny klass  b) en händelsemetod och en prenumeration på `Click`  c) en ny form  d) en `Timer`
 
-| Symptom | Cause | Fix |
-|---|---|---|
-| Designer shows an error page with a stack trace instead of the form | you edited `Form1.Designer.cs` by hand, or a constructor throws | see `docs/01` §7; never hand-edit the Designer file. Revert with Ctrl+Z or git. |
-| `The project type is not supported by this installation` | .NET desktop workload not installed | reopen Visual Studio Installer → Modify → tick the workload. |
-| Build succeeds, F5 does nothing | you are in Release, or a breakpoint is stuck, or the app is running behind the window | **Debug → Start Debugging**, check the taskbar. |
-| `CS0246` on `Form1` | namespace mismatch between files | check that both files declare the same `namespace`. |
-| Antivirus quarantines the new `.exe` | false positive on freshly compiled binaries | add `C:\csharp-course` as an exclusion. |
-| Everything is in another language | VS UI language | **Tools → Options → Environment → International Settings**. |
+4. Vad är skillnaden mellan ett kompileringsfel och ett körtidsfel? Ge ett exempel på varje från §6.
+
+5. Sant/falskt: `Form1.cs` och `Form1.Designer.cs` innehåller två olika klasser som båda heter `Form1`.
 
 ---
 
-## 10. Done means
+### Key
 
-- [ ] Visual Studio 2022 opens without errors
-- [ ] **.NET desktop development** workload installed
-- [ ] Target framework is `.NET Framework 4.7.2` (or 4.8) — **not** `net8.0-windows`
-- [ ] `Get-Culture` returns `sv-SE`
-- [ ] You have created `HelloWinForms` and run it with F5
-- [ ] You produced and read all 5 deliberate errors
-- [ ] You can name Solution Explorer, Toolbox, Properties, Error List, Output
+1. **a.** The course requires .NET 6 or newer; use the plain **Windows Forms App** template targeting .NET 8.
+2. **c.** `Program.cs` holds `[STAThread] static void Main()`, which calls `Application.Run(new Form1())`.
+3. **b.** The designer adds `btnClose.Click += btnClose_Click;` in `Form1.Designer.cs`; the empty method body goes in `Form1.cs`.
+4. Compile-time: the program never starts (missing `;`, typo'd name, string into `int`). Runtime: it starts and then throws (`FormatException` on `int.Parse("")`).
+5. **False.** It is *one* class split across two files with `partial class Form1`.
 
-Then go to `docs/01-mental-model.md`. Answer the 5 questions at the end of it *without* looking back. That is the gate.
+**Swedish exam words:** *kompileringsfel* = compile error · *körtidsfel* = runtime error · *undantag* = exception · *händelse* = event · *händelsehanterare* = event handler · *händelsemetod* = event method · *projekt* = project · *lösning* = solution · *egenskap* = property · *fält* = field.
+
+---
+
+## Done criteria
+
+- [ ] VS 2022 installed with *.NET desktop development* + the .NET 8 SDK
+- [ ] `Lab1Calculator` created from **Windows Forms App**, target **.NET 8**
+- [ ] Label + button, `this.Close()` works on F5
+- [ ] All four deliberate errors reproduced and fixed; you can explain each message
+- [ ] You can point at `Program.cs`, `Form1.cs`, `Form1.Designer.cs` and say what each is for
+
+Next: `docs/02` (Ch 1 — what the machine actually is) and `docs/03` (Ch 2 — forms, controls, events in depth).

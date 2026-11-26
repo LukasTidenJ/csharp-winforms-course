@@ -1,0 +1,294 @@
+# 10 — Ch 9: Structured data — struct, enum, DateTime, Dictionary, tuple
+
+> **Book:** Ch 9 (pp. 537–602), all sections.
+> **Time:** 2.5 h.
+> **You are done when:** you can choose `struct` vs `class` with a reason, get a value out of a `Dictionary` without crashing, and explain why `dt.AddDays(1);` changes nothing.
+
+---
+
+## Read this / skip that
+
+| Section | Pages | Do |
+|---|---|---|
+| 9.1 Introduction | 537 | **Skim.** One page. |
+| 9.2 Structures | 538–553 | **Read.** Declaration, fields, arrays of structs, passing by value. |
+| 9.3 `DateTime` and `TimeSpan` | 554–561 | **Read.** Properties, `AddDays`, formatting, difference. |
+| 9.4 Enumerated types | 562–568 | **Read.** Named constants with a type. |
+| 9.5 Dictionaries | 569–583 | **Read twice.** Key→value, `TryGetValue`. |
+| 9.6 Tuples | 584–602 | **Read.** Returning several values without a class. |
+
+---
+
+## `struct` — a small bundle of values
+
+```csharp
+public struct Point
+{
+    public int X;
+    public int Y;
+
+    public Point(int x, int y)      // a struct constructor must assign ALL fields
+    {
+        X = x;
+        Y = y;
+    }
+
+    public double DistanceTo(Point other)
+    {
+        int dx = X - other.X;
+        int dy = Y - other.Y;
+        return Math.Sqrt(dx * dx + dy * dy);
+    }
+}
+
+Point p = new Point(3, 4);
+Point q = p;              // COPY: q is independent
+q.X = 99;                 // p.X is still 3
+double d = p.DistanceTo(new Point(0, 0));   // 5
+```
+
+- A **value type**: assignment copies all fields; passing to a method copies; no `null` (unless `Nullable<Point>`).
+- Can have fields, properties, methods, constructors. **Cannot inherit** and cannot be inherited.
+- Default value = all fields zeroed (`new Point()` → `(0,0)`); a struct may also declare an explicit parameterless constructor in C# 10+.
+- Arrays/lists of structs store the data inline (good for small, numerous items).
+
+**`struct` vs `class`** — the exam table:
+
+| | `struct` | `class` |
+|---|---|---|
+| Kind | value type | reference type |
+| Assignment | copies the data | copies the reference |
+| Lives on | stack/inline (conceptually) | heap |
+| `null` | no (unless nullable) | yes |
+| Inheritance | ❌ | ✅ |
+| Default | zeroed fields | `null` reference |
+| Use for | small, immutable data: Point, Color, Money, a 2-field record | everything with identity/behaviour |
+
+Rule of thumb from the book: use a struct for a few related values that behave like a single value; use a class when you need inheritance, `null`, or shared identity.
+
+---
+
+## `DateTime` and `TimeSpan`
+
+```csharp
+DateTime now   = DateTime.Now;          // date + time, local
+DateTime today = DateTime.Today;        // date, 00:00
+
+int year  = now.Year;
+int month = now.Month;                  // 1–12
+int day   = now.Day;
+DayOfWeek dow = now.DayOfWeek;          // enum: Monday ... Sunday
+
+DateTime nextWeek = now.AddDays(7);     // RETURNS a new DateTime
+DateTime later    = now.AddHours(2).AddMinutes(30);
+DateTime parsed   = DateTime.Parse("2026-11-26");
+DateTime exact    = new DateTime(2026, 12, 9, 9, 0, 0);
+
+string iso = now.ToString("yyyy-MM-dd");          // 2026-11-26
+string sv  = now.ToString("dddd d MMMM yyyy");    // torsdag 26 november 2026 (sv-SE)
+
+TimeSpan diff = new DateTime(2026, 12, 9) - DateTime.Today;
+double days = diff.TotalDays;
+int hours   = diff.Hours;               // component, 0–23
+```
+
+- `DateTime` is a **struct** and **immutable**: `now.AddDays(1);` alone does nothing. Assign the result.
+- `Now` includes time; `Today` is midnight. Comparing them for equality almost always fails.
+- Subtraction gives a `TimeSpan`; `TotalDays`/`TotalHours` are doubles, `Days`/`Hours` are components.
+- Format strings: `yyyy` year, `MM` month, `dd` day, `HH` 24h, `mm` minutes, `ss` seconds, `dddd` weekday name, `MMMM` month name. Culture decides names and separators.
+- `DateTime.TryParse(text, out dt)` mirrors `int.TryParse` and is what you use on user input.
+
+---
+
+## `enum` — a type with named values
+
+```csharp
+public enum OrderStatus
+{
+    New,          // 0
+    Paid,         // 1
+    Shipped,      // 2
+    Cancelled     // 3
+}
+
+OrderStatus s = OrderStatus.Paid;
+if (s == OrderStatus.Paid) lbl.Text = "Betald";
+
+switch (s)
+{
+    case OrderStatus.New:     lbl.Text = "Ny"; break;
+    case OrderStatus.Paid:    lbl.Text = "Betald"; break;
+    case OrderStatus.Shipped: lbl.Text = "Skickad"; break;
+    default:                  lbl.Text = "Okänd"; break;
+}
+
+string name = s.ToString();                    // "Paid"
+OrderStatus fromText = (OrderStatus)Enum.Parse(typeof(OrderStatus), "Paid");
+bool ok = Enum.TryParse("Paid", out OrderStatus parsed);
+```
+
+- Under the hood an enum is an integer type (`int` by default). `New` = 0 unless you assign: `Paid = 5` makes `Shipped = 6` unless overridden.
+- **0 should be a meaningful default** — an enum variable that was never assigned is `0`. Adding `None = 0` is a common guard.
+- Any integer can be cast to an enum, even an undefined one: `(OrderStatus)99` is legal and `ToString()` gives `"99"`. `Enum.IsDefined` checks.
+- An enum is a **value type**, can be a `switch` subject (Ch 4), a `Dictionary` key, a method parameter — much safer than passing `"Paid"` strings.
+- Declare enums at **namespace level** (outside the class) or nested in a class; not inside a method.
+
+---
+
+## `Dictionary<TKey, TValue>` — lookup by key
+
+```csharp
+Dictionary<string, decimal> prices = new Dictionary<string, decimal>();
+prices.Add("kaffe", 25m);
+prices["te"] = 20m;                       // add or overwrite
+prices["kaffe"] = 27m;                    // overwrite, no exception
+
+decimal p = prices["kaffe"];              // KeyNotFoundException if missing!
+bool has = prices.ContainsKey("te");
+int n = prices.Count;
+
+if (prices.TryGetValue("juice", out decimal juice))
+    lbl.Text = juice.ToString("C");
+else
+    lbl.Text = "Finns inte";
+
+foreach (KeyValuePair<string, decimal> kv in prices)
+    lst.Items.Add($"{kv.Key}: {kv.Value:C}");
+
+prices.Remove("te");
+```
+
+- **Key must be unique.** `Add` on an existing key throws `ArgumentException`; the indexer overwrites.
+- **The indexer throws `KeyNotFoundException`** when the key is absent. `TryGetValue` is the safe, single-lookup pattern — use it whenever the key may be missing.
+- Iteration order is **not guaranteed** (current .NET usually preserves insertion order, but never rely on it). Sort `prices.Keys` if order matters.
+- Keys should be immutable-ish (`string`, `int`, enum). A `Dictionary` is a **reference type**; `Dictionary<A,B> b = a;` aliases.
+- `using System.Collections.Generic;` at the top.
+
+**When:** counting occurrences, lookup tables (postcode → city), configuration, caching. When you need order, use a `List<T>` of a struct/class instead.
+
+---
+
+## Tuples — several values, no class
+
+```csharp
+// return two things
+private (bool ok, decimal result) TryDivide(decimal a, decimal b)
+{
+    if (b == 0) return (false, 0);
+    return (true, a / b);
+}
+
+var (ok, value) = TryDivide(10, 4);        // deconstruct
+if (ok) lbl.Text = value.ToString("N2");
+
+// named tuple as a variable
+(string name, int age) person = ("Anna", 25);
+lbl.Text = person.name + " " + person.age;
+
+// unnamed: Item1, Item2
+(int, int) pair = (1, 2);
+```
+
+- A tuple is a **value type** (`ValueTuple`), cheap, and ideal for a method returning "success + value" or "min + max".
+- Names (`ok`, `result`) are compile-time only; at runtime it is `Item1`, `Item2`.
+- Tuples are not a replacement for a class when the data has behaviour or is passed around widely. For a lab model with methods, write a class (Ch 10).
+- `==` works on tuples element-wise; `Equals` too.
+
+---
+
+## Traps
+
+1. **Struct assignment copies.** `Point q = p; q.X = 9;` leaves `p.X` untouched — unlike a class.
+2. **Struct in a `List<T>`:** `list[0].X = 5;` is a compile error (`CS1612`) because `list[0]` returns a copy. Read into a local, modify, write back: `var t = list[0]; t.X = 5; list[0] = t;`. This is a strong hint to use a class instead.
+3. **`DateTime` is immutable.** `dt.AddDays(1);` discards the result.
+4. **`DateTime.Now == DateTime.Today`** is false except exactly at midnight.
+5. **`Enum.Parse` is case-sensitive** and throws `ArgumentException` on an unknown name. `Enum.TryParse` returns false instead.
+6. **Enum 0.** An unassigned enum is `0`; if no member is 0, you hold an undefined value. Add `None = 0`.
+7. **`prices["missing"]`** throws. `TryGetValue`.
+8. **`Dictionary.Add` duplicate key** throws. Use the indexer to overwrite.
+9. **Assuming dictionary order.** It is unspecified.
+10. **Culture in `DateTime.Parse`/`ToString`.** `"11/26/2026"` fails on sv-SE (day/month order). Use ISO `yyyy-MM-dd` for storage and `TryParse` for input.
+11. **`TimeSpan.Hours` vs `TotalHours`.** The first is the component (0–23), the second the whole duration as a double.
+12. **Tuple names lost** when assigned to `(int, int)`: you get `Item1`/`Item2`. Names are not runtime metadata.
+
+---
+
+## Swedish exam words
+
+| Svenska | English | Note |
+|---|---|---|
+| struktur | struct | value type bundle |
+| fält | field | |
+| uppräkningstyp, enum | enumerated type | named constants |
+| värde | value | |
+| nyckel | key | |
+| värde (i ordlista) | value | key→value |
+| ordlista, dictionary | dictionary | |
+| nyckel-värde-par | key–value pair | |
+| slå upp | look up | |
+| datum, tid | date, time | |
+| tidsintervall | time span | `TimeSpan` |
+| tupel | tuple | |
+| oföränderlig | immutable | `DateTime`, `string` |
+| standardvärde | default value | enum 0 |
+| tilldela | assign | |
+| jämföra | compare | |
+
+---
+
+## Exam check
+
+1. Vilken är den viktigaste skillnaden mellan en `struct` och en `class`?
+   a) struct kan inte ha metoder  b) struct är en värdetyp som kopieras vid tilldelning  c) class kan inte ärvas  d) struct lagras alltid på disk
+
+2. Vad skrivs ut?
+
+```csharp
+Point a = new Point(1, 2);
+Point b = a;
+b.X = 99;
+Console.WriteLine(a.X);
+```
+
+3. Vad gör den här raden, och vad är felet?
+
+```csharp
+DateTime.Now.AddDays(7);
+```
+
+4. Vilket värde har `d` om `enum Status { New, Paid, Shipped }` och man skriver `Status d = default;`? Varför är det en bra idé att lägga `None = 0` först?
+
+5. Vad händer vid `prices["katt"]` om nyckeln inte finns, och vilken metod undviker problemet?
+
+6. Du vill returnera både ett lyckat resultat och ett värde från en metod. Vilket är lämpligast i den här kursen?
+   a) `out`-parameter + `bool`  b) tuple  c) båda fungerar; tuple är ofta tydligare  d) en global variabel
+
+7. Vad är `TimeSpan`-objektet när man subtraherar två `DateTime`?
+
+---
+
+### Key
+
+1. **b.** Struct = value type (copy on assignment); class = reference type.
+2. `1` — `b` is a copy.
+3. It computes a date one week later and **throws the result away**; `DateTime` is immutable. Correct: `DateTime next = DateTime.Now.AddDays(7);`.
+4. `New` (0). `None = 0` makes "not set" a valid, meaningful state instead of an accidental first member.
+5. `KeyNotFoundException`. `TryGetValue("katt", out var v)` returns `false`.
+6. **c.** Both work; a tuple reads better at the call site, `out` is the older idiom (`TryParse`).
+7. A `TimeSpan` representing the difference (e.g. `14.09:00:00`); use `.TotalDays` / `.TotalHours` for the whole duration.
+
+---
+
+## Lab link & 20-minute drill
+
+**Drill:** "Bokhandel" — `txtTitle`, `txtPrice`, `btnAdd`, `lstBooks`, `lblTotal`.
+
+- `struct Book { public string Title; public decimal Price; }` and a `List<Book>` field.
+- Add via `TryParse` for price; show `$"{b.Title} – {b.Price:C}"`.
+- A `Dictionary<string, int>` counting how many times each title was added.
+- Show `DateTime.Now.ToString("HH:mm")` in a status label.
+- Then convert `Book` to a `class` and observe that nothing else changes — that is the point: the choice is about semantics, not syntax.
+
+**Lab 4 (store)** starts from this: a `Product` class (Ch 10) held in a `List<Product>`, with a `Dictionary` for category lookup and `DateTime` for order timestamps.
+
+Next: `docs/11` — Ch 10. Classes, properties, constructors: the chapter that turns your struct into a real object.

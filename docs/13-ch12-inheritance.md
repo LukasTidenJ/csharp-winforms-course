@@ -1,0 +1,324 @@
+# 13 — Ch 12: Inheritance, polymorphism, abstract classes, interfaces
+
+> **Book:** Ch 12 §12.1–12.5 (pp. 745–798), all sections.
+> **Time:** 3–4 h. The last big C# concept before the database chapter.
+> **You are done when:** you can write `abstract class Ship` with two derived classes, put them in one `List<Ship>`, and get different `Describe()` output per object — and explain why that works.
+
+---
+
+## Read this / skip that
+
+| Section | Pages | Do |
+|---|---|---|
+| 12.1 Inheritance | 745–762 | **Read.** Base/derived, `protected`, `base`, `virtual`/`override`. |
+| 12.2 Polymorphism | 763–772 | **Read twice.** The exam's favourite word. |
+| 12.3 Abstract classes | 773–778 | **Read.** When the base is a concept, not an object. |
+| 12.4 Extension methods | 779–786 | **Read.** `this` parameter, static class. |
+| 12.5 Interfaces | 787–797 | **Read.** Contract, `I` naming, multiple interfaces. |
+| Review | 798–808 | Skim. |
+
+---
+
+## Inheritance: `is-a`
+
+```csharp
+public class Ship                    // base class (superclass)
+{
+    public string Name { get; set; }
+    public int Year { get; set; }
+
+    public Ship(string name, int year)
+    {
+        Name = name;
+        Year = year;
+    }
+
+    public virtual string Describe()          // can be overridden
+    {
+        return $"{Name} ({Year})";
+    }
+}
+
+public class CruiseShip : Ship        // derived class (subclass)
+{
+    public int Passengers { get; set; }
+
+    public CruiseShip(string name, int year, int passengers)
+        : base(name, year)                   // call the base constructor FIRST
+    {
+        Passengers = passengers;
+    }
+
+    public override string Describe()        // replaces the base version
+    {
+        return $"{base.Describe()} – {Passengers} passagerare";
+    }
+}
+
+public class CargoShip : Ship
+{
+    public int CargoCapacity { get; set; }
+
+    public CargoShip(string name, int year, int cargo)
+        : base(name, year)
+    {
+        CargoCapacity = cargo;
+    }
+
+    public override string Describe()
+    {
+        return $"{base.Describe()} – {CargoCapacity} ton last";
+    }
+}
+```
+
+- A derived class **inherits** allAZ public and `protected` members. `private` members exist but are inaccessible by name (use a property).
+- `: base(args)` must run before the derived constructor body; constructors are **not** inherited. If you omit `: base(...)`, the compiler calls `base()` — which fails if the base has no parameterless constructor.
+- `protected` = visible to this class **and** derived classes (not to the form).
+- `virtual` in the base + `override` in the derived = the derived version runs when called through a base reference.
+- `base.Describe()` calls the base implementation from inside the override.
+- A derived class can add members (`Passengers`), but cannot remove or change inherited ones.
+- `sealed class` cannot be inherited; `sealed override` stops further overriding.
+- **C# has single inheritance**: one base class only. Multiple behaviour comes from interfaces.
+
+**`new` hides, `override` replaces** — do not confuse them:
+
+```csharp
+public new string Describe() { ... }   // hides base member; base reference still calls base
+```
+
+Hiding is almost always a bug in lab code. Use `override`.
+
+---
+
+## Polymorphism
+
+```csharp
+List<Ship> fleet = new List<Ship>();
+fleet.Add(new CruiseShip("Regal", 1999, 2500));
+fleet.Add(new CargoShip("Atlas", 2010, 40000));
+fleet.Add(new Ship("Tug", 1980));
+
+foreach (Ship s in fleet)
+    lstFleet.Items.Add(s.Describe());     // CruiseShip/CargoShip/Ship version — decided at runtime
+```
+
+- A **base-class reference can point at a derived object** (`Ship s = new CruiseShip(...)`). The reverse needs a cast.
+- The method that runs is chosen by the **actual object type**, not the variable type — *dynamic dispatch* / *late binding*. That is polymorphism.
+- This is why `object`-typed `List` and `ToString()` work everywhere: every type overrides `object`'s virtual members.
+- Casting:
+  ```csharp
+  Ship s = new CruiseShip("Regal", 1999, 2500);
+  CruiseShip c = (CruiseShip)s;             // explicit cast, InvalidCastException if wrong
+
+  if (s is CruiseShip) { ... }              // type test
+  CruiseShip c2 = s as CruiseShip;          // null if wrong, no exception
+  if (s is CruiseShip cs) { cs.Passengers; } // C# 7 pattern — works in your project
+  ```
+- Without casting you can only use members declared on the **base** type. `s.Passengers` does not compile when `s` is declared `Ship`.
+- Polymorphism is the reason to prefer a base-class `List` over three separate lists: one loop, one refresh method, one sort.
+
+---
+
+## Abstract classes
+
+```csharp
+public abstract class Shape                // cannot be instantiated
+{
+    public abstract double Area();         // no body — derived MUST override
+    public abstract double Perimeter();
+
+    public virtual string Describe()       // normal virtual method is allowed too
+    {
+        return $"{GetType().Name}: area {Area():F2}";
+    }
+}
+
+public class Circle : Shape
+{
+    public double Radius { get; set; }
+    public Circle(double r) { Radius = r; }
+    public override double Area() => Math.PI * Radius * Radius;
+    public override double Perimeter() => 2 * Math.PI * Radius;
+}
+```
+
+- `abstract` class: a base that exists only to be inherited. `new Shape()` → compile error.
+- `abstract` method: declared, no body; **every** concrete derived class must override it (or be abstract itself).
+- A class with even one abstract member must be abstract.
+- `virtual` = optional override; `abstract` = mandatory override.
+- Use abstract when the base cannot supply a sensible implementation (`Area` of a generic shape). Use virtual when it can (`Describe`).
+- An abstract class can have fields, constructors, and implemented methods — it is a normal class that cannot be instantiated.
+
+---
+
+## Interfaces: `can-do`
+
+```csharp
+public interface IDescribable
+{
+    string Describe();                      // book style: no access modifier, no body
+}
+
+public interface IStorable
+{
+    void Save(string path);
+    void Load(string path);
+}
+
+public class CruiseShip : Ship, IDescribable, IStorable
+{
+    public override string Describe() => $"{Name} – {Passengers} passagerare";
+
+    public void Save(string path) { /* write CSV line */ }
+    public void Load(string path) { /* read CSV line */ }
+}
+```
+
+- An interface is a **contract**: a list of members a class promises to provide. No instance fields, no constructors; in the book's classic style there is no implementation and no `public` keyword on members — they are implicitly public. (C# 8+ allows default interface methods, but this course does not use them.)
+- A class **implements** an interface by listing it after the base class and providing every member. Missing one → compile error.
+- A class can implement **many** interfaces (plus one base class). That is how C# does multiple "types".
+- Code against the interface:
+  ```csharp
+  List<IDescribable> items = new List<IDescribable>();
+  items.Add(new CruiseShip(...));
+  items.Add(new Product(...));              // if Product implements IDescribable
+  foreach (IDescribable d in items) Console.WriteLine(d.Describe());
+  ```
+- Naming convention: `I` prefix (`IComparable`, `IDisposable`, `IEnumerable<T>`).
+- Common BCL interfaces you already use: `IDisposable` (that is what `using` calls), `IEnumerable<T>` (that is what `foreach` needs), `IComparable<T>` (that is what `List.Sort()` uses).
+- **Abstract class vs interface:** "is-a" with shared code → abstract class; "can-do" capability that unrelated classes can share → interface. A `Ship` is a `Ship`; a `Ship` *can be* `IDescribable`, and so can a `Product`.
+
+---
+
+## Extension methods
+
+```csharp
+public static class StringExtensions
+{
+    public static string Truncate(this string value, int maxLength)
+    {
+        if (string.IsNullOrEmpty(value) || value.Length <= maxLength) return value;
+        return value.Substring(0, maxLength) + "…";
+    }
+
+    public static bool IsValidPrice(this string text, out decimal price)
+    {
+        return decimal.TryParse(text, out price) && price >= 0;
+    }
+}
+
+// usage — looks like an instance method, but is a static method
+string title = "Starting out with Visual C#";
+lbl.Text = title.Truncate(10);              // "Starting o…"
+if (txtPrice.Text.IsValidPrice(out decimal p)) { ... }
+```
+
+- Rules: `static class`, `static` method, **first parameter** has `this`, and the class must be in scope (same namespace or a `using`).
+- The compiler rewrites `title.Truncate(10)` to `StringExtensions.Truncate(title, 10)`.
+- Works on `null` too (no NullReferenceException — the call is static); check inside.
+- Cannot override an existing instance method with the same signature — the instance method wins.
+- This is how LINQ adds `Where`/`Select` to every `IEnumerable<T>` (Ch 15).
+
+---
+
+## Traps
+
+1. **`virtual`/`override` mismatch.** Base without `virtual` + derived `override` → `CS0506`. Base `virtual` + derived without `override` → `CS0114` warning and base version called through a base reference.
+2. **Forgetting `: base(...)`** when the base has no parameterless constructor → `CS7036`/`CS1729`.
+3. **`private` base field used in derived class** → `CS0122`. Use `protected` or a property.
+4. **`new` instead of `override`** → hides, does not replace; polymorphism silently calls the base version.
+5. **Casting wrong type** → `InvalidCastException` at runtime; prefer `is`/`as`.
+6. **`s.Passengers` on a `Ship` variable** → compile error; cast first.
+7. **Instantiating an abstract class** → `CS0144`.
+8. **Not overriding an abstract member** → `CS0534`.
+9. **Interface member implemented without `public`** → `CS0535` ("does not implement interface member"); interface implementations must be public.
+10. **Adding a member to an interface** breaks every implementing class — design interfaces small.
+11. **Extension method class not in scope** → "no overload takes 1 argument"; add `using` or put it in the project namespace.
+12. **Extension method with the same signature as an instance method** — the instance method always wins; your extension is dead code.
+13. **Constructor order:** base constructor body runs before derived constructor body. Fields of the derived class are still default when the base constructor runs — do not call virtual methods from a constructor.
+14. **`sealed`** class cannot be inherited; `sealed override` cannot be overridden further.
+
+---
+
+## Swedish exam words
+
+| Svenska | English | Note |
+|---|---|---|
+| basklass | base class | superclass |
+| härledd klass | derived class | subclass |
+| ärva | inherit | `:` |
+| arv | inheritance | is-a |
+| överskugga | hide | `new` |
+| åsidosätta | override | `override` |
+| virtuell | virtual | optional override |
+| abstrakt klass | abstract class | cannot instantiate |
+| abstrakt metod | abstract method | must override |
+| polymorfism | polymorphism | one name, many behaviours |
+| dynamisk bindning | dynamic dispatch | runtime choice |
+| typomvandling | cast | `(Type)` |
+| gränssnitt | interface | contract |
+| implementera | implement | |
+| kontrakt | contract | |
+| förlängningsmetod | extension method | `this` parameter |
+| statisk klass | static class | required for extensions |
+| skyddad | protected | class + derived |
+| förseglad | sealed | no inheritance |
+| enkel arv | single inheritance | one base class |
+
+---
+
+## Exam check
+
+1. Vad skrivs ut?
+
+```csharp
+class A { public virtual string M() => "A"; }
+class B : A { public override string M() => "B"; }
+
+A x = new B();
+Console.WriteLine(x.M());
+```
+
+2. Vad krävs för att en härledd klass ska få åsidosätta en metod?
+
+3. Vad är skillnaden mellan `abstract` och `virtual`?
+
+4. Varför kan man inte skriva `new Shape()` när `Shape` är abstrakt?
+
+5. Vad är skillnaden mellan en abstrakt klass och ett gränssnitt? Ge ett exempel på när man väljer vardera.
+
+6. Vad måste en förlängningsmetod uppfylla? (Två saker.)
+
+7. Sant/falskt: en klass kan ärva flera basklasser i C#.
+
+8. Vad händer om en härledd klass deklarerar `public new string Describe()` i stället för `override`, och objektet anropas via en basreferens?
+
+---
+
+### Key
+
+1. `B` — the object is a `B`, and `M` is virtual → runtime dispatch.
+2. Base method must be `virtual` (or `abstract`); derived method must be `override` with the same signature and return type.
+3. `virtual` has an implementation and may be overridden; `abstract` has no implementation, the containing class cannot be instantiated, and derived classes **must** override it.
+4. Abstract classes are incomplete by design; the compiler forbids instantiation (`CS0144`).
+5. Abstract class: shared state/code + "is-a" (`Ship` → `CruiseShip`), single inheritance. Interface: a capability contract with no state, multiple implementation (`IDisposable`, `IDescribable`).
+6. It must be in a `static class`, be a `static` method, and its first parameter must have the `this` modifier (and the class must be in scope).
+7. **False.** Single inheritance only; use interfaces for additional contracts.
+8. The base version runs when called through a `Ship` reference (hiding, not overriding); only calls through a `CruiseShip` reference see the new method.
+
+---
+
+## Lab link & 20-minute drill
+
+**Drill (this is Lab 5's core):**
+
+1. `abstract class Ship` with `Name`, `Year`, abstract `Describe()`; `CruiseShip` and `CargoShip` overrides.
+2. `List<Ship> fleet`; fill from three TextBoxes; `foreach` into a `ListBox` — one loop, three behaviours.
+3. Add `interface IStorable { void Save(string path); }`; implement on both derived classes (CSV line each).
+4. Add `static class ShipExtensions { public static string Short(this Ship s) => ...; }` and use it in the loop.
+5. Add a `Ship`-typed ComboBox and a details panel that casts with `as` and falls back gracefully.
+
+**Lab 5 (Warehouse, optional, due 4 Dec)** is exactly this shape: an abstract `Item`, derived `Perishable`/`Durable`, a `List<Item>`, polymorphism in the report, plus an interface. If you do the drill, the lab is 45 minutes.
+
+Next: `docs/14` — Ch 13. Databases, `DataGridView`, and just enough SQL to pass.
