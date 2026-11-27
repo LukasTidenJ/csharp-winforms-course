@@ -1,21 +1,32 @@
 # 07 — Ch 6: Methods
 
-> **Book:** Ch 6 (pp. 339–389), all sections.
+> **Do first:** 60 min. Refactor your calculator into six methods, then step through one call with F11.
+> **Then read:** this same file — the docs are your textbook. No book reading is required.
+> **Optional book:** Ch 6 (pp. 339–389), all sections.
 > **Time:** 2.5–3 h.
 > **You are done when:** you can write a method that returns a value, one that modifies the caller's variable via `ref`/`out`, and explain why changing a value parameter changes nothing outside.
 
+
 ---
 
-## Read this / skip that
+## Do this first (before reading)
 
-| Section | Pages | Do |
-|---|---|---|
-| 6.1 Introduction to methods | 339–340 | **Read.** Why: one job, one name, called from many places. |
-| 6.2 `void` methods | 341–347 | **Read.** Definition vs call; parameter vs argument. |
-| 6.3 Passing arguments to methods (by value) | 348–358 | **Read.** The copy. |
-| 6.4 Passing arguments by reference (`ref`) | 359–365 | **Read.** The alias. |
-| 6.5 Value-returning methods | 366–378 | **Read twice.** `return`, return type, using the result. |
-| 6.6 Debugging | 379–389 | **Skim.** Step Into (F11), Step Over (F10), Step Out (Shift+F11). |
+**Drill:** refactor Lab 1's calculator into methods.
+
+```csharp
+private decimal ParseDecimal(string text)      // wraps TryParse, returns 0 on failure?
+private decimal Add(decimal a, decimal b)
+private decimal Subtract(decimal a, decimal b)
+private decimal Multiply(decimal a, decimal b)
+private bool TryDivide(decimal a, decimal b, out decimal result)   // false on b == 0
+private void ShowResult(decimal value)         // the only method that touches the label
+```
+
+Then: `btnCalc_Click` becomes 6 lines — parse, switch on operator, call, show. If your handler is still 40 lines, you have not finished the exercise.
+
+**Lab 3 (text editor) and Lab 4 (store) both require this refactor**, and the lab rubric rewards it: "metoder med tydligt ansvar" is a grading line.
+
+> **Stop here and build it.** If a line does not make sense yet, that is expected — the explanation below is the reference you read *after* you have something running.
 
 ---
 
@@ -271,21 +282,15 @@ Console.WriteLine(x);
 
 ---
 
-## Lab link & 20-minute drill
+## Optional book reference (not required)
 
-**Drill:** refactor Lab 1's calculator into methods.
-
-```csharp
-private decimal ParseDecimal(string text)      // wraps TryParse, returns 0 on failure? 
-private decimal Add(decimal a, decimal b)
-private decimal Subtract(decimal a, decimal b)
-private decimal Multiply(decimal a, decimal b)
-private bool TryDivide(decimal a, decimal b, out decimal result)   // false on b == 0
-private void ShowResult(decimal value)         // the only method that touches the label
-```
-
-Then: `btnCalc_Click` becomes 6 lines — parse, switch on operator, call, show. If your handler is still 40 lines, you have not finished the exercise.
-
-**Lab 3 (text editor) and Lab 4 (store) both require this refactor**, and the lab rubric rewards it: "metoder med tydligt ansvar" is a grading line.
+| Section | Pages | Do |
+|---|---|---|
+| 6.1 Introduction to methods | 339–340 | **Read.** Why: one job, one name, called from many places. |
+| 6.2 `void` methods | 341–347 | **Read.** Definition vs call; parameter vs argument. |
+| 6.3 Passing arguments to methods (by value) | 348–358 | **Read.** The copy. |
+| 6.4 Passing arguments by reference (`ref`) | 359–365 | **Read.** The alias. |
+| 6.5 Value-returning methods | 366–378 | **Read twice.** `return`, return type, using the result. |
+| 6.6 Debugging | 379–389 | **Skim.** Step Into (F11), Step Over (F10), Step Out (Shift+F11). |
 
 Next: `docs/08` — Ch 7, arrays and `List<T>`. The chapter where "reference type" stops being a phrase and becomes a bug you can see.

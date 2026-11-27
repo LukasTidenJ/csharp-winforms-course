@@ -1,25 +1,27 @@
 # 12 — Ch 11: More about classes
 
-> **Book:** Ch 11 §11.1–11.10 (pp. 685–742), all sections.
+> **Do first:** 60 min. Upgrade `Product` with `ToString`, a clone, and an `Order`; prove the clone is independent.
+> **Then read:** this same file — the docs are your textbook. No book reading is required.
+> **Optional book:** Ch 11 §11.1–11.10 (pp. 685–742), all sections.
 > **Time:** 2–3 h.
 > **You are done when:** `lst.Items.Add(product)` shows something readable, `null` no longer crashes your form, and you can explain shallow vs deep copy with a `List` field.
 
+
 ---
 
-## Read this / skip that
+## Do this first (before reading)
 
-| Section | Pages | Do |
-|---|---|---|
-| 11.1 Returning objects from methods | 685–687 | **Read.** Returns a reference, not a copy. |
-| 11.2 Writing a `ToString` method | 688–693 | **Read twice.** Highest exam yield per page. |
-| 11.3 Working with `null` | 694–698 | **Read.** `NullReferenceException`, `?.`, `??`. |
-| 11.4 The `this` reference | 699–702 | **Read.** Already seen in Ch 10; now `this` as an argument. |
-| 11.5 Copying objects | 703–708 | **Read.** Copy constructor, shallow vs deep. |
-| 11.6 Object initializer syntax, init-only properties | 709–713 | **Read.** `init` works in your C# 10+ project. |
-| 11.7 Mutable and immutable classes | 714–721 | **Read.** `readonly` fields, get-only properties. |
-| 11.8 Aggregation and composition | 722–730 | **Read.** "Has-a" vs "is-a". |
-| 11.9 Anonymous objects | 731–732 | **Read.** `new { ... }`, `var`. |
-| 11.10 Class collaboration | 733–741 | **Skim.** Design taste, not syntax. |
+**Drill:** upgrade yesterday's `Product`:
+
+- Add `public override string ToString() => $"{Name} ({Price:C})";` and add objects directly to the `ListBox`.
+- Add a copy constructor and a `Clone()` method; prove with a `List<Product>` that the clone is independent.
+- Add `Order` + `OrderLine` (aggregation) with a `Total` property; display the order total.
+- Add a factory: `Product FromTextBoxes()` returning `null` when parsing fails, and guard the caller with `?.`/`??`.
+- Add an anonymous object projection to a second ListBox: `new { Name = p.Name, Moms = p.Price * 0.25m }`.
+
+**Lab 4 is due tonight 23:59.** It needs `ToString`, null-safe lookups, a collection of objects, and (for the higher grade) an aggregate `Order`. This drill is literally the lab's model layer.
+
+> **Stop here and build it.** If a line does not make sense yet, that is expected — the explanation below is the reference you read *after* you have something running.
 
 ---
 
@@ -353,16 +355,19 @@ Console.WriteLine(p?.Name ?? "saknas");
 
 ---
 
-## Lab link & 20-minute drill
+## Optional book reference (not required)
 
-**Drill:** upgrade yesterday's `Product`:
-
-- Add `public override string ToString() => $"{Name} ({Price:C})";` and add objects directly to the `ListBox`.
-- Add a copy constructor and a `Clone()` method; prove with a `List<Product>` that the clone is independent.
-- Add `Order` + `OrderLine` (aggregation) with a `Total` property; display the order total.
-- Add a factory: `Product FromTextBoxes()` returning `null` when parsing fails, and guard the caller with `?.`/`??`.
-- Add an anonymous object projection to a second ListBox: `new { Name = p.Name, Moms = p.Price * 0.25m }`.
-
-**Lab 4 is due tonight 23:59.** It needs `ToString`, null-safe lookups, a collection of objects, and (for the higher grade) an aggregate `Order`. This drill is literally the lab's model layer.
+| Section | Pages | Do |
+|---|---|---|
+| 11.1 Returning objects from methods | 685–687 | **Read.** Returns a reference, not a copy. |
+| 11.2 Writing a `ToString` method | 688–693 | **Read twice.** Highest exam yield per page. |
+| 11.3 Working with `null` | 694–698 | **Read.** `NullReferenceException`, `?.`, `??`. |
+| 11.4 The `this` reference | 699–702 | **Read.** Already seen in Ch 10; now `this` as an argument. |
+| 11.5 Copying objects | 703–708 | **Read.** Copy constructor, shallow vs deep. |
+| 11.6 Object initializer syntax, init-only properties | 709–713 | **Read.** `init` works in your C# 10+ project. |
+| 11.7 Mutable and immutable classes | 714–721 | **Read.** `readonly` fields, get-only properties. |
+| 11.8 Aggregation and composition | 722–730 | **Read.** "Has-a" vs "is-a". |
+| 11.9 Anonymous objects | 731–732 | **Read.** `new { ... }`, `var`. |
+| 11.10 Class collaboration | 733–741 | **Skim.** Design taste, not syntax. |
 
 Next: `docs/13` — Ch 12. Inheritance, polymorphism, abstract classes, interfaces, and extension methods.

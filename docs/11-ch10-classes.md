@@ -1,24 +1,29 @@
 # 11 — Ch 10: Classes and objects
 
-> **Book:** Ch 10 §10.1–10.9 (pp. 605–684).
+> **Do first:** 90 min. Build `Product` + a form that uses only properties; the form must never touch `_price`.
+> **Then read:** this same file — the docs are your textbook. No book reading is required.
+> **Optional book:** Ch 10 §10.1–10.9 (pp. 605–684).
 > **Time:** 3–4 h. This is the chapter the whole course has been walking toward.
 > **You are done when:** you can write a class with private fields, public properties, two constructors, and use it from a form — without the form touching a field directly.
 
+
 ---
 
-## Read this / skip that
+## Do this first (before reading)
 
-| Section | Pages | Do |
-|---|---|---|
-| 10.1 Classes and objects | 605–617 | **Read.** Blueprint vs instance; `new`; fields vs methods. |
-| 10.2 Passing an object to a method | 618 | **Read.** One page; reference semantics again. |
-| 10.3 Properties | 619–625 | **Read twice.** Backing field, `get`/`set`, validation. |
-| 10.4 Auto-properties | 626–632 | **Read.** The short form you will use when there is no validation. |
-| 10.5 Parameterized constructors and overloading | 633–639 | **Read.** Default vs parameterized; `this`. |
-| 10.6 Arrays and lists of objects | 640–647 | **Read.** `List<Product>` is Lab 4. |
-| 10.7 Finding classes and responsibilities | 648–654 | **Skim.** Useful for Lab 4's design section. |
-| 10.8 Multiple forms | 655–667 | **Read.** `Show` vs `ShowDialog`; passing data. |
-| 10.9 Static members | 668–684 | **Read.** Class-level, not instance-level. |
+**Drill:** build `Product` from the model in **Class = blueprint, object = instance** below (type it by hand) in its own file (`Project → Add → Class`, name `Product.cs`), then a form that:
+
+- adds products from three TextBoxes (`TryParse` the price, `int.TryParse` the quantity),
+- rejects negative price (catch `ArgumentException` and show the message),
+- shows `Name – Price – TotalValue` in a `ListBox`,
+- sums `TotalValue` into a label,
+- has a "Påfyllning" button that calls `Restock(5)` on the selected product and refreshes.
+
+Then answer: why does the form never write `p._price`? Because it cannot — and that is the design working.
+
+**Lab 4 (Store, due in two days)** is this drill plus categories, a cart, file persistence, and a second form. Do the drill properly; the lab is a superset.
+
+> **Stop here and build it.** If a line does not make sense yet, that is expected — the explanation below is the reference you read *after* you have something running.
 
 ---
 
@@ -355,18 +360,18 @@ Console.WriteLine(a.Price);
 
 ---
 
-## Lab link & 20-minute drill
+## Optional book reference (not required)
 
-**Drill:** build `Product` exactly as above in its own file (`Project → Add → Class`, name `Product.cs`), then a form that:
-
-- adds products from three TextBoxes (`TryParse` the price, `int.TryParse` the quantity),
-- rejects negative price (catch `ArgumentException` and show the message),
-- shows `Name – Price – TotalValue` in a `ListBox`,
-- sums `TotalValue` into a label,
-- has a "Påfyllning" button that calls `Restock(5)` on the selected product and refreshes.
-
-Then answer: why does the form never write `p._price`? Because it cannot — and that is the design working.
-
-**Lab 4 (Store, due in two days)** is this drill plus categories, a cart, file persistence, and a second form. Do the drill properly; the lab is a superset.
+| Section | Pages | Do |
+|---|---|---|
+| 10.1 Classes and objects | 605–617 | **Read.** Blueprint vs instance; `new`; fields vs methods. |
+| 10.2 Passing an object to a method | 618 | **Read.** One page; reference semantics again. |
+| 10.3 Properties | 619–625 | **Read twice.** Backing field, `get`/`set`, validation. |
+| 10.4 Auto-properties | 626–632 | **Read.** The short form you will use when there is no validation. |
+| 10.5 Parameterized constructors and overloading | 633–639 | **Read.** Default vs parameterized; `this`. |
+| 10.6 Arrays and lists of objects | 640–647 | **Read.** `List<Product>` is Lab 4. |
+| 10.7 Finding classes and responsibilities | 648–654 | **Skim.** Useful for Lab 4's design section. |
+| 10.8 Multiple forms | 655–667 | **Read.** `Show` vs `ShowDialog`; passing data. |
+| 10.9 Static members | 668–684 | **Read.** Class-level, not instance-level. |
 
 Next: `docs/12` — Ch 11. `ToString`, `null`, `this`, copy constructors, object initializers, and aggregation: the details that separate a passing lab from a good one.

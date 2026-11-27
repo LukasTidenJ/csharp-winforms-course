@@ -1,10 +1,10 @@
 # Labs — five builds, one week and a half
 
-The labs are where the exam is passed. Reading gives you the vocabulary; the lab gives you the reflexes. Every lab is grounded in a **Programming Problem from the book**, so if you are stuck, the book has a smaller version of the same exercise.
+The labs are where the exam is passed. Reading gives you the vocabulary; the lab gives you the reflexes. **You do not need the book to do a lab** — each lab names the `docs/NN` brief that teaches it, and the briefs contain everything the lab needs. The book's Programming Problems are listed as optional extra practice.
 
 ## Calendar
 
-| Lab | Build | Book grounding | Docs you need | Due (23:59) | Weight |
+| Lab | Build | Optional book grounding | Docs you need | Due (23:59) | Weight |
 |---|---|---|---|---|---|
 | **Lab 1** | Calculator | Ch 3 Programming Problems: *Tip, Tax, and Total* (p. 194), *Celsius and Fahrenheit Converter* (p. 195) | `docs/02`–`docs/04` | **Fri 27 Nov** | Formative — must be handed in, not graded |
 | **Lab 2** | Lotto | Ch 5: *Random Number Guessing Game* (p. 337), *Dice Simulator* (p. 337); Ch 7: *Charge Account Validation* (p. 469), *Slot Machine* (p. 471) | `docs/05`–`docs/08` | **Sun 29 Nov** | Pass/fail |
@@ -12,7 +12,7 @@ The labs are where the exam is passed. Reading gives you the vocabulary; the lab
 | **Lab 4** | Store | Ch 10: *RetailItem Class* (p. 683), *Employee Class* (p. 682); Ch 11: *Playlist Application* (p. 743) | `docs/10`–`docs/12` | **Thu 3 Dec** | Graded + **report** |
 | **Lab 5** | Warehouse | Ch 12: *Ship, CruiseShip, CargoShip* (p. 805), *String Extension Methods* (p. 806), *Crypto Interface* (p. 806) | `docs/13`, `docs/15` | **Fri 4 Dec** | Optional, grade lift |
 
-**Order matters:** Lab 4's `Product` model is Lab 5's starting point. Do not start Lab 5 on a broken Lab 4. Lab 5 is optional and assumes you have read Ch 12; read it on 3 Dec if you intend to attempt the lab.
+**Order matters:** Lab 4's `Product` model is Lab 5's starting point. Do not start Lab 5 on a broken Lab 4. Lab 5 is optional and assumes you have done `docs/13`; do that brief on 3 Dec if you intend to attempt the lab.
 
 ---
 
@@ -32,7 +32,7 @@ Per lab:
 
 ## What is checked in every lab
 
-- **.NET 8** (`net8.0-windows`, the **Windows Forms App** template — not “(.NET Framework)”). See `docs/00`.
+- **.NET 8 or newer** (`net8.0-windows`, or `net10.0-windows`, with the **Windows Forms App** template — not “(.NET Framework)”). See `docs/00`.
 - Runs on **Swedish Windows**: comma decimals accepted, `C`/`N2` formatting, no `InvariantCulture` accidents, no hardcoded `C:\Users\...` paths.
 - **Does not crash** under monkey testing. Every risky operation in `try/catch` with a message a shop assistant understands.
 - **Message boxes**: `MessageBox.Show` with fitting `MessageBoxButtons`/`MessageBoxIcon`. Never "Error: Exception occurred".

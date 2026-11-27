@@ -1,24 +1,26 @@
 # 09 — Ch 8: Text and strings
 
-> **Book:** Ch 8 §8.1–8.7 (pp. 473–524). Skim §8.8–8.9 (pp. 525–528).
+> **Do first:** 60 min. Build Textverktyg; replace the `+=` report loop with a `StringBuilder`.
+> **Then read:** this same file — the docs are your textbook. No book reading is required.
+> **Optional book:** Ch 8 §8.1–8.7 (pp. 473–524). Skim §8.8–8.9 (pp. 525–528).
 > **Time:** 2.5 h.
 > **You are done when:** you can extract a substring by position, explain why `s.ToUpper()` alone changes nothing, and know when `StringBuilder` is the right tool.
 
+
 ---
 
-## Read this / skip that
+## Do this first (before reading)
 
-| Section | Pages | Do |
-|---|---|---|
-| 8.1 Introduction | 473 | **Skim.** One page. |
-| 8.2 String interpolation | 474–477 | **Read.** `$"{value:N2}"` replaces most concatenation. |
-| 8.3 Working with characters | 478–487 | **Read.** `char.IsDigit`, `IsLetter`, `IsWhiteSpace`, `ToUpper`/`ToLower` on a char. |
-| 8.4 Working with substrings | 488–494 | **Read twice.** `Substring(start, length)`, `IndexOf`, `LastIndexOf`, `−1`. |
-| 8.5 Manipulating strings | 495–505 | **Read and type.** `Length`, `Trim`, `Replace`, `PadLeft`/`PadRight`, `Split`. |
-| 8.6 The `StringBuilder` class | 506–513 | **Read.** Mutable text for loops. |
-| 8.7 Tokenizing strings | 518–520 | **Read.** `Split` + `foreach`. |
-| 8.8 Method chaining | 525–526 | **Skim.** Chaining is used everywhere. |
-| 8.9 `String.Format` | 527–528 | **Skim.** Older formatting style; recognise it in exam code. |
+**Drill:** "Textverktyg" — `txtInput` (multiline), `lblStats`, `btnAnalyse`.
+
+- Count characters, words (`Split` with `RemoveEmptyEntries`), lines (`Split('\n')`).
+- Longest word; most common first letter (a `Dictionary<char,int>` preview from Ch 9, or a `int[26]`).
+- "Rensa" button: `Trim`, collapse spaces, capitalise the first letter of each sentence.
+- Then replace `+=` with a `StringBuilder` in the report loop and note the difference in code clarity.
+
+**Lab 3 (text editor, due in two days)** is this chapter plus files: open/save via dialogs, word count, find/replace, sentence capitalisation. Do the drill, then start the lab's open/save skeleton today.
+
+> **Stop here and build it.** If a line does not make sense yet, that is expected — the explanation below is the reference you read *after* you have something running.
 
 ---
 
@@ -250,15 +252,18 @@ Console.WriteLine(p.Length);
 
 ---
 
-## Lab link & 20-minute drill
+## Optional book reference (not required)
 
-**Drill:** "Textverktyg" — `txtInput` (multiline), `lblStats`, `btnAnalyse`.
-
-- Count characters, words (`Split` with `RemoveEmptyEntries`), lines (`Split('\n')`).
-- Longest word; most common first letter (a `Dictionary<char,int>` preview from Ch 9, or a `int[26]`).
-- "Rensa" button: `Trim`, collapse spaces, capitalise the first letter of each sentence.
-- Then replace `+=` with a `StringBuilder` in the report loop and note the difference in code clarity.
-
-**Lab 3 (text editor, due in two days)** is this chapter plus files: open/save via dialogs, word count, find/replace, sentence capitalisation. Do the drill, then start the lab's open/save skeleton today.
+| Section | Pages | Do |
+|---|---|---|
+| 8.1 Introduction | 473 | **Skim.** One page. |
+| 8.2 String interpolation | 474–477 | **Read.** `$"{value:N2}"` replaces most concatenation. |
+| 8.3 Working with characters | 478–487 | **Read.** `char.IsDigit`, `IsLetter`, `IsWhiteSpace`, `ToUpper`/`ToLower` on a char. |
+| 8.4 Working with substrings | 488–494 | **Read twice.** `Substring(start, length)`, `IndexOf`, `LastIndexOf`, `−1`. |
+| 8.5 Manipulating strings | 495–505 | **Read and type.** `Length`, `Trim`, `Replace`, `PadLeft`/`PadRight`, `Split`. |
+| 8.6 The `StringBuilder` class | 506–513 | **Read.** Mutable text for loops. |
+| 8.7 Tokenizing strings | 518–520 | **Read.** `Split` + `foreach`. |
+| 8.8 Method chaining | 525–526 | **Skim.** Chaining is used everywhere. |
+| 8.9 `String.Format` | 527–528 | **Skim.** Older formatting style; recognise it in exam code. |
 
 Next: `docs/10` — Ch 9. `struct`, `enum`, `DateTime`, `Dictionary`, tuples: small types that make lab models readable.

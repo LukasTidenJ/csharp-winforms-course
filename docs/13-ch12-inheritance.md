@@ -1,21 +1,27 @@
 # 13 — Ch 12: Inheritance, polymorphism, abstract classes, interfaces
 
-> **Book:** Ch 12 §12.1–12.5 (pp. 745–798), all sections.
+> **Do first:** 90 min. Build `Ship`/`CruiseShip`/`CargoShip` in one `List<Ship>`; add an interface and an extension method.
+> **Then read:** this same file — the docs are your textbook. No book reading is required.
+> **Optional book:** Ch 12 §12.1–12.5 (pp. 745–798), all sections.
 > **Time:** 3–4 h. The last big C# concept before the database chapter.
 > **You are done when:** you can write `abstract class Ship` with two derived classes, put them in one `List<Ship>`, and get different `Describe()` output per object — and explain why that works.
 
+
 ---
 
-## Read this / skip that
+## Do this first (before reading)
 
-| Section | Pages | Do |
-|---|---|---|
-| 12.1 Inheritance | 745–762 | **Read.** Base/derived, `protected`, `base`, `virtual`/`override`. |
-| 12.2 Polymorphism | 763–772 | **Read twice.** The exam's favourite word. |
-| 12.3 Abstract classes | 773–778 | **Read.** When the base is a concept, not an object. |
-| 12.4 Extension methods | 779–786 | **Read.** `this` parameter, static class. |
-| 12.5 Interfaces | 787–797 | **Read.** Contract, `I` naming, multiple interfaces. |
-| Review | 798–808 | Skim. |
+**Drill (this is Lab 5's core):**
+
+1. `abstract class Ship` with `Name`, `Year`, abstract `Describe()`; `CruiseShip` and `CargoShip` overrides.
+2. `List<Ship> fleet`; fill from three TextBoxes; `foreach` into a `ListBox` — one loop, three behaviours.
+3. Add `interface IStorable { void Save(string path); }`; implement on both derived classes (CSV line each).
+4. Add `static class ShipExtensions { public static string Short(this Ship s) => ...; }` and use it in the loop.
+5. Add a `Ship`-typed ComboBox and a details panel that casts with `as` and falls back gracefully.
+
+**Lab 5 (Warehouse, optional, due 4 Dec)** is exactly this shape: an abstract `Item`, derived `Perishable`/`Durable`, a `List<Item>`, polymorphism in the report, plus an interface. If you do the drill, the lab is 45 minutes.
+
+> **Stop here and build it.** If a line does not make sense yet, that is expected — the explanation below is the reference you read *after* you have something running.
 
 ---
 
@@ -309,16 +315,15 @@ Console.WriteLine(x.M());
 
 ---
 
-## Lab link & 20-minute drill
+## Optional book reference (not required)
 
-**Drill (this is Lab 5's core):**
-
-1. `abstract class Ship` with `Name`, `Year`, abstract `Describe()`; `CruiseShip` and `CargoShip` overrides.
-2. `List<Ship> fleet`; fill from three TextBoxes; `foreach` into a `ListBox` — one loop, three behaviours.
-3. Add `interface IStorable { void Save(string path); }`; implement on both derived classes (CSV line each).
-4. Add `static class ShipExtensions { public static string Short(this Ship s) => ...; }` and use it in the loop.
-5. Add a `Ship`-typed ComboBox and a details panel that casts with `as` and falls back gracefully.
-
-**Lab 5 (Warehouse, optional, due 4 Dec)** is exactly this shape: an abstract `Item`, derived `Perishable`/`Durable`, a `List<Item>`, polymorphism in the report, plus an interface. If you do the drill, the lab is 45 minutes.
+| Section | Pages | Do |
+|---|---|---|
+| 12.1 Inheritance | 745–762 | **Read.** Base/derived, `protected`, `base`, `virtual`/`override`. |
+| 12.2 Polymorphism | 763–772 | **Read twice.** The exam's favourite word. |
+| 12.3 Abstract classes | 773–778 | **Read.** When the base is a concept, not an object. |
+| 12.4 Extension methods | 779–786 | **Read.** `this` parameter, static class. |
+| 12.5 Interfaces | 787–797 | **Read.** Contract, `I` naming, multiple interfaces. |
+| Review | 798–808 | Skim. |
 
 Next: `docs/14` — Ch 13. Databases, `DataGridView`, and just enough SQL to pass.

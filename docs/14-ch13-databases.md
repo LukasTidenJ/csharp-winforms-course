@@ -1,24 +1,25 @@
 # 14 — Ch 13: Databases and SQL
 
-> **Book:** Ch 13 §13.1–13.7 (pp. 809–884). §13.3–13.6 are .NET Framework designer walkthroughs; read them for the concepts, then use the .NET 8 code path below. §13.7 is the SQL you must be able to read.
-> **Time:** 2 h read + 1 h doing. Only **one** exam question comes from Ch 13–15, but Lab 5's stretch goal and the "real program" feeling live here.
+> **Do first:** 45–60 min. Create the LocalDB table, bind it to a `DataGridView`, edit a price, save, and restart to prove it persisted.
+> **Then read:** this same file — the docs are your textbook. The book's Ch 13 designer walkthrough is optional.
+> **Optional book:** Ch 13 §13.1–13.7 (pp. 809–884). §13.3–13.6 are .NET Framework designer walkthroughs; read them for the concepts, then use the .NET 8+ code path below. §13.7 is the SQL you must be able to read.
+> **Time:** 1 h doing + 1 h reference. Only **one** exam question comes from Ch 13–15, but Lab 5's stretch goal and the "real program" feeling live here.
 > **You are done when:** you can create a LocalDB database, show a table in a `DataGridView` from code, save a grid edit, and write a `SELECT … WHERE … ORDER BY` by hand.
+
 
 ---
 
-## Read this / skip that
+## Do this first (before reading)
 
-| Section | Pages | Do |
-|---|---|---|
-| 13.1 Introduction to DBMS | 809–810 | **Read.** Why not files; the layered picture. |
-| 13.2 Tables, rows, columns | 811–813 | **Read.** Keys, data types, relationships. |
-| 13.3 Creating a database in VS | 814–823 | **Skim.** The book uses the .NET Framework designer; you create the same tables in SQL Server Object Explorer. |
-| 13.4 The `DataGridView` | 824–831 | **Do.** Bind a `DataTable` in code, format columns. |
-| 13.5 Existing database + details view | 832–840 | **Skim.** Know what a details view and a binding navigator are. |
-| 13.6 More data-bound controls | 841–852 | **Skim.** ComboBox bound to a table. |
-| 13.7 SQL `SELECT` | 853–884 | **Read carefully.** Hand-write the queries. |
+Do this with `docs/14` open at the detailed sections named in brackets. Stop when the grid shows the three rows.
 
-> **The one big difference from the book:** the book's Ch 13 drag-and-drop path (DataSet designer, TableAdapter, `UpdateAll`) only works on **.NET Framework**. Your course is **.NET 8**, so you write the same job in code with **ADO.NET** (`Microsoft.Data.SqlClient`) and a **`DataTable`**. The SQL and the database concepts are identical; only the plumbing changes. This is the one chapter where following the book click-for-click will not work.
+1. **Create the database** — install SQL Server Express LocalDB, open **SQL Server Object Explorer**, and create `Store` with the `Products` table. [§ Create the database]
+2. **Add three rows** with the `INSERT` statements in the same section. Run `SELECT * FROM Products;` and see them.
+3. **Add the package** — right-click the project → **Manage NuGet Packages** → install `Microsoft.Data.SqlClient`. [§ Add the data provider]
+4. **Show the table** — add a `DataGridView`, a Load handler, and `LoadProducts()` using `SqlConnection` + `SqlCommand` + `DataTable`. [§ Show a table in a DataGridView]
+5. **Save an edit** — change a price in the grid, click Save, close the app, reopen it. The new price must still be there. If it is, you have done the whole chapter's practical part.
+
+> **If it fights you:** the database is the one place where the book's clicks do **not** match yours. Follow the .NET 8+ code in this file, not the book's DataSet designer.
 
 ---
 
@@ -102,7 +103,7 @@ using System.Data;
 
 ---
 
-## Show a table in a `DataGridView` — the .NET 8 way
+## Show a table in a `DataGridView` — the .NET 8+ way
 
 Put a `DataGridView` named `dgvProducts` on the form. Then:
 
@@ -165,7 +166,7 @@ private void btnSave_Click(object sender, EventArgs e)
 - **`SqlCommandBuilder`** generates the `INSERT`/`UPDATE`/`DELETE` statements from the `SELECT`. It needs a **primary key**; without one, `Update` throws `InvalidOperationException`.
 - **`adapter.Update(table)`** writes only the rows whose state changed (`Added`, `Modified`, `Deleted`).
 
-This is the .NET 8 replacement for the book's `tableAdapterManager.UpdateAll(...)`.
+This is the .NET 8+ replacement for the book's `tableAdapterManager.UpdateAll(...)`.
 
 ### Details view and data-bound controls
 
@@ -233,13 +234,13 @@ command.CommandText = "SELECT * FROM Products WHERE Name = @name";
 command.Parameters.AddWithValue("@name", txtName.Text);
 ```
 
-**LINQ to SQL** (§13.7's last pages) lets you write `from p in db.Products where p.Price > 40 select p` in C#. It requires the **.NET Framework** O/R designer, which is not available on .NET 8. The modern equivalent is **Entity Framework Core**, which this course does not require. For the exam, know that LINQ to SQL is an **ORM**: it maps tables to classes and rows to objects, and translates LINQ into SQL. The book uses LINQ to SQL; on .NET 8 you would use EF Core.
+**LINQ to SQL** (§13.7's last pages) lets you write `from p in db.Products where p.Price > 40 select p` in C#. It requires the **.NET Framework** O/R designer, which is not available on .NET 8+. The modern equivalent is **Entity Framework Core**, which this course does not require. For the exam, know that LINQ to SQL is an **ORM**: it maps tables to classes and rows to objects, and translates LINQ into SQL. The book uses LINQ to SQL; on .NET 8+ you would use EF Core.
 
 ---
 
 ## Traps
 
-1. **Following the book's Ch 13 designer steps on .NET 8.** The DataSet/TableAdapter designer is .NET Framework-only. Use the ADO.NET code above.
+1. **Following the book's Ch 13 designer steps on .NET 8+.** The DataSet/TableAdapter designer is .NET Framework-only. Use the ADO.NET code above.
 2. **Forgetting `Microsoft.Data.SqlClient`.** `SqlConnection` is not in the base library; install the NuGet package.
 3. **Saving the grid but not the database.** Editing cells changes the `DataTable`; call `adapter.Update(table)` to persist.
 4. **`SqlCommandBuilder` without a primary key** → `InvalidOperationException` on `Update`.
@@ -306,7 +307,23 @@ command.Parameters.AddWithValue("@name", txtName.Text);
 3. Double quotes are identifiers in SQL Server; string literals need single quotes: `'Kaffe'`.
 4. Rows whose `Name` starts with `K` (`%` = any sequence of characters).
 5. The edits were only in the in-memory `DataTable`; `adapter.Update(table)` was never called, or the app re-loaded the old rows on startup.
-6. Object-Relational Mapping: maps tables→classes and rows→objects, translating LINQ into SQL. The book uses **LINQ to SQL**; on .NET 8 the modern equivalent is **Entity Framework Core** (not required in this course).
+6. Object-Relational Mapping: maps tables→classes and rows→objects, translating LINQ into SQL. The book uses **LINQ to SQL**; on .NET 8+ the modern equivalent is **Entity Framework Core** (not required in this course).
+
+---
+
+## Optional book reference (not required)
+
+| Section | Pages | Do |
+|---|---|---|
+| 13.1 Introduction to DBMS | 809–810 | **Read.** Why not files; the layered picture. |
+| 13.2 Tables, rows, columns | 811–813 | **Read.** Keys, data types, relationships. |
+| 13.3 Creating a database in VS | 814–823 | **Skim.** The book uses the .NET Framework designer; you create the same tables in SQL Server Object Explorer. |
+| 13.4 The `DataGridView` | 824–831 | **Do.** Bind a `DataTable` in code, format columns. |
+| 13.5 Existing database + details view | 832–840 | **Skim.** Know what a details view and a binding navigator are. |
+| 13.6 More data-bound controls | 841–852 | **Skim.** ComboBox bound to a table. |
+| 13.7 SQL `SELECT` | 853–884 | **Read carefully.** Hand-write the queries. |
+
+> **The one big difference from the book:** the book's Ch 13 drag-and-drop path (DataSet designer, TableAdapter, `UpdateAll`) only works on **.NET Framework**. Your course is **.NET 8+**, so you write the same job in code with **ADO.NET** (`Microsoft.Data.SqlClient`) and a **`DataTable`**. The SQL and the database concepts are identical; only the plumbing changes. This is the one chapter where following the book click-for-click will not work.
 
 ---
 
@@ -314,4 +331,6 @@ command.Parameters.AddWithValue("@name", txtName.Text);
 
 **Lab 5 stretch (optional):** persist the warehouse to SQL Server LocalDB instead of CSV. Minimum: Lab 5's `Items(Id, Type, Name, Price, Quantity, BestBefore, WarrantyMonths)` table (nullable type-specific columns), a `DataGridView` bound to a `DataTable`, and a Save button calling `adapter.Update(table)` as above. If the database setup fights you, keep CSV — the exam does not test the designer, and the lab's core is inheritance.
 
-**Practice from the book:** Personnel Database (p. 882), Multiform Personnel DB, Hourly Pay Sorter, Employee Search, Highest/Lowest Pay Rate, Population Database.
+**Optional book practice:** Personnel Database (p. 882), Multiform Personnel DB, Hourly Pay Sorter, Employee Search, Highest/Lowest Pay Rate, Population Database.
+
+Next: `docs/15` — delegates, lambdas, and LINQ: the last new syntax before exam drilling.

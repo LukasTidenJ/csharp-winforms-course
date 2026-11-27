@@ -1,7 +1,7 @@
 # Lab 1 — Calculator (formative)
 
 > **Due:** Friday 27 November, 23:59. **Hand in even if incomplete** — this lab exists to expose gaps before Lab 2.
-> **Book:** Ch 3, pp. 115–174 (read) and 194–198 (problems). Practice first: *Tip, Tax, and Total* (p. 194), *Celsius and Fahrenheit Converter* (p. 195), *Distance Traveled* (p. 194).
+> **Optional book practice:** Ch 3, pp. 194–198: *Tip, Tax, and Total* (p. 194), *Celsius and Fahrenheit Converter* (p. 195), *Distance Traveled* (p. 194). Use these only if you want extra reps; the lab below is self-contained.
 > **Docs:** `docs/02`–`docs/04`. If you have not built the hello/close form in `docs/00`, do that first — this lab assumes it.
 
 ---

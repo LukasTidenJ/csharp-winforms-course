@@ -1,6 +1,34 @@
 # 01 — Mental model: what is actually on your screen
 
-**Goal:** you can point at every file Visual Studio generated and say what it does, and you understand the chain from your typed text to a running window. Everything later in the course hangs on this chapter. Read it twice.
+**Goal:** you can point at every file Visual Studio generated and say what it does, and you understand the chain from your typed text to a running window. Everything later hangs on this chapter.
+
+> **Do first:** do the 20-minute mini-project below in your `Lab1Calculator` project. Then read §1–8; they explain what you just saw.
+
+---
+
+## Do this first — mini-project (20 minutes)
+
+Still no event handlers. Just prove you understand design time vs runtime and generated vs hand-written.
+
+1. In the designer: drag a `Label` onto the form. In Properties set `Text` to `Design time`. Run. You see "Design time".
+2. Open `Form1.Designer.cs` (Solution Explorer → the little arrow next to `Form1.cs`). Find the line `label1.Text = "Design time";`. Confirm that the designer wrote it for you. **Do not edit it.**
+3. Back in `Form1.cs`, inside the constructor after `InitializeComponent();`, add:
+
+   ```csharp
+   label1.Text = "Runtime";
+   ```
+
+   Run. Now it says "Runtime". You have just proved: the constructor runs *after* the designer code, so it wins.
+
+4. Add a **field** to the class, above the constructor:
+
+   ```csharp
+   private int clicks = 0;
+   ```
+
+   Compile. Nothing visible happens — that is correct. A field is data, not UI. In `docs/04` a button click will increment a field like this; here it only proves that the field exists.
+
+5. **Break the designer on purpose** (then fix it): in `Form1.Designer.cs`, change `this.Text = "Form1";` to `this.Text = "Form1"` (remove the semicolon). Build → a compile error, which is the *good* outcome. Now instead change `this.ClientSize = new System.Drawing.Size(800, 450);` to `this.ClientSize = new System.Drawing.Size(800, "x");` and build. Read the error. Fix both. **Lesson:** the designer file is real code, subject to the same rules. The only thing special about it is that a GUI parser also reads it.
 
 ---
 
@@ -79,13 +107,13 @@ Three consequences you will actually feel:
 | Ships with Windows | Yes, 4.8 is built into Win10/11 | No, install the SDK/runtime (VS does it) |
 | WinForms | Yes (since 1.0) | Yes, Windows-only, since .NET Core 3.0 |
 | Cross-platform | **No.** Windows only | Yes for console/web; WinForms still Windows-only |
-| Your course requires | ❌ not accepted | **.NET 6 or newer** — this course uses **.NET 8** |
+| Your course requires | ❌ not accepted | **.NET 6 or newer** — this course uses **.NET 8+** |
 
-Your professor requires **.NET 6+**, so this course uses **.NET 8 (`net8.0-windows`)** and the plain **Windows Forms App** template. The book's Chapters 1–12 use the same template (`net6.0-windows`), so its `Program.cs` — including `ApplicationConfiguration.Initialize()` — is exactly what you get. The C# is the same; only the target version in the `.csproj` differs.
+Your professor requires **.NET 6+**, so this course uses **.NET 8+ (`net8.0-windows`; `net10.0-windows` is fine)** and the plain **Windows Forms App** template. The book's Chapters 1–12 use the same template (`net6.0-windows`), so its `Program.cs` — including `ApplicationConfiguration.Initialize()` — is exactly what you get. The C# is the same; only the target version in the `.csproj` differs.
 
-**Where the book diverges:** Chapter 13's **DataSet designer** and Chapter 15's **LINQ to SQL** are .NET Framework-only. On .NET 8 you use **ADO.NET (`Microsoft.Data.SqlClient`) + a `DataTable`** instead; `docs/14` gives the replacement. The exam's database concepts (tables, keys, SQL, `DataGridView`) do not change.
+**Where the book diverges:** Chapter 13's **DataSet designer** and Chapter 15's **LINQ to SQL** are .NET Framework-only. On .NET 8+ you use **ADO.NET (`Microsoft.Data.SqlClient`) + a `DataTable`** instead; `docs/14` gives the replacement. The exam's database concepts (tables, keys, SQL, `DataGridView`) do not change.
 
-**The other trap:** older tutorials often show the .NET Framework `Program.cs` (`Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false); ...`) or `<TargetFrameworkVersion>v4.8</TargetFrameworkVersion>`. Those belong to the old runtime. Your project uses `ApplicationConfiguration.Initialize()` and `<TargetFramework>net8.0-windows</TargetFramework>`. When a snippet "should work" and doesn't, check which .NET it was written for.
+**The other trap:** older tutorials often show the .NET Framework `Program.cs` (`Application.EnableVisualStyles(); Application.SetCompatibleTextRenderingDefault(false); ...`) or `<TargetFrameworkVersion>v4.8</TargetFrameworkVersion>`. Those belong to the old runtime. Your project uses `ApplicationConfiguration.Initialize()` and `<TargetFramework>net8.0-windows</TargetFramework>` (or `net10.0-windows`). When a snippet "should work" and doesn't, check which .NET it was written for.
 
 ---
 
@@ -299,33 +327,7 @@ Two exceptions worth knowing now, both used in labs:
 
 ---
 
-## 9. Mini-project (20 minutes)
-
-Still no event handlers. Just prove you understand design time vs runtime and generated vs hand-written.
-
-1. In the designer: drag a `Label` onto the form. In Properties set `Text` to `Design time`. Run. You see "Design time".
-2. Open `Form1.Designer.cs` (Solution Explorer → the little arrow next to `Form1.cs`). Find the line `label1.Text = "Design time";`. Confirm that the designer wrote it for you. **Do not edit it.**
-3. Back in `Form1.cs`, inside the constructor after `InitializeComponent();`, add:
-
-   ```csharp
-   label1.Text = "Runtime";
-   ```
-
-   Run. Now it says "Runtime". You have just proved: the constructor runs *after* the designer code, so it wins.
-
-4. Add a **field** to the class, above the constructor:
-
-   ```csharp
-   private int clicks = 0;
-   ```
-
-   Compile. Nothing visible happens — that is correct. A field is data, not UI. In `docs/06` a button click will increment it inside a loop.
-
-5. **Break the designer on purpose** (then fix it): in `Form1.Designer.cs`, change `this.Text = "Form1";` to `this.Text = "Form1"` (remove the semicolon). Build → a compile error, which is the *good* outcome. Now instead change `this.ClientSize = new System.Drawing.Size(800, 450);` to `this.ClientSize = new System.Drawing.Size(800, "x");` and build. Read the error. Fix both. **Lesson:** the designer file is real code, subject to the same rules. The only thing special about it is that a GUI parser also reads it.
-
----
-
-## 10. Gate: 5 questions
+## 9. Gate: 5 questions
 
 Answer without scrolling up. Write your answers down, then check with me.
 
@@ -333,6 +335,6 @@ Answer without scrolling up. Write your answers down, then check with me.
 2. Why does `Form1` exist as two files, and what does `partial` do?
 3. `Application.Run(new Form1())` — what does this line do, and why does deleting it leave you with no window?
 4. You add `label1.Text = "x";` in the constructor. The designer also set `label1.Text = "y";`. Which one do you see at runtime, and why?
-5. Name one thing that makes code compile in .NET 8 but not in .NET Framework.
+5. Name one thing that makes code compile in .NET 8+ but not in .NET Framework.
 
 When you have answers — right or wrong — tell me and I grade them, then we start `docs/02` (Ch 1: what the machine actually is) and `docs/03` (Ch 2: your first real form — types, conversion and the `Parse`/`TryParse` trap arrive in `docs/04`).

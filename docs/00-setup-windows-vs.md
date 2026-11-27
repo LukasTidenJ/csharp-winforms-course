@@ -1,6 +1,7 @@
 # 00 — Setup: Visual Studio, one project, one run
 
-> **Book:** Ch 2 §2.1–2.2 (pp. 51–62) shows the same steps with screenshots. Read it *after* this file if the clicks don't match your VS version.
+> **Do first:** install, create `Lab1Calculator`, run it, then break it on purpose. The explanation below is reference.
+> **Optional book:** Ch 2 §2.1–2.2 (pp. 51–62) shows the same steps with screenshots. Read it *after* this file if the clicks don't match your VS version.
 > **Time:** 45–75 min, mostly downloading.
 > **You are done when:** a form with your name on it opens, and you have caused and fixed three compile errors and one runtime exception.
 
@@ -8,10 +9,10 @@
 
 ## 1. Install
 
-1. Download **Visual Studio 2022 Community** (free): <https://visualstudio.microsoft.com/vs/community/>
+1. Download **Visual Studio 2022 Community or newer** (free): <https://visualstudio.microsoft.com/vs/community/>. The book uses VS 2022 screenshots; VS 2026 works the same — only the installer screens move.
 2. In the installer, tick **one** workload: **.NET desktop development**.
 3. In the right-hand *Installation details* pane, confirm these are ticked (they normally are):
-   - **.NET 8.0 SDK** (or newer; the workload normally installs it)
+   - **.NET 8.0 SDK or newer** (the workload normally installs one; .NET 10 is fine)
    - **Windows Forms** / *.NET desktop for Visual C#*
 4. Install. Reboot if it asks.
 
@@ -26,12 +27,12 @@
 3. **Next**, then:
    - Project name: `Lab1Calculator` (no spaces, no Swedish letters, no `å ä ö` — ever)
    - Location: your course folder, e.g. `C:\dev\csharp-course\labs\`
-   - Framework: **.NET 8.0 (Long Term Support)**
+   - Framework: **.NET 8.0 LTS or newer** (if .NET 10 is offered, choose it)
 4. **Create**. Wait for the designer to appear.
 
-If the list offers only **.NET 6.0**, that also satisfies your professor's “.NET 6 or newer” rule; the course code is identical. Prefer .NET 8 if it is available.
+If the list offers only **.NET 6.0**, that also satisfies your professor's “.NET 6 or newer” rule; the course code is identical. Prefer .NET 8 or newer if available.
 
-> **Do not** choose **Windows Forms App (.NET Framework)**. That is the old, frozen runtime and the book's Ch 13/15 designer path — not what this course uses. One template, .NET 8, all labs. See `docs/01` §3.
+> **Do not** choose **Windows Forms App (.NET Framework)**. That is the old, frozen runtime and the book's Ch 13/15 designer path — not what this course uses. One template, .NET 8+, all labs. See `docs/01` §3.
 
 ---
 
@@ -85,12 +86,12 @@ internal static class Program
 }
 ```
 
-| Book (Ch 1–12) | You (.NET 8) | Why it matters |
+| Book (Ch 1–12) | You (.NET 8+) | Why it matters |
 |---|---|---|
-| **Windows Forms App**, `net6.0-windows` | **Windows Forms App**, `net8.0-windows` | Same template and code; only the target version differs. |
+| **Windows Forms App**, `net6.0-windows` | **Windows Forms App**, `net8.0-windows` (or `net10.0-windows`) | Same template and code; only the target version differs. |
 | `ApplicationConfiguration.Initialize()` | identical | Do not replace it with the old three-line .NET Framework startup. |
-| File-scoped `namespace X;` | identical | C# 10+ syntax, available to you (.NET 8 defaults to C# 12). |
-| §11.6 `init`-only properties | identical | `init` works on .NET 8; `private set` still works too. |
+| File-scoped `namespace X;` | identical | C# 10+ syntax, available to you (.NET 8 defaults to C# 12; .NET 10 to C# 14). |
+| §11.6 `init`-only properties | identical | `init` works on .NET 8+; `private set` still works too. |
 | Ch 13 DataSet designer / Ch 15 LINQ to SQL | **ADO.NET + `Microsoft.Data.SqlClient`** | Both designer paths are .NET Framework-only; `docs/14` gives the code-based replacement. |
 
 Everything else — controls, events, `MessageBox.Show`, `int.Parse`, classes, LINQ to Objects — compiles identically. The only chapter where you must follow different steps is Ch 13.
@@ -180,7 +181,7 @@ Answer first; key at the bottom.
 
 ### Key
 
-1. **a.** The course requires .NET 6 or newer; use the plain **Windows Forms App** template targeting .NET 8.
+1. **a.** The course requires .NET 6 or newer; use the plain **Windows Forms App** template targeting .NET 8 or newer.
 2. **c.** `Program.cs` holds `[STAThread] static void Main()`, which calls `Application.Run(new Form1())`.
 3. **b.** The designer adds `btnClose.Click += btnClose_Click;` in `Form1.Designer.cs`; the empty method body goes in `Form1.cs`.
 4. Compile-time: the program never starts (missing `;`, typo'd name, string into `int`). Runtime: it starts and then throws (`FormatException` on `int.Parse("")`).
@@ -192,8 +193,8 @@ Answer first; key at the bottom.
 
 ## Done criteria
 
-- [ ] VS 2022 installed with *.NET desktop development* + the .NET 8 SDK
-- [ ] `Lab1Calculator` created from **Windows Forms App**, target **.NET 8**
+- [ ] Visual Studio installed with *.NET desktop development* + the .NET 8+ SDK
+- [ ] `Lab1Calculator` created from **Windows Forms App**, target **.NET 8+**
 - [ ] Label + button, `this.Close()` works on F5
 - [ ] All four deliberate errors reproduced and fixed; you can explain each message
 - [ ] You can point at `Program.cs`, `Form1.cs`, `Form1.Designer.cs` and say what each is for

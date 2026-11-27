@@ -1,7 +1,7 @@
 # Lab 4 — Store (graded, with report)
 
 > **Due:** Thursday 3 December, 23:59. **Graded + report.** This is the lab the course is built around.
-> **Book:** Ch 10: *RetailItem Class* (p. 683), *Employee Class* (p. 682), *Area Class* (p. 684); Ch 11: *Playlist Application* (p. 743). Do *RetailItem* exactly as written before you design your own.
+> **Optional book practice:** Ch 10 *RetailItem Class* (p. 683), *Employee Class* (p. 682), *Area Class* (p. 684); Ch 11 *Playlist Application* (p. 743). If you want a warm-up, build *RetailItem*; otherwise start from the spec below.
 > **Docs:** `docs/10`–`docs/12`. You need classes, properties, `List<T>`, `ToString`, files, and a second form. Nothing from Ch 12–15 is required.
 
 ---

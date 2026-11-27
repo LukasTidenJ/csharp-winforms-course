@@ -1,25 +1,27 @@
 # 08 — Ch 7: Arrays and lists
 
-> **Book:** Ch 7 §7.1–7.9 (pp. 391–459). Skim §7.6; skip §7.10.
+> **Do first:** 60 min. Build Statistik; prove that `List<int> copy = _numbers;` aliases the same list.
+> **Then read:** this same file — the docs are your textbook. No book reading is required.
+> **Optional book:** Ch 7 §7.1–7.9 (pp. 391–459). Skim §7.6; skip §7.10.
 > **Time:** 3–4 h.
 > **You are done when:** you can draw what `int[] b = a;` does to memory, find the largest value in an array of negatives, and choose `T[]` vs `List<T>` with a reason.
 
+
 ---
 
-## Read this / skip that
+## Do this first (before reading)
 
-| Section | Pages | Do |
-|---|---|---|
-| 7.1 Value types and reference types | 391–393 | **Read twice.** Two boxes, one arrow — the whole chapter in 3 pages. |
-| 7.2 Array basics | 394–405 | **Read.** Declaration, initialisation, `Length`, loops, bounds. |
-| 7.3 Files and arrays | 406–408 | **Read.** Load a file into an array; write an array to a file. |
-| 7.4 Passing arrays to methods | 409–415 | **Read.** Reference semantics in practice. |
-| 7.5 Useful array algorithms (sum, average, max/min, search) | 416–430 | **Read and type.** Max/min initialisation is exam bait. |
-| 7.6 Selection sort, binary search, `Array.Sort` | 431–437 | **Skim.** Know what they do and their preconditions; you may call `Array.Sort`. |
-| 7.7 Two-dimensional arrays | 438–447 | **Read.** `[,]`, `GetLength`, nested loops. |
-| 7.8 Jagged arrays | 448 | **Skim.** `[][]`, rows of different lengths. |
-| 7.9 `List<T>` | 449–459 | **Read.** The collection you will actually use in labs. |
-| 7.10 `ImageList` | 460–472 | **Skip.** |
+**Drill:** "Statistik" — `txtInput`, `btnAdd`, `lstNumbers`, `lblStats`, `btnClear`.
+
+- `List<int> _numbers` as a **field**.
+- Add: `TryParse`, reject duplicates if you like, add and refresh the list.
+- Stats: count, sum, average (`double`), min, max, sorted copy (`new List<int>(_numbers)` then `Sort()`).
+- Clear: `_numbers.Clear()` **and** `lstNumbers.Items.Clear()` — two different collections.
+- Then prove aliasing: add `List<int> copy = _numbers; copy.Add(999);` and refresh only `_numbers`. Explain why 999 appears.
+
+**Lab 2 (Lotto)** is due tonight: 7 unique numbers from 1–35, sorted display, a `List<int>` of draws, and duplicate rejection. This chapter is the whole lab — do the lab instead of more drills.
+
+> **Stop here and build it.** If a line does not make sense yet, that is expected — the explanation below is the reference you read *after* you have something running.
 
 ---
 
@@ -293,16 +295,19 @@ Vad borde det vara, och hur skriver man det rätt?
 
 ---
 
-## Lab link & 20-minute drill
+## Optional book reference (not required)
 
-**Drill:** "Statistik" — `txtInput`, `btnAdd`, `lstNumbers`, `lblStats`, `btnClear`.
-
-- `List<int> _numbers` as a **field**.
-- Add: `TryParse`, reject duplicates if you like, add and refresh the list.
-- Stats: count, sum, average (`double`), min, max, sorted copy (`new List<int>(_numbers)` then `Sort()`).
-- Clear: `_numbers.Clear()` **and** `lstNumbers.Items.Clear()` — two different collections.
-- Then prove aliasing: add `List<int> copy = _numbers; copy.Add(999);` and refresh only `_numbers`. Explain why 999 appears.
-
-**Lab 2 (Lotto)** is due tonight: 7 unique numbers from 1–35, sorted display, a `List<int>` of draws, and duplicate rejection. This chapter is the whole lab — do the lab instead of more drills.
+| Section | Pages | Do |
+|---|---|---|
+| 7.1 Value types and reference types | 391–393 | **Read twice.** Two boxes, one arrow — the whole chapter in 3 pages. |
+| 7.2 Array basics | 394–405 | **Read.** Declaration, initialisation, `Length`, loops, bounds. |
+| 7.3 Files and arrays | 406–408 | **Read.** Load a file into an array; write an array to a file. |
+| 7.4 Passing arrays to methods | 409–415 | **Read.** Reference semantics in practice. |
+| 7.5 Useful array algorithms (sum, average, max/min, search) | 416–430 | **Read and type.** Max/min initialisation is exam bait. |
+| 7.6 Selection sort, binary search, `Array.Sort` | 431–437 | **Skim.** Know what they do and their preconditions; you may call `Array.Sort`. |
+| 7.7 Two-dimensional arrays | 438–447 | **Read.** `[,]`, `GetLength`, nested loops. |
+| 7.8 Jagged arrays | 448 | **Skim.** `[][]`, rows of different lengths. |
+| 7.9 `List<T>` | 449–459 | **Read.** The collection you will actually use in labs. |
+| 7.10 `ImageList` | 460–472 | **Skip.** |
 
 Next: `docs/09` — Ch 8, strings. The chapter that makes the text editor possible.

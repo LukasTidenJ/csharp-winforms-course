@@ -1,21 +1,27 @@
 # 10 — Ch 9: Structured data — struct, enum, DateTime, Dictionary, tuple
 
-> **Book:** Ch 9 (pp. 537–602), all sections.
+> **Do first:** 60 min. Build Bokhandel; convert `Book` from `struct` to `class` and note what does *not* change.
+> **Then read:** this same file — the docs are your textbook. No book reading is required.
+> **Optional book:** Ch 9 (pp. 537–602), all sections.
 > **Time:** 2.5 h.
 > **You are done when:** you can choose `struct` vs `class` with a reason, get a value out of a `Dictionary` without crashing, and explain why `dt.AddDays(1);` changes nothing.
 
+
 ---
 
-## Read this / skip that
+## Do this first (before reading)
 
-| Section | Pages | Do |
-|---|---|---|
-| 9.1 Introduction | 537 | **Skim.** One page. |
-| 9.2 Structures | 538–553 | **Read.** Declaration, fields, arrays of structs, passing by value. |
-| 9.3 `DateTime` and `TimeSpan` | 554–561 | **Read.** Properties, `AddDays`, formatting, difference. |
-| 9.4 Enumerated types | 562–568 | **Read.** Named constants with a type. |
-| 9.5 Dictionaries | 569–583 | **Read twice.** Key→value, `TryGetValue`. |
-| 9.6 Tuples | 584–602 | **Read.** Returning several values without a class. |
+**Drill:** "Bokhandel" — `txtTitle`, `txtPrice`, `btnAdd`, `lstBooks`, `lblTotal`.
+
+- `struct Book { public string Title; public decimal Price; }` and a `List<Book>` field.
+- Add via `TryParse` for price; show `$"{b.Title} – {b.Price:C}"`.
+- A `Dictionary<string, int>` counting how many times each title was added.
+- Show `DateTime.Now.ToString("HH:mm")` in a status label.
+- Then convert `Book` to a `class` and observe that nothing else changes — that is the point: the choice is about semantics, not syntax.
+
+**Lab 4 (store)** starts from this: a `Product` class (Ch 10) held in a `List<Product>`, with a `Dictionary` for category lookup and `DateTime` for order timestamps.
+
+> **Stop here and build it.** If a line does not make sense yet, that is expected — the explanation below is the reference you read *after* you have something running.
 
 ---
 
@@ -279,16 +285,15 @@ DateTime.Now.AddDays(7);
 
 ---
 
-## Lab link & 20-minute drill
+## Optional book reference (not required)
 
-**Drill:** "Bokhandel" — `txtTitle`, `txtPrice`, `btnAdd`, `lstBooks`, `lblTotal`.
-
-- `struct Book { public string Title; public decimal Price; }` and a `List<Book>` field.
-- Add via `TryParse` for price; show `$"{b.Title} – {b.Price:C}"`.
-- A `Dictionary<string, int>` counting how many times each title was added.
-- Show `DateTime.Now.ToString("HH:mm")` in a status label.
-- Then convert `Book` to a `class` and observe that nothing else changes — that is the point: the choice is about semantics, not syntax.
-
-**Lab 4 (store)** starts from this: a `Product` class (Ch 10) held in a `List<Product>`, with a `Dictionary` for category lookup and `DateTime` for order timestamps.
+| Section | Pages | Do |
+|---|---|---|
+| 9.1 Introduction | 537 | **Skim.** One page. |
+| 9.2 Structures | 538–553 | **Read.** Declaration, fields, arrays of structs, passing by value. |
+| 9.3 `DateTime` and `TimeSpan` | 554–561 | **Read.** Properties, `AddDays`, formatting, difference. |
+| 9.4 Enumerated types | 562–568 | **Read.** Named constants with a type. |
+| 9.5 Dictionaries | 569–583 | **Read twice.** Key→value, `TryGetValue`. |
+| 9.6 Tuples | 584–602 | **Read.** Returning several values without a class. |
 
 Next: `docs/11` — Ch 10. Classes, properties, constructors: the chapter that turns your struct into a real object.

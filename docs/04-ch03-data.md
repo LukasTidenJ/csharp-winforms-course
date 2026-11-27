@@ -1,27 +1,27 @@
 # 04 — Ch 3: Processing data
 
-> **Book:** Ch 3 §3.1–3.7 and §3.9–3.10 (pp. 115–163, 164–174). Skim §3.11–3.12.
+> **Do first:** 60 min. Build the Kvitto form, make it crash on `abc`, then catch and fix it.
+> **Then read:** this same file — the docs are your textbook. No book reading is required.
+> **Optional book:** Ch 3 §3.1–3.7 and §3.9–3.10 (pp. 115–163, 164–174). Skim §3.11–3.12.
 > **Time:** 3–4 h. This is the densest chapter in the book and the one Lab 1 tests.
 > **You are done when:** you can predict the output of `5 / 2`, `5 / 2.0`, `5 % 2`, `"5" + 2`, and `int.Parse("")` — and fix each.
 
+
 ---
 
-## Read this / skip that
+## Do this first (before reading)
 
-| Section | Pages | Do |
-|---|---|---|
-| 3.1 Reading input with TextBox | 115–117 | **Read.** `Text` is always a string. |
-| 3.2 A first look at variables | 118–128 | **Read.** Declaration, assignment, scope. |
-| 3.3 Numeric data types | 129–133 | **Read.** `int`, `double`, `decimal`; ranges. |
-| 3.4 Performing calculations | 134–139 | **Read twice.** Integer division and `%` decide exam marks. |
-| 3.5 Input/output of numeric values | 140–146 | **Read.** `int.Parse`, `double.Parse`, `decimal.Parse`. |
-| 3.6 Formatting with `ToString` | 147–153 | **Read.** `"N2"`, `"C"`, `"P"`, `"F2"`. |
-| 3.7 Simple exception handling | 154–158 | **Read.** `try`/`catch`, `FormatException`. |
-| 3.8 Named constants | 163 | **Read.** 1 page, `const`. |
-| 3.9 Declaring variables as fields | 164–171 | **Read.** Field vs local; default values. |
-| 3.10 The `Math` class | 172–173 | **Read.** `Pow`, `Sqrt`, `Round`, `PI`. |
-| 3.11 More GUI details | 174–182 | **Skim.** Tab order, focus, Accept/Cancel buttons. |
-| 3.12 Debugger for logic errors | 183–188 | **Skim.** Breakpoints; you will live in the debugger later. |
+**Drill:** a "Kvitto" form — three TextBoxes (`txtPrice`, `txtCount`, `txtVat`), one button, one result label.
+
+- Parse price as `decimal`, count as `int`, VAT as `decimal` (e.g. `0.25`).
+- Compute `subtotal = price * count`, `vat = subtotal * vatRate`, `total = subtotal + vat`.
+- Show with `subtotal.ToString("C")`, etc.
+- Then enter `abc` and empty strings and watch it die. Wrap the parsing in `try`/`catch (FormatException)` and show a Swedish message.
+- Finally, make one of the values a **field** and confirm it survives a second click.
+
+**Lab 1 is due tonight 23:59** — `labs/lab1-calculator.md`. It is exactly this drill plus division and a clear button. Do the lab, not more exercises.
+
+> **Stop here and build it.** If a line does not make sense yet, that is expected — the explanation below is the reference you read *after* you have something running.
 
 ---
 
@@ -326,16 +326,21 @@ lbl.Text = s;
 
 ---
 
-## Lab link & 20-minute drill
+## Optional book reference (not required)
 
-**Drill:** a "Kvitto" form — three TextBoxes (`txtPrice`, `txtCount`, `txtVat`), one button, one result label.
-
-- Parse price as `decimal`, count as `int`, VAT as `decimal` (e.g. `0.25`).
-- Compute `subtotal = price * count`, `vat = subtotal * vatRate`, `total = subtotal + vat`.
-- Show with `subtotal.ToString("C")`, etc.
-- Then enter `abc` and empty strings and watch it die. Wrap the parsing in `try`/`catch (FormatException)` and show a Swedish message.
-- Finally, make one of the values a **field** and confirm it survives a second click.
-
-**Lab 1 is due tonight 23:59** — `labs/lab1-calculator.md`. It is exactly this drill plus division and a clear button. Do the lab, not more exercises.
+| Section | Pages | Do |
+|---|---|---|
+| 3.1 Reading input with TextBox | 115–117 | **Read.** `Text` is always a string. |
+| 3.2 A first look at variables | 118–128 | **Read.** Declaration, assignment, scope. |
+| 3.3 Numeric data types | 129–133 | **Read.** `int`, `double`, `decimal`; ranges. |
+| 3.4 Performing calculations | 134–139 | **Read twice.** Integer division and `%` decide exam marks. |
+| 3.5 Input/output of numeric values | 140–146 | **Read.** `int.Parse`, `double.Parse`, `decimal.Parse`. |
+| 3.6 Formatting with `ToString` | 147–153 | **Read.** `"N2"`, `"C"`, `"P"`, `"F2"`. |
+| 3.7 Simple exception handling | 154–158 | **Read.** `try`/`catch`, `FormatException`. |
+| 3.8 Named constants | 163 | **Read.** 1 page, `const`. |
+| 3.9 Declaring variables as fields | 164–171 | **Read.** Field vs local; default values. |
+| 3.10 The `Math` class | 172–173 | **Read.** `Pow`, `Sqrt`, `Round`, `PI`. |
+| 3.11 More GUI details | 174–182 | **Skim.** Tab order, focus, Accept/Cancel buttons. |
+| 3.12 Debugger for logic errors | 183–188 | **Skim.** Breakpoints; you will live in the debugger later. |
 
 Next: `docs/05` — Ch 4, decisions. Everything from here on assumes you can parse and format.

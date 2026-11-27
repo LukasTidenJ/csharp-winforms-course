@@ -1,23 +1,27 @@
 # 03 — Ch 2: Forms, controls, events
 
-> **Book:** Ch 2 (pp. 51–113). Read §2.1–2.5 (pp. 51–87), skim §2.6–2.7 (pp. 88–100); the PictureBox tutorials are optional.
-> **Time:** 2–3 h including typing the examples.
+> **Do first:** 45–60 min. Build `HelloForm` from an empty project, break the event wiring, then fix it.
+> **Then read:** this same file — the docs are your textbook. No book reading is required.
+> **Optional book:** Ch 2 (pp. 51–113). Read §2.1–2.5 (pp. 51–87), skim §2.6–2.7 (pp. 88–100); the PictureBox tutorials are optional.
+> **Time:** 2–3 h including the drill and the examples you type.
 > **You are done when:** you can build a two-button form from scratch, explain what `sender` and `e` are, and say exactly which line connects a button to its handler.
+
 
 ---
 
-## Read this / skip that
+## Do this first (before reading)
 
-| Section | Pages | Do |
-|---|---|---|
-| 2.1 Forms and controls, properties, methods, events | 51–60 | **Read.** The vocabulary of every remaining chapter. |
-| 2.2 Create the GUI for Hello World | 61–64 | **Read while doing.** |
-| 2.3 Introduction to C# code (editor, IntelliSense, comments, syntax errors) | 65–74 | **Read.** |
-| 2.4 Write code for Hello World | 75–76 | **Do it.** |
-| 2.5 Label controls | 77–87 | **Read.** `Text`, `Font`, `AutoSize` — the label is your output window all week. |
-| 2.6 Making sense of IntelliSense | 88 | **Read.** One page; Ctrl+Space when the popup disappears. |
-| 2.7 PictureBox controls | 89–100 | **Skim.** Know it displays an image; `SizeMode`. |
-| 2.8–2.10 Comments, closing the form, syntax errors | 101–105 | **Skim §2.8**; §2.9 is already in your code; read §2.10. |
+**Drill (do it now, no book):** build `HelloForm` from an empty project.
+
+- `lblPrompt` ("Namn:"), `txtName`, `btnGreet`, `btnClear`, `btnClose`, `lblMessage`.
+- Greet button: `"Hej, " + txtName.Text + "!"`.
+- Clear button: empty the label, clear the text box, `Focus()`.
+- Enter triggers Greet (`AcceptButton = btnGreet`), Esc triggers Close (`CancelButton = btnClose`).
+- Then break it: delete the `+=` line, run, confirm the button is dead, put it back.
+
+This is the skeleton of **Lab 1** (`labs/lab1-calculator.md`), which is due tomorrow 23:59. You now know everything in it except arithmetic and parsing — that is `docs/04`.
+
+> **Stop here and build it.** If a line does not make sense yet, that is expected — the explanation below is the reference you read *after* you have something running.
 
 ---
 
@@ -218,16 +222,17 @@ IntelliSense is not decoration: type `btnClose.` and read the list. If `Click` i
 
 ---
 
-## Lab link & 20-minute drill
+## Optional book reference (not required)
 
-**Drill (do it now, no book):** build `HelloForm` from an empty project.
-
-- `lblPrompt` ("Namn:"), `txtName`, `btnGreet`, `btnClear`, `btnClose`, `lblMessage`.
-- Greet button: `"Hej, " + txtName.Text + "!"`.
-- Clear button: empty the label, clear the text box, `Focus()`.
-- Enter triggers Greet (`AcceptButton = btnGreet`), Esc triggers Close (`CancelButton = btnClose`).
-- Then break it: delete the `+=` line, run, confirm the button is dead, put it back.
-
-This is the skeleton of **Lab 1** (`labs/lab1-calculator.md`), which is due tomorrow 23:59. You now know everything in it except arithmetic and parsing — that is `docs/04`.
+| Section | Pages | Do |
+|---|---|---|
+| 2.1 Forms and controls, properties, methods, events | 51–60 | **Read.** The vocabulary of every remaining chapter. |
+| 2.2 Create the GUI for Hello World | 61–64 | **Read while doing.** |
+| 2.3 Introduction to C# code (editor, IntelliSense, comments, syntax errors) | 65–74 | **Read.** |
+| 2.4 Write code for Hello World | 75–76 | **Do it.** |
+| 2.5 Label controls | 77–87 | **Read.** `Text`, `Font`, `AutoSize` — the label is your output window all week. |
+| 2.6 Making sense of IntelliSense | 88 | **Read.** One page; Ctrl+Space when the popup disappears. |
+| 2.7 PictureBox controls | 89–100 | **Skim.** Know it displays an image; `SizeMode`. |
+| 2.8–2.10 Comments, closing the form, syntax errors | 101–105 | **Skim §2.8**; §2.9 is already in your code; read §2.10. |
 
 Next: `docs/04` — Ch 3, where `"42" + 1` becomes `"421"` and you learn why.

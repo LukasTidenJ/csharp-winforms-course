@@ -1,23 +1,28 @@
 # 15 — Ch 14–15: Delegates, lambdas, LINQ
 
-> **Book:** Ch 14 §14.1–14.4 (pp. 885–916) and Ch 15 §15.1–15.4 (pp. 917–980).
+> **Do first:** 60 min. Run each LINQ line on `List<Product>`; then remove `.ToList()` and watch deferred execution.
+> **Then read:** this same file — the docs are your textbook. No book reading is required.
+> **Optional book:** Ch 14 §14.1–14.4 (pp. 885–916) and Ch 15 §15.1–15.4 (pp. 917–980).
 > **Time:** 2–3 h total. Ch 14 first (it is the foundation), then Ch 15 (it is the payoff).
 > **You are done when:** you can write `list.Where(p => p.Price > 50).OrderBy(p => p.Name).Select(p => p.Name)` from memory, and explain why nothing happens until you iterate.
 
+
 ---
 
-## Read this / skip that
+## Do this first (before reading)
 
-| Section | Pages | Do |
-|---|---|---|
-| 14.1 Delegates | 885–890 | **Read.** A variable that holds a method. |
-| 14.2 Anonymous methods | 891–892 | Skim. The `delegate(...) { }` form is history. |
-| 14.3 Lambda expressions | 893–898 | **Read twice.** The `=>` syntax you will actually use. |
-| 14.4 Built-in delegates | 899–907 | **Read.** `Action`, `Func`, `Predicate`. |
-| 15.1 Introduction to LINQ (query syntax) | 917–927 | **Read.** `from … where … orderby … select`. |
-| 15.2 LINQ method syntax | 928–933 | **Read.** The same query as `list.Where(...).OrderBy(...)`. |
-| 15.3 More LINQ extension methods | 934–950 | **Read twice.** This is how you will write it. |
-| 15.4 LINQ to SQL | 951–980 | Skim. Know "ORM" and that LINQ works over objects, SQL, XML. The book's LINQ to SQL designer is .NET Framework-only; on .NET 8 the equivalent is EF Core (not required here). |
+**Drill:** in Lab 4's store (or a scratch form):
+
+- `products.Where(p => p.Price < 50).Select(p => p.Name)` → fill a ListBox.
+- `products.OrderByDescending(p => p.Price).Take(3)` → "top 3".
+- `products.GroupBy(p => p.Category)` → count and total per category.
+- `products.Any(p => p.Stock == 0)` → warning label.
+- `Func<Product, decimal>` for a discount strategy; pass different lambdas to one `ApplyDiscount` method.
+- Sort a `List<Product>` with `products.Sort((a, b) => a.Price.CompareTo(b.Price));` — a `Comparison<T>` delegate, no LINQ.
+
+**Lab 5's report** can use LINQ for the summary table (`GroupBy` + `Sum`) — cheap marks if the report asks for aggregates.
+
+> **Stop here and build it.** If a line does not make sense yet, that is expected — the explanation below is the reference you read *after* you have something running.
 
 ---
 
@@ -275,17 +280,17 @@ var q = from p in products
 
 ---
 
-## Lab link & 20-minute drill
+## Optional book reference (not required)
 
-**Drill:** in Lab 4's store (or a scratch form):
-
-- `products.Where(p => p.Price < 50).Select(p => p.Name)` → fill a ListBox.
-- `products.OrderByDescending(p => p.Price).Take(3)` → "top 3".
-- `products.GroupBy(p => p.Category)` → count and total per category.
-- `products.Any(p => p.Stock == 0)` → warning label.
-- `Func<Product, decimal>` for a discount strategy; pass different lambdas to one `ApplyDiscount` method.
-- Sort a `List<Product>` with `products.Sort((a, b) => a.Price.CompareTo(b.Price));` — a `Comparison<T>` delegate, no LINQ.
-
-**Lab 5's report** can use LINQ for the summary table (`GroupBy` + `Sum`) — cheap marks if the report asks for aggregates.
+| Section | Pages | Do |
+|---|---|---|
+| 14.1 Delegates | 885–890 | **Read.** A variable that holds a method. |
+| 14.2 Anonymous methods | 891–892 | Skim. The `delegate(...) { }` form is history. |
+| 14.3 Lambda expressions | 893–898 | **Read twice.** The `=>` syntax you will actually use. |
+| 14.4 Built-in delegates | 899–907 | **Read.** `Action`, `Func`, `Predicate`. |
+| 15.1 Introduction to LINQ (query syntax) | 917–927 | **Read.** `from … where … orderby … select`. |
+| 15.2 LINQ method syntax | 928–933 | **Read.** The same query as `list.Where(...).OrderBy(...)`. |
+| 15.3 More LINQ extension methods | 934–950 | **Read twice.** This is how you will write it. |
+| 15.4 LINQ to SQL | 951–980 | Skim. Know "ORM" and that LINQ works over objects, SQL, XML. The book's LINQ to SQL designer is .NET Framework-only; on .NET 8+ the equivalent is EF Core (not required here). |
 
 Next: `docs/16` — the Swedish terms glossary, then the labs and the exam bank.

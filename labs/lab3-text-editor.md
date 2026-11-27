@@ -1,7 +1,7 @@
 # Lab 3 — Text editor
 
 > **Due:** Monday 30 November, 23:59. **Pass/fail.**
-> **Book:** Ch 5: *Random Number File Writer/Reader* (p. 338); Ch 8: *Word Counter* (p. 534), *Sentence Capitalizer* (p. 534), *Vowels and Consonants* (p. 535). Do *Word Counter* on paper first.
+> **Optional book practice:** Ch 5 *Random Number File Writer/Reader* (p. 338); Ch 8 *Word Counter* (p. 534), *Sentence Capitalizer* (p. 534), *Vowels and Consonants* (p. 535). Extra reps only; the lab below is self-contained.
 > **Docs:** `docs/06` (files, dialogs) and `docs/09` (strings, `StringBuilder`, tokenizing).
 
 ---

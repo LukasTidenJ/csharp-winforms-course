@@ -1,26 +1,28 @@
 # 05 — Ch 4: Decisions
 
-> **Book:** Ch 4 (pp. 199–269), all sections.
+> **Do first:** 60 min. Build Prisberäknare; remove the `GroupBox` to see the radios regroup, then put it back.
+> **Then read:** this same file — the docs are your textbook. No book reading is required.
+> **Optional book:** Ch 4 (pp. 199–269), all sections.
 > **Time:** 3 h.
 > **You are done when:** you can hand-evaluate a nested `if` with `&&`/`||`, explain why `TryParse` exists, and say which control holds "one of many" vs "any number".
 
+
 ---
 
-## Read this / skip that
+## Do this first (before reading)
 
-| Section | Pages | Do |
-|---|---|---|
-| 4.1 The `if` statement | 199–207 | **Read.** Syntax, indentation, blocks. |
-| 4.2 The `if`/`else` statement | 208–213 | **Read.** |
-| 4.3 Nested decision structures, `if`/`else if` | 214–224 | **Read carefully.** The chain is what labs use. |
-| 4.4 Logical operators | 225–229 | **Read twice.** `&&`, `\|\|`, `!`, short-circuit. |
-| 4.5 `bool` variables as flags | 230 | **Read.** One page; a flag is just a named condition. |
-| 4.6 Comparing strings | 231–234 | **Read.** `==`, `CompareTo`, `ToUpper`. |
-| 4.7 Preventing input exceptions with `TryParse` | 235–241 | **Read twice.** Replaces half of `try`/`catch`. |
-| 4.8 Input validation | 242 | **Read.** |
-| 4.9 Radio buttons and check boxes | 243–250 | **Read.** `Checked`, `CheckState`, groups. |
-| 4.10 The `switch` statement | 251–252 | **Read.** `break`, `default`. |
-| 4.11 The `ListBox` control | 253–260 | **Read.** `Items`, `SelectedIndex`, `SelectedItem`. |
+**Drill:** a "Prisberäknare" with `radSmall`/`radMedium`/`radLarge` in a `GroupBox`, `chkStudent`, `txtAge`, `btnCalc`, `lblPrice`.
+
+- Base price from radio (50/80/120).
+- Student discount 10 % if `chkStudent.Checked` (use `decimal`, `0.9m`).
+- If age `< 18` add a note "ungdomspris" (nested if).
+- Validate age with `TryParse`; show a Swedish error and return early.
+- Format with `ToString("C")`.
+- Then remove the `GroupBox`, run, and observe that all three radios now form one group — put it back.
+
+That exercise is 70 % of **Lab 2** (`labs/lab2-lotto.md`, due tomorrow 23:59) minus the loops and randomness.
+
+> **Stop here and build it.** If a line does not make sense yet, that is expected — the explanation below is the reference you read *after* you have something running.
 
 ---
 
@@ -337,17 +339,20 @@ switch (x)
 
 ---
 
-## Lab link & 20-minute drill
+## Optional book reference (not required)
 
-**Drill:** a "Prisberäknare" with `radSmall`/`radMedium`/`radLarge` in a `GroupBox`, `chkStudent`, `txtAge`, `btnCalc`, `lblPrice`.
-
-- Base price from radio (50/80/120).
-- Student discount 10 % if `chkStudent.Checked` (use `decimal`, `0.9m`).
-- If age `< 18` add a note "ungdomspris" (nested if).
-- Validate age with `TryParse`; show a Swedish error and return early.
-- Format with `ToString("C")`.
-- Then remove the `GroupBox`, run, and observe that all three radios now form one group — put it back.
-
-That exercise is 70 % of **Lab 2** (`labs/lab2-lotto.md`, due tomorrow 23:59) minus the loops and randomness.
+| Section | Pages | Do |
+|---|---|---|
+| 4.1 The `if` statement | 199–207 | **Read.** Syntax, indentation, blocks. |
+| 4.2 The `if`/`else` statement | 208–213 | **Read.** |
+| 4.3 Nested decision structures, `if`/`else if` | 214–224 | **Read carefully.** The chain is what labs use. |
+| 4.4 Logical operators | 225–229 | **Read twice.** `&&`, `\|\|`, `!`, short-circuit. |
+| 4.5 `bool` variables as flags | 230 | **Read.** One page; a flag is just a named condition. |
+| 4.6 Comparing strings | 231–234 | **Read.** `==`, `CompareTo`, `ToUpper`. |
+| 4.7 Preventing input exceptions with `TryParse` | 235–241 | **Read twice.** Replaces half of `try`/`catch`. |
+| 4.8 Input validation | 242 | **Read.** |
+| 4.9 Radio buttons and check boxes | 243–250 | **Read.** `Checked`, `CheckState`, groups. |
+| 4.10 The `switch` statement | 251–252 | **Read.** `break`, `default`. |
+| 4.11 The `ListBox` control | 253–260 | **Read.** `Items`, `SelectedIndex`, `SelectedItem`. |
 
 Next: `docs/06` — Ch 5. Loops, files, `Random`, and the form's `Load` event.

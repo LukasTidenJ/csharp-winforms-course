@@ -1,23 +1,27 @@
 # 06 — Ch 5: Loops, files, random numbers
 
-> **Book:** Ch 5 §5.1–5.5 and §5.7–5.8 (pp. 271–322, 323–335). Skim §5.6 dialogs if you already know them.
+> **Do first:** 60 min. Build Tärningsspelet; move `new Random()` into the click handler and watch the repeats.
+> **Then read:** this same file — the docs are your textbook. No book reading is required.
+> **Optional book:** Ch 5 §5.1–5.5 and §5.7–5.8 (pp. 271–322, 323–335). Skim §5.6 dialogs if you already know them.
 > **Time:** 3–4 h.
 > **You are done when:** you can write a `for` loop, a sentinel `while`, a file write/read pair, and a dice roll — and explain why `new Random()` inside a loop is a bug.
 
+
 ---
 
-## Read this / skip that
+## Do this first (before reading)
 
-| Section | Pages | Do |
-|---|---|---|
-| 5.1 The `while` loop | 271–281 | **Read.** Pretest, sentinel, accumulator, infinite loops. |
-| 5.2 `++` and `--` | 282–282 | **Read.** Prefix vs postfix — 1 page, 1 exam question. |
-| 5.3 The `for` loop | 283–290 | **Read.** Init/condition/update; nested loops. |
-| 5.4 The `do-while` loop | 291–292 | **Read.** Posttest: runs at least once. |
-| 5.5 Files | 293–317 | **Read.** `StreamWriter`, `StreamReader`, `File.CreateText`, `File.OpenText`, `AppendText`. |
-| 5.6 Open/SaveFileDialog | 318–322 | **Skim.** `Filter`, `ShowDialog`, `FileName`. |
-| 5.7 Random numbers | 323–328 | **Read.** `Next(min, max)` excludes `max`. |
-| 5.8 The `Load` event | 329–335 | **Read.** Initial state before the form is shown. |
+**Drill:** "Tärningsspelet" — `btnRoll`, `lblDie`, `lblTotal`, `lstHistory`, `btnReset`.
+
+- One `Random` field. Each click: `die = _rand.Next(1, 7)`, add to a running `_total` field, prepend to history.
+- Disable Roll after 10 rolls (`btnRoll.Enabled = false`) using a counter field.
+- Reset: zero the fields, clear the list, re-enable.
+- In `Load`: add the title "Tärning 1–6" and set `lblDie.Text = "–"`.
+- Then break it: move `new Random()` inside the click handler and click fast. Watch the repeats.
+
+**Lab 2 (Lotto) is due tomorrow 23:59** and uses every idea in this chapter: a `for` loop to draw 7 numbers, a `while`/`do-while` to reject duplicates, a `List<int>` or `bool[]` to track them, `Random` as a field, and optionally file persistence for the draw history. Start it tonight after the drill.
+
+> **Stop here and build it.** If a line does not make sense yet, that is expected — the explanation below is the reference you read *after* you have something running.
 
 ---
 
@@ -311,16 +315,17 @@ for (int i = 0; i < 10; i++)
 
 ---
 
-## Lab link & 20-minute drill
+## Optional book reference (not required)
 
-**Drill:** "Tärningsspelet" — `btnRoll`, `lblDie`, `lblTotal`, `lstHistory`, `btnReset`.
-
-- One `Random` field. Each click: `die = _rand.Next(1, 7)`, add to a running `_total` field, prepend to history.
-- Disable Roll after 10 rolls (`btnRoll.Enabled = false`) using a counter field.
-- Reset: zero the fields, clear the list, re-enable.
-- In `Load`: add the title "Tärning 1–6" and set `lblDie.Text = "–"`.
-- Then break it: move `new Random()` inside the click handler and click fast. Watch the repeats.
-
-**Lab 2 (Lotto) is due tomorrow 23:59** and uses every idea in this chapter: a `for` loop to draw 7 numbers, a `while`/`do-while` to reject duplicates, a `List<int>` or `bool[]` to track them, `Random` as a field, and optionally file persistence for the draw history. Start it tonight after the drill.
+| Section | Pages | Do |
+|---|---|---|
+| 5.1 The `while` loop | 271–281 | **Read.** Pretest, sentinel, accumulator, infinite loops. |
+| 5.2 `++` and `--` | 282–282 | **Read.** Prefix vs postfix — 1 page, 1 exam question. |
+| 5.3 The `for` loop | 283–290 | **Read.** Init/condition/update; nested loops. |
+| 5.4 The `do-while` loop | 291–292 | **Read.** Posttest: runs at least once. |
+| 5.5 Files | 293–317 | **Read.** `StreamWriter`, `StreamReader`, `File.CreateText`, `File.OpenText`, `AppendText`. |
+| 5.6 Open/SaveFileDialog | 318–322 | **Skim.** `Filter`, `ShowDialog`, `FileName`. |
+| 5.7 Random numbers | 323–328 | **Read.** `Next(min, max)` excludes `max`. |
+| 5.8 The `Load` event | 329–335 | **Read.** Initial state before the form is shown. |
 
 Next: `docs/07` — Ch 6, methods. After that, lab code stops being one giant event handler.

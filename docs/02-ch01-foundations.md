@@ -1,22 +1,23 @@
 # 02 — Ch 1: What the machine actually is
 
-> **Book:** Ch 1 §1.2–1.7 (pp. 2–26 core; §1.8 is the VS tutorial, pp. 27–48). ~47 pages, **read only 25**.
+> **Do first:** 20 min on paper: binary drills, the five components, and compile-vs-runtime. Then read the explanation.
+> **Then read:** this same file — the docs are your textbook. No book reading is required.
+> **Optional book:** Ch 1 §1.2–1.7 (pp. 2–26 core; §1.8 is the VS tutorial, pp. 27–48). ~47 pages, **read only 25**.
 > **Time:** 60–90 min. This chapter is mostly background; the exam asks 1–2 questions from it, and they are easy marks if you know the vocabulary.
 > **You are done when:** you can explain, without the book, why `int x = "5";` is a compile error and what the CPU actually executes.
 
+
 ---
 
-## Read this / skip that
+## Do this first (before reading)
 
-| Section | Pages | Do |
-|---|---|---|
-| 1.2 Hardware and software (CPU, RAM, disks, I/O) | 2–5 | **Read.** Learn the five components and RAM's two properties. |
-| 1.3 How computers store data (bits, bytes, binary, ASCII/Unicode) | 6–10 | **Read.** Do the binary drills. |
-| 1.4 How a program works (machine language, compiler, IL, CLR) | 11–17 | **Read twice.** Highest exam yield in the chapter. |
-| 1.5 Graphical user interfaces | 18–19 | **Read.** 2 pages. |
-| 1.6 Objects | 20–22 | **Read.** First appearance of class/object/method/property. |
-| 1.7 The program development process | 23–26 | **Skim**, memorise the 5 steps. |
-| 1.8 Getting started with Visual Studio | 27–48 | **Skip.** You did it in `docs/00`; come back only if a menu name confuses you. |
+No lab yet. Tonight's drill instead:
+
+1. Convert 7, 42, 100, 255 to 8-bit binary and back.
+2. Write the five CPU components on paper, then explain RAM's two properties out loud.
+3. Explain to an imaginary friend: "varför blir `int x = "5";` ett kompileringsfel men `int.Parse("hej")` ett körtidsfel?" If you can, you already understand Ch 3's whole problem.
+
+> **Stop here and build it.** If a line does not make sense yet, that is expected — the explanation below is the reference you read *after* you have something running.
 
 ---
 
@@ -187,12 +188,16 @@ Exam phrasing: *"Vilket steg kommer först?"* → design the logic, not "write c
 
 ---
 
-## Lab link & 20-minute drill
+## Optional book reference (not required)
 
-No lab yet. Tonight's drill instead:
-
-1. Convert 7, 42, 100, 255 to 8-bit binary and back.
-2. Write the five CPU components on paper, then explain RAM's two properties out loud.
-3. Explain to an imaginary friend: "varför blir `int x = "5";` ett kompileringsfel men `int.Parse("hej")` ett körtidsfel?" If you can, you already understand Ch 3's whole problem.
+| Section | Pages | Do |
+|---|---|---|
+| 1.2 Hardware and software (CPU, RAM, disks, I/O) | 2–5 | **Read.** Learn the five components and RAM's two properties. |
+| 1.3 How computers store data (bits, bytes, binary, ASCII/Unicode) | 6–10 | **Read.** Do the binary drills. |
+| 1.4 How a program works (machine language, compiler, IL, CLR) | 11–17 | **Read twice.** Highest exam yield in the chapter. |
+| 1.5 Graphical user interfaces | 18–19 | **Read.** 2 pages. |
+| 1.6 Objects | 20–22 | **Read.** First appearance of class/object/method/property. |
+| 1.7 The program development process | 23–26 | **Skim**, memorise the 5 steps. |
+| 1.8 Getting started with Visual Studio | 27–48 | **Skip.** You did it in `docs/00`; come back only if a menu name confuses you. |
 
 Next: `docs/03` — Ch 2, where you build the form for real and learn what an event handler actually subscribes to.

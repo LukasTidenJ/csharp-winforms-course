@@ -1,7 +1,7 @@
 # Lab 2 — Lotto
 
 > **Due:** Sunday 29 November, 23:59. **Pass/fail.**
-> **Book:** Ch 5: *Random Number Guessing Game* (p. 337), *Dice Simulator* (p. 337); Ch 7: *Charge Account Validation* (p. 469), *Slot Machine* (p. 471). Read those four before starting.
+> **Optional book practice:** Ch 5 *Random Number Guessing Game* (p. 337), *Dice Simulator* (p. 337); Ch 7 *Charge Account Validation* (p. 469), *Slot Machine* (p. 471). Extra reps only — the lab spec is self-contained.
 > **Docs:** `docs/05`–`docs/08`. Uses arrays, loops, validation, `Random`, methods, and one file.
 
 ---

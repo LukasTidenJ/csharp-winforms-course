@@ -1,7 +1,7 @@
 # Lab 5 — Warehouse (optional, grade lift)
 
 > **Due:** Friday 4 December, 23:59. **Optional.** A clean Lab 4 beats a broken Lab 5; do this only if Lab 4 is handed in and you can still answer every exam question in `docs/05`–`docs/12`.
-> **Book:** Ch 12: *Ship, CruiseShip, CargoShip* (p. 805), *String Extension Methods* (p. 806), *Crypto Interface* (p. 806). Ch 15 for the summary queries.
+> **Optional book practice:** Ch 12 *Ship, CruiseShip, CargoShip* (p. 805), *String Extension Methods* (p. 806), *Crypto Interface* (p. 806); Ch 15 for the summary queries. Extra reps only; the lab below is self-contained.
 > **Docs:** `docs/13`, `docs/15`. Reuses Lab 4's repository/CSV habits. **Read Ch 12 on 3 Dec if you plan to attempt this** — the schedule puts the chapter on the due date. If you have not read it, skip Lab 5; Lab 4 and the mocks are worth more.
 
 ---
@@ -77,7 +77,7 @@ A warehouse inventory where **one list holds different kinds of items**, each be
 
 ## Stretch
 
-- **Database:** replace CSV with LocalDB + ADO.NET (Ch 13): table `Items(Id, Type, Name, Price, Quantity, BestBefore, WarrantyMonths)`, a `DataGridView` bound to a `DataTable`, and a Save button that calls `adapter.Update(table)`. Nullable columns for the type-specific fields. The book's `UpdateAll`/TableAdapter designer is .NET Framework-only; `docs/14` has the .NET 8 version. Only if the database cooperates — CSV is fully acceptable.
+- **Database:** replace CSV with LocalDB + ADO.NET (Ch 13): table `Items(Id, Type, Name, Price, Quantity, BestBefore, WarrantyMonths)`, a `DataGridView` bound to a `DataTable`, and a Save button that calls `adapter.Update(table)`. Nullable columns for the type-specific fields. The book's `UpdateAll`/TableAdapter designer is .NET Framework-only; `docs/14` has the .NET 8+ version. Only if the database cooperates — CSV is fully acceptable.
 - **Expiry report:** a second form listing items expiring within 7 days, sorted by date, with a "kassera" button that sets quantity to 0.
 - **Generic repository:** `Repository<T> where T : Item` — beyond the book, only for fun.
 
