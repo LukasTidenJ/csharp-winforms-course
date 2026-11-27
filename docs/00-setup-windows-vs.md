@@ -1,6 +1,6 @@
 # 00 — Setup: Visual Studio, one project, one run
 
-> **Do first:** install, create `Lab1Calculator`, run it, then break it on purpose. The explanation below is reference.
+> **Start here:** install, create `Lab1Calculator`, run it, then break it on purpose. The explanation below is reference.
 > **Optional book:** Ch 2 §2.1–2.2 (pp. 51–62) shows the same steps with screenshots. Read it *after* this file if the clicks don't match your VS version.
 > **Time:** 45–75 min, mostly downloading.
 > **You are done when:** a form with your name on it opens, and you have caused and fixed three compile errors and one runtime exception.

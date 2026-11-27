@@ -1,27 +1,27 @@
 # 08 — Ch 7: Arrays and lists
 
-> **Do first:** 60 min. Build Statistik; prove that `List<int> copy = _numbers;` aliases the same list.
-> **Then read:** this same file — the docs are your textbook. No book reading is required.
+> **Read first:** this file — the docs are your textbook. No book reading is required.
+> **Then do:** 60 min. Build Statistik; prove that `List<int> copy = _numbers;` aliases the same list.
 > **Optional book:** Ch 7 §7.1–7.9 (pp. 391–459). Skim §7.6; skip §7.10.
 > **Time:** 3–4 h.
 > **You are done when:** you can draw what `int[] b = a;` does to memory, find the largest value in an array of negatives, and choose `T[]` vs `List<T>` with a reason.
 
-
 ---
 
-## Do this first (before reading)
+## Chapter summary — read this first
 
-**Drill:** "Statistik" — `txtInput`, `btnAdd`, `lstNumbers`, `lblStats`, `btnClear`.
+This chapter stores many values under one name. If you remember one thing: **an array has a fixed length; a `List<T>` can grow.**
 
-- `List<int> _numbers` as a **field**.
-- Add: `TryParse`, reject duplicates if you like, add and refresh the list.
-- Stats: count, sum, average (`double`), min, max, sorted copy (`new List<int>(_numbers)` then `Sort()`).
-- Clear: `_numbers.Clear()` **and** `lstNumbers.Items.Clear()` — two different collections.
-- Then prove aliasing: add `List<int> copy = _numbers; copy.Add(999);` and refresh only `_numbers`. Explain why 999 appears.
+- **Value vs reference:** `int` copies its value; an array/list variable holds a reference to the data.
+- **Arrays** start at index `0`; the last index is `Length - 1`; a bad index throws `IndexOutOfRangeException`.
+- **`foreach`** reads every element; it cannot replace elements in the collection.
+- **Algorithms:** sum, average, max/min (start from `a[0]`), linear search, sorted check.
+- **`Array.Sort`** sorts in place; **`BinarySearch`** only works on a sorted array.
+- **2-D arrays** use `[row, col]`; `GetLength(0)` is rows, `GetLength(1)` is columns.
+- **Jagged arrays** are arrays of arrays and can have different row lengths.
+- **`List<T>`** has `Add`, `Remove`, `Count`, `IndexOf`; never remove while using `foreach`.
 
-**Lab 2 (Lotto)** is due tonight: 7 unique numbers from 1–35, sorted display, a `List<int>` of draws, and duplicate rejection. This chapter is the whole lab — do the lab instead of more drills.
-
-> **Stop here and build it.** If a line does not make sense yet, that is expected — the explanation below is the reference you read *after* you have something running.
+Read the sections, then build the Statistik exercise at the end.
 
 ---
 
@@ -247,6 +247,23 @@ for (int i = list.Count - 1; i >= 0; i--)
 | binär sökning | binary search | requires sorted |
 | linjär sökning | linear search | |
 | utanför gränserna | out of bounds | |
+
+
+---
+
+## Exercise — build it yourself
+
+**Now build it.** Build "Statistik" — `txtInput`, `btnAdd`, `lstNumbers`, `lblStats`, `btnClear`.
+
+- `List<int> _numbers` as a **field**.
+- Add: `TryParse`, reject duplicates if you like, add and refresh the list.
+- Stats: count, sum, average (`double`), min, max, sorted copy (`new List<int>(_numbers)` then `Sort()`).
+- Clear: `_numbers.Clear()` **and** `lstNumbers.Items.Clear()` — two different collections.
+- Then prove aliasing: add `List<int> copy = _numbers; copy.Add(999);` and refresh only `_numbers`. Explain why 999 appears.
+
+**Lab 2 (Lotto)** is due 29 Nov at 23:59: 7 unique numbers from 1–35, sorted display, a `List<int>` of draws, and duplicate rejection. This chapter is the whole lab — do the lab instead of more exercises.
+
+> **No looking back yet.** If a line feels unfamiliar, the explanation above is the reference — that is normal while learning.
 
 ---
 

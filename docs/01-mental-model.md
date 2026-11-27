@@ -2,33 +2,25 @@
 
 **Goal:** you can point at every file Visual Studio generated and say what it does, and you understand the chain from your typed text to a running window. Everything later hangs on this chapter.
 
-> **Do first:** do the 20-minute mini-project below in your `Lab1Calculator` project. Then read §1–8; they explain what you just saw.
+> **Read first:** §1–8. They explain what you are looking at and why the files exist.
+> **Then do:** the 20-minute mini-project near the end — it proves the model on your own screen.
 
 ---
 
-## Do this first — mini-project (20 minutes)
+## Chapter summary — read this first
 
-Still no event handlers. Just prove you understand design time vs runtime and generated vs hand-written.
+This file gives you the mental model for everything that follows. If you remember one thing: **the form you draw and the code that runs are the same object, seen at two different times.**
 
-1. In the designer: drag a `Label` onto the form. In Properties set `Text` to `Design time`. Run. You see "Design time".
-2. Open `Form1.Designer.cs` (Solution Explorer → the little arrow next to `Form1.cs`). Find the line `label1.Text = "Design time";`. Confirm that the designer wrote it for you. **Do not edit it.**
-3. Back in `Form1.cs`, inside the constructor after `InitializeComponent();`, add:
+- **Three layers:** C# is the language, .NET is the platform/runtime, Visual Studio is the editor.
+- **F5** builds your code and runs it; build errors stop it before the window appears.
+- **`Program.Main`** is the entry point; `Application.Run(new Form1())` creates and shows the form.
+- **Design time** is what the designer shows; **runtime** is what the user sees.
+- **Generated code** (`Form1.Designer.cs`) is real C# written by the designer; **your code** (`Form1.cs`) is the part you edit.
+- A **field** stores data; a **property** exposes data; a **method** does work.
+- **Solution → project → files** is the nesting; the `.csproj` tells the build what kind of app this is.
+- The designer runs `InitializeComponent()` first, so code in the constructor can overwrite designer values.
 
-   ```csharp
-   label1.Text = "Runtime";
-   ```
-
-   Run. Now it says "Runtime". You have just proved: the constructor runs *after* the designer code, so it wins.
-
-4. Add a **field** to the class, above the constructor:
-
-   ```csharp
-   private int clicks = 0;
-   ```
-
-   Compile. Nothing visible happens — that is correct. A field is data, not UI. In `docs/04` a button click will increment a field like this; here it only proves that the field exists.
-
-5. **Break the designer on purpose** (then fix it): in `Form1.Designer.cs`, change `this.Text = "Form1";` to `this.Text = "Form1"` (remove the semicolon). Build → a compile error, which is the *good* outcome. Now instead change `this.ClientSize = new System.Drawing.Size(800, 450);` to `this.ClientSize = new System.Drawing.Size(800, "x");` and build. Read the error. Fix both. **Lesson:** the designer file is real code, subject to the same rules. The only thing special about it is that a GUI parser also reads it.
+Read §1–8, then do the mini-project. §9 is the gate.
 
 ---
 
@@ -324,6 +316,35 @@ Two exceptions worth knowing now, both used in labs:
 ## 8. The build system, in one paragraph
 
 `HelloWinForms.csproj` is a short **SDK-style** project file: `<OutputType>WinExe</OutputType>`, `<TargetFramework>net8.0-windows</TargetFramework>`, `<UseWindowsForms>true</UseWindowsForms>`, and `<Nullable>enable</Nullable>`. Unlike old .NET Framework projects, it does **not** list every `.cs` file — the SDK includes all `.cs` files under the project folder automatically. Adding a class via **Project → Add → Class** is still the habit to keep; if you drop a file into the folder, it is included on the next build. If a type is still “not found”, check the namespace and the file's location (`CS0246`).
+
+
+---
+
+## Mini-project — do this after reading
+
+Still no event handlers. Just prove you understand design time vs runtime and generated vs hand-written.
+
+1. In the designer: drag a `Label` onto the form. In Properties set `Text` to `Design time`. Run. You see "Design time".
+2. Open `Form1.Designer.cs` (Solution Explorer → the little arrow next to `Form1.cs`). Find the line `label1.Text = "Design time";`. Confirm that the designer wrote it for you. **Do not edit it.**
+3. Back in `Form1.cs`, inside the constructor after `InitializeComponent();`, add:
+
+   ```csharp
+   label1.Text = "Runtime";
+   ```
+
+   Run. Now it says "Runtime". You have just proved: the constructor runs *after* the designer code, so it wins.
+
+4. Add a **field** to the class, above the constructor:
+
+   ```csharp
+   private int clicks = 0;
+   ```
+
+   Compile. Nothing visible happens — that is correct. A field is data, not UI. In `docs/04` a button click will increment a field like this; here it only proves that the field exists.
+
+5. **Break the designer on purpose** (then fix it): in `Form1.Designer.cs`, change `this.Text = "Form1";` to `this.Text = "Form1"` (remove the semicolon). Build → a compile error, which is the *good* outcome. Now instead change `this.ClientSize = new System.Drawing.Size(800, 450);` to `this.ClientSize = new System.Drawing.Size(800, "x");` and build. Read the error. Fix both. **Lesson:** the designer file is real code, subject to the same rules. The only thing special about it is that a GUI parser also reads it.
+
+---
 
 ---
 

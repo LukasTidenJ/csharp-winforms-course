@@ -1,27 +1,26 @@
 # 10 — Ch 9: Structured data — struct, enum, DateTime, Dictionary, tuple
 
-> **Do first:** 60 min. Build Bokhandel; convert `Book` from `struct` to `class` and note what does *not* change.
-> **Then read:** this same file — the docs are your textbook. No book reading is required.
+> **Read first:** this file — the docs are your textbook. No book reading is required.
+> **Then do:** 60 min. Build Bokhandel; convert `Book` from `struct` to `class` and note what does *not* change.
 > **Optional book:** Ch 9 (pp. 537–602), all sections.
 > **Time:** 2.5 h.
 > **You are done when:** you can choose `struct` vs `class` with a reason, get a value out of a `Dictionary` without crashing, and explain why `dt.AddDays(1);` changes nothing.
 
-
 ---
 
-## Do this first (before reading)
+## Chapter summary — read this first
 
-**Drill:** "Bokhandel" — `txtTitle`, `txtPrice`, `btnAdd`, `lstBooks`, `lblTotal`.
+This chapter groups related values and looks things up by key. If you remember one thing: **a `struct` copies its data; a class (next chapter) shares a reference.**
 
-- `struct Book { public string Title; public decimal Price; }` and a `List<Book>` field.
-- Add via `TryParse` for price; show `$"{b.Title} – {b.Price:C}"`.
-- A `Dictionary<string, int>` counting how many times each title was added.
-- Show `DateTime.Now.ToString("HH:mm")` in a status label.
-- Then convert `Book` to a `class` and observe that nothing else changes — that is the point: the choice is about semantics, not syntax.
+- **`struct`** bundles a few fields into one value; assigning it copies every field.
+- **`DateTime`** is immutable: `AddDays` returns a new value, it does not change the old one.
+- **`DateTime.Now`** includes the time; **`DateTime.Today`** is midnight.
+- **`TimeSpan`** is a duration; `TotalDays` is a `double`, `Days` is the whole-day part.
+- **`enum`** gives names to a fixed set of values; the first is `0` by default.
+- **`Dictionary<TKey, TValue>`** looks up a value by key; `TryGetValue` avoids `KeyNotFoundException`.
+- **Tuples** group several values without writing a class; deconstruct with `var (a, b) = ...`.
 
-**Lab 4 (store)** starts from this: a `Product` class (Ch 10) held in a `List<Product>`, with a `Dictionary` for category lookup and `DateTime` for order timestamps.
-
-> **Stop here and build it.** If a line does not make sense yet, that is expected — the explanation below is the reference you read *after* you have something running.
+Read the sections, then build the Bokhandel exercise at the end.
 
 ---
 
@@ -239,6 +238,23 @@ lbl.Text = person.name + " " + person.age;
 | standardvärde | default value | enum 0 |
 | tilldela | assign | |
 | jämföra | compare | |
+
+
+---
+
+## Exercise — build it yourself
+
+**Now build it.** Build "Bokhandel" — `txtTitle`, `txtPrice`, `btnAdd`, `lstBooks`, `lblTotal`.
+
+- `struct Book { public string Title; public decimal Price; }` and a `List<Book>` field.
+- Add via `TryParse` for price; show `$"{b.Title} – {b.Price:C}"`.
+- A `Dictionary<string, int>` counting how many times each title was added.
+- Show `DateTime.Now.ToString("HH:mm")` in a status label.
+- Then convert `Book` to a `class` and observe that nothing else changes — that is the point: the choice is about semantics, not syntax.
+
+**Lab 4 (store)** starts from this: a `Product` class (Ch 10) held in a `List<Product>`, with a `Dictionary` for category lookup and `DateTime` for order timestamps.
+
+> **No looking back yet.** If a line feels unfamiliar, the explanation above is the reference — that is normal while learning.
 
 ---
 

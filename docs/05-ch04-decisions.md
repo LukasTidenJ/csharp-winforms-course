@@ -1,28 +1,27 @@
 # 05 — Ch 4: Decisions
 
-> **Do first:** 60 min. Build Prisberäknare; remove the `GroupBox` to see the radios regroup, then put it back.
-> **Then read:** this same file — the docs are your textbook. No book reading is required.
+> **Read first:** this file — the docs are your textbook. No book reading is required.
+> **Then do:** 60 min. Build Prisberäknare; remove the `GroupBox` to see the radios regroup, then put it back.
 > **Optional book:** Ch 4 (pp. 199–269), all sections.
 > **Time:** 3 h.
 > **You are done when:** you can hand-evaluate a nested `if` with `&&`/`||`, explain why `TryParse` exists, and say which control holds "one of many" vs "any number".
 
-
 ---
 
-## Do this first (before reading)
+## Chapter summary — read this first
 
-**Drill:** a "Prisberäknare" with `radSmall`/`radMedium`/`radLarge` in a `GroupBox`, `chkStudent`, `txtAge`, `btnCalc`, `lblPrice`.
+This chapter makes the program choose. If you remember one thing: **`if`/`else` chooses between blocks; `switch` chooses between constant cases.**
 
-- Base price from radio (50/80/120).
-- Student discount 10 % if `chkStudent.Checked` (use `decimal`, `0.9m`).
-- If age `< 18` add a note "ungdomspris" (nested if).
-- Validate age with `TryParse`; show a Swedish error and return early.
-- Format with `ToString("C")`.
-- Then remove the `GroupBox`, run, and observe that all three radios now form one group — put it back.
+- **`bool`** holds `true` or `false`; comparisons produce a `bool`.
+- **`&&` and `||`** combine conditions; they short-circuit, so the left side can protect the right side.
+- **Strings** compare with `==` (content) and `CompareTo`/`ToUpper` when case matters.
+- **Validate input** with `TryParse` before doing arithmetic; never trust `TextBox.Text`.
+- **Radio buttons** are mutually exclusive inside one container (`GroupBox`); **check boxes** are independent.
+- **`switch`** works on constant cases and needs `break`; `case x > 10:` is not valid in the book's style.
+- **`ListBox`** uses `SelectedIndex`; `-1` means nothing is selected.
+- **`MessageBox.Show`** can return a `DialogResult` (`Yes`/`No`/`Cancel`).
 
-That exercise is 70 % of **Lab 2** (`labs/lab2-lotto.md`, due tomorrow 23:59) minus the loops and randomness.
-
-> **Stop here and build it.** If a line does not make sense yet, that is expected — the explanation below is the reference you read *after* you have something running.
+Read the sections, then build the Prisberäknare exercise at the end.
 
 ---
 
@@ -274,6 +273,24 @@ if (answer == DialogResult.Yes)
 | fall | case | `switch` |
 | bryta, avbryta | break | |
 | jämföra | compare | |
+
+
+---
+
+## Exercise — build it yourself
+
+**Now build it.** A "Prisberäknare" with `radSmall`/`radMedium`/`radLarge` in a `GroupBox`, `chkStudent`, `txtAge`, `btnCalc`, `lblPrice`.
+
+- Base price from radio (50/80/120).
+- Student discount 10 % if `chkStudent.Checked` (use `decimal`, `0.9m`).
+- If age `< 18` add a note "ungdomspris" (nested if).
+- Validate age with `TryParse`; show a Swedish error and return early.
+- Format with `ToString("C")`.
+- Then remove the `GroupBox`, run, and observe that all three radios now form one group — put it back.
+
+That exercise is 70 % of **Lab 2** (`labs/lab2-lotto.md`, due 29 Nov at 23:59) minus the loops and randomness.
+
+> **No looking back yet.** If a line feels unfamiliar, the explanation above is the reference — that is normal while learning.
 
 ---
 

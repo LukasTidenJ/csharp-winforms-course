@@ -1,28 +1,27 @@
 # 15 — Ch 14–15: Delegates, lambdas, LINQ
 
-> **Do first:** 60 min. Run each LINQ line on `List<Product>`; then remove `.ToList()` and watch deferred execution.
-> **Then read:** this same file — the docs are your textbook. No book reading is required.
+> **Read first:** this file — the docs are your textbook. No book reading is required.
+> **Then do:** 60 min. Run each LINQ line on `List<Product>`; then remove `.ToList()` and watch deferred execution.
 > **Optional book:** Ch 14 §14.1–14.4 (pp. 885–916) and Ch 15 §15.1–15.4 (pp. 917–980).
 > **Time:** 2–3 h total. Ch 14 first (it is the foundation), then Ch 15 (it is the payoff).
 > **You are done when:** you can write `list.Where(p => p.Price > 50).OrderBy(p => p.Name).Select(p => p.Name)` from memory, and explain why nothing happens until you iterate.
 
-
 ---
 
-## Do this first (before reading)
+## Chapter summary — read this first
 
-**Drill:** in Lab 4's store (or a scratch form):
+This chapter passes methods around and queries collections. If you remember one thing: **LINQ is deferred — the query does not run until you enumerate it.**
 
-- `products.Where(p => p.Price < 50).Select(p => p.Name)` → fill a ListBox.
-- `products.OrderByDescending(p => p.Price).Take(3)` → "top 3".
-- `products.GroupBy(p => p.Category)` → count and total per category.
-- `products.Any(p => p.Stock == 0)` → warning label.
-- `Func<Product, decimal>` for a discount strategy; pass different lambdas to one `ApplyDiscount` method.
-- Sort a `List<Product>` with `products.Sort((a, b) => a.Price.CompareTo(b.Price));` — a `Comparison<T>` delegate, no LINQ.
+- A **delegate** is a variable that holds a method.
+- A **lambda** is a short inline method: `x => x.Price > 10`.
+- **`Action`** returns nothing; **`Func`** returns a value; **`Predicate`** returns `bool`.
+- **LINQ query syntax:** `from p in products where ... select ...`.
+- **LINQ method syntax:** `products.Where(...).Select(...)` — the same query.
+- Common operators: `Where`, `Select`, `OrderBy`, `First`, `FirstOrDefault`, `Any`, `All`, `Count`, `Sum`, `ToList`.
+- **Deferred execution** means the query reads the collection when you loop over it, not when you write it.
+- **LINQ to SQL** is the book's old ORM; EF Core is the modern equivalent.
 
-**Lab 5's report** can use LINQ for the summary table (`GroupBy` + `Sum`) — cheap marks if the report asks for aggregates.
-
-> **Stop here and build it.** If a line does not make sense yet, that is expected — the explanation below is the reference you read *after* you have something running.
+Read the sections, then do the LINQ exercise at the end.
 
 ---
 
@@ -233,6 +232,24 @@ foreach (var p in query) { ... }                   // NOW the filter runs
 | sekvens | sequence | |
 | uppräkning | enumeration | `foreach` |
 | samling | collection | |
+
+
+---
+
+## Exercise — build it yourself
+
+**Now build it.** In Lab 4's store (or a scratch form):
+
+- `products.Where(p => p.Price < 50).Select(p => p.Name)` → fill a ListBox.
+- `products.OrderByDescending(p => p.Price).Take(3)` → "top 3".
+- `products.GroupBy(p => p.Category)` → count and total per category.
+- `products.Any(p => p.Stock == 0)` → warning label.
+- `Func<Product, decimal>` for a discount strategy; pass different lambdas to one `ApplyDiscount` method.
+- Sort a `List<Product>` with `products.Sort((a, b) => a.Price.CompareTo(b.Price));` — a `Comparison<T>` delegate, no LINQ.
+
+**Lab 5's report** can use LINQ for the summary table (`GroupBy` + `Sum`) — cheap marks if the report asks for aggregates.
+
+> **No looking back yet.** If a line feels unfamiliar, the explanation above is the reference — that is normal while learning.
 
 ---
 

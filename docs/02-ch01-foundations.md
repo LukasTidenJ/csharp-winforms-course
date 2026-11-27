@@ -1,23 +1,26 @@
 # 02 — Ch 1: What the machine actually is
 
-> **Do first:** 20 min on paper: binary drills, the five components, and compile-vs-runtime. Then read the explanation.
-> **Then read:** this same file — the docs are your textbook. No book reading is required.
+> **Read first:** this file — the docs are your textbook. No book reading is required.
+> **Then do:** 20 min on paper: binary drills, the five components, and compile-vs-runtime.
 > **Optional book:** Ch 1 §1.2–1.7 (pp. 2–26 core; §1.8 is the VS tutorial, pp. 27–48). ~47 pages, **read only 25**.
 > **Time:** 60–90 min. This chapter is mostly background; the exam asks 1–2 questions from it, and they are easy marks if you know the vocabulary.
 > **You are done when:** you can explain, without the book, why `int x = "5";` is a compile error and what the CPU actually executes.
 
-
 ---
 
-## Do this first (before reading)
+## Chapter summary — read this first
 
-No lab yet. Tonight's drill instead:
+This chapter explains what a computer actually does before you write much code. If you remember one thing: **your C# text is not what the CPU runs.** C# is compiled to IL, and the CLR/JIT turns IL into machine code when the program runs.
 
-1. Convert 7, 42, 100, 255 to 8-bit binary and back.
-2. Write the five CPU components on paper, then explain RAM's two properties out loud.
-3. Explain to an imaginary friend: "varför blir `int x = "5";` ett kompileringsfel men `int.Parse("hej")` ett körtidsfel?" If you can, you already understand Ch 3's whole problem.
+- **Five parts:** input, CPU, main memory (RAM), secondary storage, output.
+- **Bits and bytes:** everything is 0/1; 8 bits = 1 byte; a byte holds 0–255.
+- **CPU:** executes machine instructions only. It does not understand C#.
+- **The chain:** source code → compiler → IL → CLR/JIT → machine code.
+- **GUI:** you build a window with controls; the user's clicks raise events, and your handlers run.
+- **Objects:** an object bundles data and actions; a class is the blueprint.
+- **Development:** design the logic, build the UI, write code, test/debug, maintain.
 
-> **Stop here and build it.** If a line does not make sense yet, that is expected — the explanation below is the reference you read *after* you have something running.
+The sections below explain each point. The exercise at the end is 20 minutes on paper.
 
 ---
 
@@ -153,6 +156,19 @@ Exam phrasing: *"Vilket steg kommer först?"* → design the logic, not "write c
 | grafiskt användargränssnitt | GUI | |
 | händelsestyrd | event-driven | |
 | objekt, klass, metod, egenskap | object, class, method, property | |
+
+
+---
+
+## Exercise — build it yourself
+
+No lab for this chapter. Do this on paper:
+
+1. Convert 7, 42, 100, 255 to 8-bit binary and back.
+2. Write the five CPU components on paper, then explain RAM's two properties out loud.
+3. Explain to an imaginary friend: "varför blir `int x = "5";` ett kompileringsfel men `int.Parse("hej")` ett körtidsfel?" If you can, you already understand Ch 3's whole problem.
+
+> **No looking back yet.** If a line feels unfamiliar, the explanation above is the reference — that is normal while learning.
 
 ---
 

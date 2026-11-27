@@ -1,27 +1,28 @@
 # 12 — Ch 11: More about classes
 
-> **Do first:** 60 min. Upgrade `Product` with `ToString`, a clone, and an `Order`; prove the clone is independent.
-> **Then read:** this same file — the docs are your textbook. No book reading is required.
+> **Read first:** this file — the docs are your textbook. No book reading is required.
+> **Then do:** 60 min. Upgrade `Product` with `ToString`, a clone, and an `Order`; prove the clone is independent.
 > **Optional book:** Ch 11 §11.1–11.10 (pp. 685–742), all sections.
 > **Time:** 2–3 h.
 > **You are done when:** `lst.Items.Add(product)` shows something readable, `null` no longer crashes your form, and you can explain shallow vs deep copy with a `List` field.
 
-
 ---
 
-## Do this first (before reading)
+## Chapter summary — read this first
 
-**Drill:** upgrade yesterday's `Product`:
+This chapter adds the class features that make real programs maintainable. If you remember one thing: **`ToString()` is what the debugger, ListBox, and interpolation use to describe your object.**
 
-- Add `public override string ToString() => $"{Name} ({Price:C})";` and add objects directly to the `ListBox`.
-- Add a copy constructor and a `Clone()` method; prove with a `List<Product>` that the clone is independent.
-- Add `Order` + `OrderLine` (aggregation) with a `Total` property; display the order total.
-- Add a factory: `Product FromTextBoxes()` returning `null` when parsing fails, and guard the caller with `?.`/`??`.
-- Add an anonymous object projection to a second ListBox: `new { Name = p.Name, Moms = p.Price * 0.25m }`.
+- Methods can **return objects**, not just numbers.
+- **`override ToString()`** gives your class a readable text form.
+- **`null`** means “no object”; guard with `?.`, `??`, and `IsNullOrEmpty`.
+- **`this`** refers to the current object.
+- A **copy constructor** copies an object; shallow copies share a list, deep copies duplicate it.
+- **Object initializers** set properties after `new`; `init` properties can only be set then.
+- **Mutable** objects change after creation; **immutable** objects do not.
+- **Aggregation** means one class owns another object as a field.
+- **Anonymous objects** are temporary objects with no class name.
 
-**Lab 4 is due tonight 23:59.** It needs `ToString`, null-safe lookups, a collection of objects, and (for the higher grade) an aggregate `Order`. This drill is literally the lab's model layer.
-
-> **Stop here and build it.** If a line does not make sense yet, that is expected — the explanation below is the reference you read *after* you have something running.
+Read the sections, then upgrade your Product class in the exercise at the end.
 
 ---
 
@@ -315,6 +316,23 @@ var list = new[]
 | komposition | composition | owns-a |
 | anonymt objekt | anonymous object | `new { ... }` |
 | klasssamverkan | class collaboration | |
+
+
+---
+
+## Exercise — build it yourself
+
+**Now build it.** Upgrade the `Product` from `docs/11`:
+
+- Add `public override string ToString() => $"{Name} ({Price:C})";` and add objects directly to the `ListBox`.
+- Add a copy constructor and a `Clone()` method; prove with a `List<Product>` that the clone is independent.
+- Add `Order` + `OrderLine` (aggregation) with a `Total` property; display the order total.
+- Add a factory: `Product FromTextBoxes()` returning `null` when parsing fails, and guard the caller with `?.`/`??`.
+- Add an anonymous object projection to a second ListBox: `new { Name = p.Name, Moms = p.Price * 0.25m }`.
+
+**Lab 4 is due 3 Dec at 23:59.** It needs `ToString`, null-safe lookups, a collection of objects, and (for the higher grade) an aggregate `Order`. This exercise is literally the lab's model layer.
+
+> **No looking back yet.** If a line feels unfamiliar, the explanation above is the reference — that is normal while learning.
 
 ---
 

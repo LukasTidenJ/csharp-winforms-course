@@ -1,29 +1,27 @@
 # 11 — Ch 10: Classes and objects
 
-> **Do first:** 90 min. Build `Product` + a form that uses only properties; the form must never touch `_price`.
-> **Then read:** this same file — the docs are your textbook. No book reading is required.
+> **Read first:** this file — the docs are your textbook. No book reading is required.
+> **Then do:** 90 min. Build `Product` + a form that uses only properties; the form must never touch `_price`.
 > **Optional book:** Ch 10 §10.1–10.9 (pp. 605–684).
 > **Time:** 3–4 h. This is the chapter the whole course has been walking toward.
 > **You are done when:** you can write a class with private fields, public properties, two constructors, and use it from a form — without the form touching a field directly.
 
-
 ---
 
-## Do this first (before reading)
+## Chapter summary — read this first
 
-**Drill:** build `Product` from the model in **Class = blueprint, object = instance** below (type it by hand) in its own file (`Project → Add → Class`, name `Product.cs`), then a form that:
+This is the chapter the whole course has been walking toward: your own classes. If you remember one thing: **fields are private data; properties are the public, validated doorway.**
 
-- adds products from three TextBoxes (`TryParse` the price, `int.TryParse` the quantity),
-- rejects negative price (catch `ArgumentException` and show the message),
-- shows `Name – Price – TotalValue` in a `ListBox`,
-- sums `TotalValue` into a label,
-- has a "Påfyllning" button that calls `Restock(5)` on the selected product and refreshes.
+- A **class** is a blueprint; an **object** is one instance made with `new`.
+- **Fields** hold data; **methods** do work; **properties** expose data safely.
+- A **property** has `get`/`set`; validation belongs in `set`.
+- A **constructor** runs when you create the object; a parameterized constructor removes the default one (still true in C# 12 for classes).
+- **Objects are references:** two variables can point at the same object.
+- **`List<Product>`** stores objects; each element is a reference.
+- **Multiple forms:** `Show()` is modeless, `ShowDialog()` is modal.
+- **`static`** belongs to the class, not to an object.
 
-Then answer: why does the form never write `p._price`? Because it cannot — and that is the design working.
-
-**Lab 4 (Store, due in two days)** is this drill plus categories, a cart, file persistence, and a second form. Do the drill properly; the lab is a superset.
-
-> **Stop here and build it.** If a line does not make sense yet, that is expected — the explanation below is the reference you read *after* you have something running.
+Read the sections, then build the Product form exercise at the end.
 
 ---
 
@@ -319,6 +317,25 @@ For this course: fields `private`, properties/methods that the form needs `publi
 | skapa | create | |
 | tilldela | assign | |
 | ärva | inherit | next chapter |
+
+
+---
+
+## Exercise — build it yourself
+
+**Now build it.** Build `Product` from the model in **Class = blueprint, object = instance** above (type it by hand) in its own file (`Project → Add → Class`, name `Product.cs`), then a form that:
+
+- adds products from three TextBoxes (`TryParse` the price, `int.TryParse` the quantity),
+- rejects negative price (catch `ArgumentException` and show the message),
+- shows `Name – Price – TotalValue` in a `ListBox`,
+- sums `TotalValue` into a label,
+- has a "Påfyllning" button that calls `Restock(5)` on the selected product and refreshes.
+
+Then answer: why does the form never write `p._price`? Because it cannot — and that is the design working.
+
+**Lab 4 (Store, due 3 Dec at 23:59)** is this exercise plus categories, a cart, file persistence, and a second form. Do the exercise properly; the lab is a superset.
+
+> **No looking back yet.** If a line feels unfamiliar, the explanation above is the reference — that is normal while learning.
 
 ---
 

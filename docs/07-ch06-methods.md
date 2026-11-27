@@ -1,32 +1,27 @@
 # 07 — Ch 6: Methods
 
-> **Do first:** 60 min. Refactor your calculator into six methods, then step through one call with F11.
-> **Then read:** this same file — the docs are your textbook. No book reading is required.
+> **Read first:** this file — the docs are your textbook. No book reading is required.
+> **Then do:** 60 min. Refactor your calculator into six methods, then step through one call with F11.
 > **Optional book:** Ch 6 (pp. 339–389), all sections.
 > **Time:** 2.5–3 h.
 > **You are done when:** you can write a method that returns a value, one that modifies the caller's variable via `ref`/`out`, and explain why changing a value parameter changes nothing outside.
 
-
 ---
 
-## Do this first (before reading)
+## Chapter summary — read this first
 
-**Drill:** refactor Lab 1's calculator into methods.
+This chapter gives names to blocks of code so you can reuse them. If you remember one thing: **arguments are passed by value by default — the method gets a copy.**
 
-```csharp
-private decimal ParseDecimal(string text)      // wraps TryParse, returns 0 on failure?
-private decimal Add(decimal a, decimal b)
-private decimal Subtract(decimal a, decimal b)
-private decimal Multiply(decimal a, decimal b)
-private bool TryDivide(decimal a, decimal b, out decimal result)   // false on b == 0
-private void ShowResult(decimal value)         // the only method that touches the label
-```
+- **`void`** means “returns nothing”; otherwise the method returns a value of the declared type.
+- **Parameters** receive arguments; the names inside the method are local to it.
+- **By value:** changing an `int` parameter does not change the caller's variable.
+- **Arrays are different:** the method gets a copy of the reference, so changing array contents is visible outside.
+- **`ref`** lets the method change the caller's variable; it must already be initialized.
+- **`out`** also lets the method assign the caller's variable; the method must assign it before returning.
+- **Scope:** a local dies at the end of its block; two methods can reuse the same local name.
+- **Debugger:** F9 breakpoint, F10 step over, F11 step into, Shift+F11 step out.
 
-Then: `btnCalc_Click` becomes 6 lines — parse, switch on operator, call, show. If your handler is still 40 lines, you have not finished the exercise.
-
-**Lab 3 (text editor) and Lab 4 (store) both require this refactor**, and the lab rubric rewards it: "metoder med tydligt ansvar" is a grading line.
-
-> **Stop here and build it.** If a line does not make sense yet, that is expected — the explanation below is the reference you read *after* you have something running.
+Read the sections, then refactor your calculator in the exercise at the end.
 
 ---
 
@@ -231,6 +226,28 @@ Set a breakpoint in the caller, press F11 on the call, and watch the parameter v
 | stega in / över / ut | step into / over / out | F11 / F10 / Shift+F11 |
 | brytpunkt | breakpoint | |
 | överlagring | overloading | same name, different parameters |
+
+
+---
+
+## Exercise — build it yourself
+
+**Now build it.** Refactor Lab 1's calculator into methods.
+
+```csharp
+private decimal ParseDecimal(string text)      // wraps TryParse, returns 0 on failure?
+private decimal Add(decimal a, decimal b)
+private decimal Subtract(decimal a, decimal b)
+private decimal Multiply(decimal a, decimal b)
+private bool TryDivide(decimal a, decimal b, out decimal result)   // false on b == 0
+private void ShowResult(decimal value)         // the only method that touches the label
+```
+
+Then: `btnCalc_Click` becomes 6 lines — parse, switch on operator, call, show. If your handler is still 40 lines, you have not finished the exercise.
+
+**Lab 3 (text editor) and Lab 4 (store) both require this refactor**, and the lab rubric rewards it: "metoder med tydligt ansvar" is a grading line.
+
+> **No looking back yet.** If a line feels unfamiliar, the explanation above is the reference — that is normal while learning.
 
 ---
 

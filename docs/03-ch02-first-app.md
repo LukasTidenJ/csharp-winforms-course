@@ -1,27 +1,26 @@
 # 03 — Ch 2: Forms, controls, events
 
-> **Do first:** 45–60 min. Build `HelloForm` from an empty project, break the event wiring, then fix it.
-> **Then read:** this same file — the docs are your textbook. No book reading is required.
+> **Read first:** this file — the docs are your textbook. No book reading is required.
+> **Then do:** 45–60 min. Build `HelloForm` from an empty project, break the event wiring, then fix it.
 > **Optional book:** Ch 2 (pp. 51–113). Read §2.1–2.5 (pp. 51–87), skim §2.6–2.7 (pp. 88–100); the PictureBox tutorials are optional.
-> **Time:** 2–3 h including the drill and the examples you type.
+> **Time:** 2–3 h including the exercise and the examples you type.
 > **You are done when:** you can build a two-button form from scratch, explain what `sender` and `e` are, and say exactly which line connects a button to its handler.
-
 
 ---
 
-## Do this first (before reading)
+## Chapter summary — read this first
 
-**Drill (do it now, no book):** build `HelloForm` from an empty project.
+This is where you build your first real window. If you remember one thing: **`(Name)` is the name your code uses; `Text` is what the user sees.**
 
-- `lblPrompt` ("Namn:"), `txtName`, `btnGreet`, `btnClear`, `btnClose`, `lblMessage`.
-- Greet button: `"Hej, " + txtName.Text + "!"`.
-- Clear button: empty the label, clear the text box, `Focus()`.
-- Enter triggers Greet (`AcceptButton = btnGreet`), Esc triggers Close (`CancelButton = btnClose`).
-- Then break it: delete the `+=` line, run, confirm the button is dead, put it back.
+- A **form** is the window. **Controls** are the label, text box, button, etc. on it.
+- Controls have **properties** (data), **methods** (actions), and **events** (things that happen).
+- The designer writes real C# into `Form1.Designer.cs`; never edit that file by hand.
+- A button does nothing until its `Click` event is **subscribed** with `+=` to a handler.
+- The handler signature is `(object sender, EventArgs e)`: `sender` is the control that raised the event; `e` carries event data.
+- Greet = read `txtName.Text`; Clear = empty controls and `Focus()`; Close = `this.Close()`.
+- Compile errors are normal: a missing `;`, wrong case, or wrong type.
 
-This is the skeleton of **Lab 1** (`labs/lab1-calculator.md`), which is due tomorrow 23:59. You now know everything in it except arithmetic and parsing — that is `docs/04`.
-
-> **Stop here and build it.** If a line does not make sense yet, that is expected — the explanation below is the reference you read *after* you have something running.
+Read the sections, then do the HelloForm exercise at the end. It is the skeleton of Lab 1. If you have never dragged a control, do `docs/00` §5 once first.
 
 ---
 
@@ -139,7 +138,7 @@ private void btnAbout_Click(object sender, EventArgs e)
 
 ---
 
-## Syntax rules you will break tonight
+## Syntax rules you will break
 
 1. **Every statement ends with `;`.** A missing one is `CS1002`.
 2. **Blocks use `{ }`.** The handler's braces must wrap its statements.
@@ -188,6 +187,25 @@ IntelliSense is not decoration: type `btnClose.` and read the list. If `Click` i
 | egenskapsfönstret | the Properties window | |
 | kommentar | comment | |
 | syntaxfel | syntax error | |
+
+
+---
+
+## Exercise — build it yourself
+
+**Now build it.** Build `HelloForm` from an empty project.
+
+**Setup (2 minutes):** **File → New → Project → Windows Forms App**, name it `HelloForm` (or reuse `Lab1Calculator`). Drag controls from the **Toolbox**; set `(Name)` and `Text` in the **Properties** window. Double-click a button to create its `Click` handler. If any of that is new, do `docs/00` §5 once first.
+
+- `lblPrompt` ("Namn:"), `txtName`, `btnGreet`, `btnClear`, `btnClose`, `lblMessage`.
+- Greet button: `"Hej, " + txtName.Text + "!"`.
+- Clear button: empty the label, clear the text box, `Focus()`.
+- Enter triggers Greet (`AcceptButton = btnGreet`), Esc triggers Close (`CancelButton = btnClose`).
+- Then break it: delete the `+=` line, run, confirm the button is dead, put it back.
+
+This is the skeleton of **Lab 1** (`labs/lab1-calculator.md`), which is due **27 Nov at 23:59**. You now know everything in it except arithmetic and parsing — that is `docs/04`.
+
+> **No looking back yet.** If a line feels unfamiliar, the explanation above is the reference — that is normal while learning.
 
 ---
 

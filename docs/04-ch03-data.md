@@ -1,27 +1,26 @@
 # 04 — Ch 3: Processing data
 
-> **Do first:** 60 min. Build the Kvitto form, make it crash on `abc`, then catch and fix it.
-> **Then read:** this same file — the docs are your textbook. No book reading is required.
+> **Read first:** this file — the docs are your textbook. No book reading is required.
+> **Then do:** 60 min. Build the Kvitto form, make it crash on `abc`, then catch and fix it.
 > **Optional book:** Ch 3 §3.1–3.7 and §3.9–3.10 (pp. 115–163, 164–174). Skim §3.11–3.12.
 > **Time:** 3–4 h. This is the densest chapter in the book and the one Lab 1 tests.
 > **You are done when:** you can predict the output of `5 / 2`, `5 / 2.0`, `5 % 2`, `"5" + 2`, and `int.Parse("")` — and fix each.
 
-
 ---
 
-## Do this first (before reading)
+## Chapter summary — read this first
 
-**Drill:** a "Kvitto" form — three TextBoxes (`txtPrice`, `txtCount`, `txtVat`), one button, one result label.
+This chapter turns text into numbers and numbers back into text. If you remember one thing: **`TextBox.Text` is always a string** — even when the user types `42`.
 
-- Parse price as `decimal`, count as `int`, VAT as `decimal` (e.g. `0.25`).
-- Compute `subtotal = price * count`, `vat = subtotal * vatRate`, `total = subtotal + vat`.
-- Show with `subtotal.ToString("C")`, etc.
-- Then enter `abc` and empty strings and watch it die. Wrap the parsing in `try`/`catch (FormatException)` and show a Swedish message.
-- Finally, make one of the values a **field** and confirm it survives a second click.
+- **Types:** `int` whole numbers, `double` decimals, `decimal` money, `char` one character, `string` text, `bool` true/false.
+- **Integer division** throws away the remainder: `9 / 2` is `4`. Use `9.0 / 2` for `4.5`.
+- **`%`** gives the remainder: `9 % 2` is `1`.
+- **`Parse`** converts text and throws `FormatException` on bad input; **`TryParse`** returns `true`/`false` instead.
+- **`ToString`** formats output: `"N2"`, `"F2"`, `"C"`, `"P1"`.
+- **`try`/`catch`** handles runtime errors without crashing the app.
+- **Fields** live as long as the form; **locals** die when the method ends.
 
-**Lab 1 is due tonight 23:59** — `labs/lab1-calculator.md`. It is exactly this drill plus division and a clear button. Do the lab, not more exercises.
-
-> **Stop here and build it.** If a line does not make sense yet, that is expected — the explanation below is the reference you read *after* you have something running.
+Read the sections, then build the Kvitto exercise at the end.
 
 ---
 
@@ -279,6 +278,23 @@ All take/return `double` (except `Max`/`Min` overloads for `int`). Assigning `Ma
 | livstid | lifetime | |
 | standardvärde | default value | |
 | formatering | formatting | `ToString("N2")` |
+
+
+---
+
+## Exercise — build it yourself
+
+**Now build it.** A "Kvitto" form — three TextBoxes (`txtPrice`, `txtCount`, `txtVat`), one button, one result label.
+
+- Parse price as `decimal`, count as `int`, VAT as `decimal` (e.g. `0.25`).
+- Compute `subtotal = price * count`, `vat = subtotal * vatRate`, `total = subtotal + vat`.
+- Show with `subtotal.ToString("C")`, etc.
+- Then enter `abc` and empty strings and watch it die. Wrap the parsing in `try`/`catch (FormatException)` and show a Swedish message.
+- Finally, make one of the values a **field** and confirm it survives a second click.
+
+**Lab 1 is due 27 Nov at 23:59** — `labs/lab1-calculator.md`. It is exactly this exercise plus division and a clear button. Do the lab, not more exercises.
+
+> **No looking back yet.** If a line feels unfamiliar, the explanation above is the reference — that is normal while learning.
 
 ---
 

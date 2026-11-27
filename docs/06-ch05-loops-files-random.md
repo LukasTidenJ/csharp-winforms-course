@@ -1,27 +1,27 @@
 # 06 — Ch 5: Loops, files, random numbers
 
-> **Do first:** 60 min. Build Tärningsspelet; move `new Random()` into the click handler and watch the repeats.
-> **Then read:** this same file — the docs are your textbook. No book reading is required.
+> **Read first:** this file — the docs are your textbook. No book reading is required.
+> **Then do:** 60 min. Build Tärningsspelet; move `new Random()` into the click handler and watch the repeats.
 > **Optional book:** Ch 5 §5.1–5.5 and §5.7–5.8 (pp. 271–322, 323–335). Skim §5.6 dialogs if you already know them.
 > **Time:** 3–4 h.
 > **You are done when:** you can write a `for` loop, a sentinel `while`, a file write/read pair, and a dice roll — and explain why `new Random()` inside a loop is a bug.
 
-
 ---
 
-## Do this first (before reading)
+## Chapter summary — read this first
 
-**Drill:** "Tärningsspelet" — `btnRoll`, `lblDie`, `lblTotal`, `lstHistory`, `btnReset`.
+This chapter repeats work, saves data, and adds chance. If you remember one thing: **`for` when you know the count, `while` when you do not, `do`/`while` when it must run at least once.**
 
-- One `Random` field. Each click: `die = _rand.Next(1, 7)`, add to a running `_total` field, prepend to history.
-- Disable Roll after 10 rolls (`btnRoll.Enabled = false`) using a counter field.
-- Reset: zero the fields, clear the list, re-enable.
-- In `Load`: add the title "Tärning 1–6" and set `lblDie.Text = "–"`.
-- Then break it: move `new Random()` inside the click handler and click fast. Watch the repeats.
+- **`while`** tests first; **`do`/`while`** tests after, so the body runs at least once.
+- **`for (int i = 0; i < n; i++)`** is the counting loop; do not change `i` inside the body unless you mean it.
+- **`break`** leaves the loop; **`continue`** jumps to the next iteration.
+- **`++i`** increments before use; **`i++`** increments after use.
+- **Files:** `StreamWriter` writes, `StreamReader` reads, `using` closes them, `EndOfStream` stops the read loop.
+- **Relative paths** land in `bin\Debug`; use `Application.StartupPath` when you need a stable folder.
+- **`Random`:** keep one field; `Next(1, 7)` returns 1–6 because the upper bound is exclusive.
+- **`Load`** runs once before the form is first shown.
 
-**Lab 2 (Lotto) is due tomorrow 23:59** and uses every idea in this chapter: a `for` loop to draw 7 numbers, a `while`/`do-while` to reject duplicates, a `List<int>` or `bool[]` to track them, `Random` as a field, and optionally file persistence for the draw history. Start it tonight after the drill.
-
-> **Stop here and build it.** If a line does not make sense yet, that is expected — the explanation below is the reference you read *after* you have something running.
+Read the sections, then build the Tärningsspelet exercise at the end.
 
 ---
 
@@ -255,6 +255,23 @@ private void Form1_Load(object sender, EventArgs e)
 | frö | seed | |
 | fördela, blanda | shuffle | |
 | läshändelse | Load event | |
+
+
+---
+
+## Exercise — build it yourself
+
+**Now build it.** Build "Tärningsspelet" — `btnRoll`, `lblDie`, `lblTotal`, `lstHistory`, `btnReset`.
+
+- One `Random` field. Each click: `die = _rand.Next(1, 7)`, add to a running `_total` field, prepend to history.
+- Disable Roll after 10 rolls (`btnRoll.Enabled = false`) using a counter field.
+- Reset: zero the fields, clear the list, re-enable.
+- In `Load`: add the title "Tärning 1–6" and set `lblDie.Text = "–"`.
+- Then break it: move `new Random()` inside the click handler and click fast. Watch the repeats.
+
+**Lab 2 (Lotto) is due 29 Nov at 23:59** and uses every idea in this chapter: a `for` loop to draw 7 numbers, a `while`/`do-while` to reject duplicates, a `List<int>` or `bool[]` to track them, `Random` as a field, and optionally file persistence for the draw history. Start it after the exercise.
+
+> **No looking back yet.** If a line feels unfamiliar, the explanation above is the reference — that is normal while learning.
 
 ---
 

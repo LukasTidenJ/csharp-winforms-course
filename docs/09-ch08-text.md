@@ -1,26 +1,27 @@
 # 09 — Ch 8: Text and strings
 
-> **Do first:** 60 min. Build Textverktyg; replace the `+=` report loop with a `StringBuilder`.
-> **Then read:** this same file — the docs are your textbook. No book reading is required.
+> **Read first:** this file — the docs are your textbook. No book reading is required.
+> **Then do:** 60 min. Build Textverktyg; replace the `+=` report loop with a `StringBuilder`.
 > **Optional book:** Ch 8 §8.1–8.7 (pp. 473–524). Skim §8.8–8.9 (pp. 525–528).
 > **Time:** 2.5 h.
 > **You are done when:** you can extract a substring by position, explain why `s.ToUpper()` alone changes nothing, and know when `StringBuilder` is the right tool.
 
-
 ---
 
-## Do this first (before reading)
+## Chapter summary — read this first
 
-**Drill:** "Textverktyg" — `txtInput` (multiline), `lblStats`, `btnAnalyse`.
+This chapter works with text properly. If you remember one thing: **strings are immutable — every string method returns a new string and leaves the original alone.**
 
-- Count characters, words (`Split` with `RemoveEmptyEntries`), lines (`Split('\n')`).
-- Longest word; most common first letter (a `Dictionary<char,int>` preview from Ch 9, or a `int[26]`).
-- "Rensa" button: `Trim`, collapse spaces, capitalise the first letter of each sentence.
-- Then replace `+=` with a `StringBuilder` in the report loop and note the difference in code clarity.
+- **Create:** literals, `+` concatenation, `$"..."` interpolation, `@"..."` verbatim.
+- **Inspect:** `Length`, `IndexOf`, `Contains`, `StartsWith`/`EndsWith`.
+- **Cut:** `Substring(start, length)` — the second number is a length, not an end index.
+- **Split/join:** `Split` turns text into an array; `Join` puts it back together.
+- **Clean:** `Trim`, `ToUpper`, `ToLower`, `Replace`.
+- **Chars:** `char.IsDigit`, `char.IsLetter`, `char.ToUpper`.
+- **`StringBuilder`** is the mutable tool for many appends; use it instead of `+=` in a loop.
+- **Chaining** works because each method returns a string: `text.Trim().ToUpper()`.
 
-**Lab 3 (text editor, due in two days)** is this chapter plus files: open/save via dialogs, word count, find/replace, sentence capitalisation. Do the drill, then start the lab's open/save skeleton today.
-
-> **Stop here and build it.** If a line does not make sense yet, that is expected — the explanation below is the reference you read *after* you have something running.
+Read the sections, then build the Textverktyg exercise at the end.
 
 ---
 
@@ -205,6 +206,22 @@ CSV with quotes and embedded separators needs a real parser — out of scope. Fo
 | bygga upp | build up | `Append` |
 | radbrytning | line break | |
 | citattecken | quotation mark | |
+
+
+---
+
+## Exercise — build it yourself
+
+**Now build it.** Build "Textverktyg" — `txtInput` (multiline), `lblStats`, `btnAnalyse`.
+
+- Count characters, words (`Split` with `RemoveEmptyEntries`), lines (`Split('\n')`).
+- Longest word; most common first letter (a `Dictionary<char,int>` preview from Ch 9, or a `int[26]`).
+- "Rensa" button: `Trim`, collapse spaces, capitalise the first letter of each sentence.
+- Then replace `+=` with a `StringBuilder` in the report loop and note the difference in code clarity.
+
+**Lab 3 (text editor, due 30 Nov at 23:59)** is this chapter plus files: open/save via dialogs, word count, find/replace, sentence capitalisation. Do the exercise, then start the lab's open/save skeleton.
+
+> **No looking back yet.** If a line feels unfamiliar, the explanation above is the reference — that is normal while learning.
 
 ---
 

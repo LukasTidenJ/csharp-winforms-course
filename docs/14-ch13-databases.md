@@ -1,25 +1,28 @@
 # 14 — Ch 13: Databases and SQL
 
-> **Do first:** 45–60 min. Create the LocalDB table, bind it to a `DataGridView`, edit a price, save, and restart to prove it persisted.
-> **Then read:** this same file — the docs are your textbook. The book's Ch 13 designer walkthrough is optional.
+> **Read first:** this file — the docs are your textbook. No book reading is required.
+> **Then do:** 45–60 min. Create the LocalDB table, bind it to a `DataGridView`, edit a price, save, and restart to prove it persisted.
 > **Optional book:** Ch 13 §13.1–13.7 (pp. 809–884). §13.3–13.6 are .NET Framework designer walkthroughs; read them for the concepts, then use the .NET 8+ code path below. §13.7 is the SQL you must be able to read.
-> **Time:** 1 h doing + 1 h reference. Only **one** exam question comes from Ch 13–15, but Lab 5's stretch goal and the "real program" feeling live here.
+> **Time:** 1 h reading + 1 h doing. Only **one** exam question comes from Ch 13–15, but Lab 5's stretch goal and the "real program" feeling live here.
 > **You are done when:** you can create a LocalDB database, show a table in a `DataGridView` from code, save a grid edit, and write a `SELECT … WHERE … ORDER BY` by hand.
-
 
 ---
 
-## Do this first (before reading)
+## Chapter summary — read this first
 
-Do this with `docs/14` open at the detailed sections named in brackets. Stop when the grid shows the three rows.
+This chapter stores data in a real database instead of a text file. If you remember one thing: **SQL asks for rows; your C# code displays them.**
 
-1. **Create the database** — install SQL Server Express LocalDB, open **SQL Server Object Explorer**, and create `Store` with the `Products` table. [§ Create the database]
-2. **Add three rows** with the `INSERT` statements in the same section. Run `SELECT * FROM Products;` and see them.
-3. **Add the package** — right-click the project → **Manage NuGet Packages** → install `Microsoft.Data.SqlClient`. [§ Add the data provider]
-4. **Show the table** — add a `DataGridView`, a Load handler, and `LoadProducts()` using `SqlConnection` + `SqlCommand` + `DataTable`. [§ Show a table in a DataGridView]
-5. **Save an edit** — change a price in the grid, click Save, close the app, reopen it. The new price must still be there. If it is, you have done the whole chapter's practical part.
+- A **DBMS** manages tables, keys, indexes, and concurrent users.
+- A **table** is one kind of thing; a **row** is one record; a **column** is one field.
+- A **primary key** uniquely identifies a row; a **foreign key** points to another table.
+- **SQL `SELECT`** reads: `SELECT columns FROM table WHERE condition ORDER BY column`.
+- **SQL strings** use single quotes: `WHERE Name = 'Kaffe'`.
+- **LocalDB** is a small SQL Server for your machine; connect with `Microsoft.Data.SqlClient`.
+- A **`DataTable`** holds rows in memory; a **`DataGridView`** displays them.
+- **Save** edits with `SqlDataAdapter` + `SqlCommandBuilder` + `Update`.
+- The book's **DataSet designer/LINQ to SQL** is .NET Framework-only; modern .NET uses ADO.NET or EF Core.
 
-> **If it fights you:** the database is the one place where the book's clicks do **not** match yours. Follow the .NET 8+ code in this file, not the book's DataSet designer.
+Read the concept sections first. Then use the **Roadmap** as your checklist; this is the one chapter where the reading and the doing are interleaved.
 
 ---
 
@@ -52,6 +55,18 @@ Id (PK, int, identity) | Name (nvarchar(50)) | Price (decimal(18,2)) | Stock (in
 ```
 
 Design rule for this course: one table per class, one column per property, one row per object. `Product.Id` ↔ `Id`, `Product.Name` ↔ `Name`.
+
+## Roadmap — what you will build
+
+Do not start here. This is the whole job, in order; read the concepts first, then come back and follow the steps using the detailed sections named in brackets. Stop when the grid shows the three rows.
+
+1. **Create the database** — install SQL Server Express LocalDB, open **SQL Server Object Explorer**, and create `Store` with the `Products` table. [§ Create the database]
+2. **Add three rows** with the `INSERT` statements in the same section. Run `SELECT * FROM Products;` and see them.
+3. **Add the package** — right-click the project → **Manage NuGet Packages** → install `Microsoft.Data.SqlClient`. [§ Add the data provider]
+4. **Show the table** — add a `DataGridView`, a Load handler, and `LoadProducts()` using `SqlConnection` + `SqlCommand` + `DataTable`. [§ Show a table in a DataGridView]
+5. **Save an edit** — change a price in the grid, click Save, close the app, reopen it. The new price must still be there. If it is, you have done the whole chapter's practical part.
+
+> **If it fights you:** the database is the one place where the book's clicks do **not** match yours. Follow the .NET 8+ code in this file, not the book's DataSet designer.
 
 ---
 

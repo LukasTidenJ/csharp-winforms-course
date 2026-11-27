@@ -6,7 +6,7 @@ Labs: graded targets unchanged — **Lotto 29 Nov, Text editor 30 Nov, Store 3 D
 
 This is not a tour of the C# language. It is the subset of C# + WinForms that the book teaches, that the labs need, and that the exam asks about. Everything else is deliberately cut.
 
-The course is **build-first**: every chapter opens with a small program to write, then the explanation. The `docs/` files are your textbook; the book's pages are optional depth, not required reading.
+The course is **read-then-build**: every chapter explains the idea first in plain language, then gives you a small program to build. The `docs/` files are your textbook; the book's pages are optional depth, not required reading.
 
 ---
 
@@ -35,21 +35,21 @@ If you do not use SSH, copy the HTTPS clone URL from the repository page. The co
 2. Create **`Lab1Calculator`** with the plain **Windows Forms App** template, framework **.NET 8 or newer** (`.NET 10` works; use `net10.0-windows`).
 3. Put lab projects in `labs\` — one project per lab, not one project for the whole course.
 4. Press **F5**. Then do `docs/00` §5–6: add a label and a button, cause the four deliberate errors, and fix them.
-5. Do `docs/01`'s 20-minute mini-project, then read it once. It explains every file Visual Studio generated and what F5 actually does.
+5. Read `docs/01`, then do its 20-minute mini-project. It explains every file Visual Studio generated and what F5 actually does.
 
-### 4. Follow the daily loop — build first
+### 4. Follow the daily loop — read first
 
-The `docs/` files are your textbook. The book is optional; you never need it to follow a day.
+The `docs/` files are your textbook. The book is optional; you never need it to follow a day. Every chapter brief starts with a **chapter summary**, then the explanation, then an exercise.
 
 For each row in the schedule below:
 
-1. **Build (45–90 min).** Open the day's `docs/NN` file and do its **Do this first** drill *before* reading the explanation. Run it. Break it. Fix it.
-2. **Read (20–30 min).** Now read the same brief's explanation. It is written to make sense *after* you have something running.
+1. **Read (20–30 min).** Open the day's `docs/NN` file. Read the **chapter summary** and the explanation sections. Do not skim past the code examples — type the short ones.
+2. **Build (45–90 min).** Now do the **Exercise** at the end of the same brief. Run it. Break it. Fix it. The exercise assumes only what the brief just taught.
 3. **Check (15 min).** Answer the brief's `Exam check` questions before looking at the key.
 4. **Lab (90–150 min).** Build the lab milestone, or a slice of it.
 5. **Tick** the progress log at the bottom only when you can do it without notes.
 
-If the day collapses to 90 minutes: **drill → the one explanation section you needed → one lab slice**. Do not trade the drill for more reading. If you have 5 hours: drill → brief → lab → one optional book Programming Problem.
+If the day collapses to 90 minutes: **read the chapter summary → do the exercise → one lab slice**. If you have 5 hours: read → exercise → lab → one optional book Programming Problem.
 
 ### 5. Do the labs
 
@@ -87,8 +87,8 @@ Every lab follows the same loop:
 
 | Step | Time | What |
 |---|---|---|
-| 1. Build | 45–90 min | The chapter doc's **Do this first** drill. Code first, explanation second. |
-| 2. Read | 20–30 min | The rest of the same doc — your textbook. Traps, rules, Swedish terms, idioms. |
+| 1. Read | 20–30 min | The chapter summary + explanation in the doc. This is your textbook. |
+| 2. Build | 45–90 min | The **Exercise** at the end of the same doc. Run it, break it, fix it. |
 | 3. Check | 15 min | The doc's `Exam check`. Answer before the key. |
 | 4. Lab | 90–150 min | Lab milestone, or the day's build. |
 
@@ -100,7 +100,7 @@ The book's pages appear in each doc under **Optional book reference** only. Use 
 
 Plan anchor: **Thu 26 Nov 2026**. Exam **Wed 9 Dec**. Graded lab targets **29 Nov, 30 Nov, 3 Dec, 4 Dec** — unchanged from the previous plan. If you start on 27 Nov, do the 26 Nov build and the 27 Nov build in one sitting; the first deadline is still Lab 1 on 27 Nov.
 
-| Date | Day | Build first (30–90 min) | Course doc | Lab milestone |
+| Date | Day | Build after reading (45–90 min) | Course doc | Lab milestone |
 |---|---|---|---|---|
 | 26 Nov | Thu | HelloForm: label, three buttons, `MessageBox`; break the event wiring and fix it | `00`, `01`, `02`, `03` | VS installs, Hello World runs |
 | 27 Nov | Fri | Kvitto: parse three inputs, VAT, `ToString("C")`, then catch `FormatException` | `04` | **Lab 1 due 23:59** (formative) |
@@ -119,7 +119,7 @@ Plan anchor: **Thu 26 Nov 2026**. Exam **Wed 9 Dec**. Graded lab targets **29 No
 
 **Triage if a day slips:** cut Lab 5 first, then the stretch goals in Lab 3/4. Never cut a mock exam. Never cut sleep before 9 Dec.
 
-**Why the days are built this way:** the old plan started 24 Nov; this one anchors on 26 Nov. The two lost days come out of reading, never out of a lab deadline or a mock. Each day now starts with code you can run, because that is what makes the vocabulary stick. The book is optional depth; the docs are the required text.
+**Why the days are built this way:** the old plan started 24 Nov; this one anchors on 26 Nov. The two lost days come out of reading, never out of a lab deadline or a mock. Each day now starts with a short explanation you can read on GitHub, then a small program that makes the explanation stick. The book is optional depth; the docs are the required text.
 
 ---
 
@@ -139,8 +139,8 @@ One real book difference: the book's **Ch 13 DataSet designer** and **Ch 15 LINQ
 README.md                  this file: schedule, rules, progress
 docs/00-setup…             Visual Studio, project anatomy, framework decision
 docs/01-mental-model…      what is on screen, what F5 actually does
-docs/02…15                 do-first briefs, one per chapter (Ch 14–15 share one): build drill,
-                           explanation, traps, Swedish terms, exam questions + key
+docs/02…15                 read-first briefs, one per chapter (Ch 14–15 share one): chapter
+                           summary, explanation, exercise, traps, Swedish terms, exam questions + key
 docs/16-swedish-terms…     the Swedish↔English vocabulary the exam uses
 labs/README…               rules, grading checklist, monkey-test script
 labs/lab1…lab5             five labs, in book order, with acceptance tests
@@ -156,10 +156,10 @@ Optional book page numbers are **printed page numbers**, matching the PDF's head
 
 ## What changed from the previous version
 
-- The course is now **build-first**: every chapter opens with a small running program, then the explanation. The docs are the textbook; the book is optional.
-- Each chapter keeps the book's order but replaces the old read/skip-first brief with a **do-first brief** and an optional book map at the end.
-- **Deadlines kept**: graded labs 29 Nov, 30 Nov, 3 Dec, 4 Dec; exam 9 Dec. The schedule is re-anchored to today (26 Nov), not 24 Nov. Lab 1 Calculator is an added formative checkpoint on 27 Nov, not a moved deadline.
-- Labs are now **book-grounded**: every lab names the book Programming Problems to practise from, so you are never guessing what "good" looks like.
+- The course is now **read-then-build**: every chapter opens with a plain-language summary and explanation, then a small exercise that uses only what you just read. The docs are the textbook; the book is optional.
+- Each chapter keeps the book's order but adds a **chapter summary** and moves the exercise to the end. The optional book map stays at the bottom.
+- **Deadlines kept**: graded labs 29 Nov, 30 Nov, 3 Dec, 4 Dec; exam 9 Dec. The schedule is re-anchored to 26 Nov, not 24 Nov. Lab 1 Calculator is an added formative checkpoint on 27 Nov, not a moved deadline.
+- Labs now name **optional book practice** for extra reps, but every lab is self-contained: you never need the book to know what "good" looks like.
 - Exam material expanded: **3 full mocks in Swedish**, an 85-question bank, a filled cheat sheet, and a weak-spot ledger. The old cheat sheet was empty by design; this one is written, with a blank recall version.
 - Framework decision made explicit: **.NET 8+** (professor requires .NET 6+; .NET 10 is fine), with the book-vs-you database difference documented once.
 - Dropped from the old plan: `HttpClient`, async/JSON, charts. None of it is in the book, and it is not where the 12/20 comes from. (The one `Timer` in Lab 3 is a WinForms control, not async code.)
