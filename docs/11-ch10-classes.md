@@ -27,6 +27,8 @@ Read the sections, then build the Product form exercise at the end.
 
 ## Class = blueprint, object = instance
 
+One new keyword appears in `Price`: **`throw`**. `throw new ArgumentException("…")` stops the setter immediately and sends the error to the caller. `ArgumentException` lives in `System`, so no extra `using` is needed. The form must either validate before assigning (friendlier) or wrap the assignment in `try/catch` and show the message; an uncaught exception ends the program.
+
 ```csharp
 public class Product
 {
@@ -97,12 +99,12 @@ Use it:
 ```csharp
 Product p = new Product("Kaffe", 49.90m, 10);
 p.Restock(5);
-lbl.Text = $"{p.Name}: {p.TotalValue:C}";     // 742,50 kr
+lbl.Text = $"{p.Name}: {p.TotalValue:C}";     // 748,50 kr
 p.Price = -1;                                 // throws ArgumentException
 ```
 
 - `new` allocates the object and runs a constructor. The variable holds a **reference**.
-- Two objects are independent: `Product q = new Product(...)` creates separate fields. `Product q = p;` aliases (Ch 7).
+- Two objects are independent: `Product q = new Product(...)` creates separate fields. `Product q = p;` aliases (`docs/08`).
 - `private` fields are inaccessible from the form; the form uses properties. That is the point: the class controls its own invariants.
 
 ---
@@ -166,7 +168,7 @@ ChangePrice(coffee);
 
 A `List<Product>` stores references. `list[0].Price = 10;` changes the object (works, unlike a struct in a list). Sorting a list of objects reorders the references, not the objects.
 
-**Comparing objects:** `==` compares **references** by default, not contents. `p1 == p2` is true only if both point to the same object. To compare contents, write a method or override `Equals` (Ch 11 mentions `ToString`; `Equals` is beyond the exam but worth knowing).
+**Comparing objects:** `==` compares **references** by default, not contents. `p1 == p2` is true only if both point to the same object. To compare contents, write a method or override `Equals` (`docs/12` covers `ToString`; `Equals` is beyond the exam but worth knowing).
 
 ---
 
@@ -206,26 +208,24 @@ private void RefreshList()
 
 ## Multiple forms
 
+**Create the second form first.** In Visual Studio: **Project → Add → Form (Windows Forms)…** → name it `Form2.cs` (or `CheckoutForm.cs`) → **Add**. The designer opens; build it like `Form1`. Do **not** add a plain `Class` and try to make it look like a form — that gives you a class with no designer and no `InitializeComponent`.
+
+To make a button close a dialog with a result, select the button → Properties → `DialogResult` → `OK` (or `Cancel`). To make Enter/Esc work, set the **form's** `AcceptButton`/`CancelButton` to those buttons.
+
 ```csharp
-// open a second form, non-modal (both usable)
-Form2 second = new Form2();
-second.Show();
+// In Form2.cs:
+//   public string CustomerName { get; set; }
+//   public string Result { get; private set; }
 
-// open it modal (blocks the first until closed)
-Form2 dialog = new Form2();
-dialog.ShowDialog();
-
-// pass data IN via a property or constructor
 Form2 f = new Form2();
-f.CustomerName = txtName.Text;
-f.ShowDialog();
+f.CustomerName = txtName.Text;            // pass data IN
 
-// read data OUT after it closes
-if (f.ShowDialog() == DialogResult.OK)
-    lblResult.Text = f.Result;
+if (f.ShowDialog() == DialogResult.OK)    // ONE call; blocks here
+    lblResult.Text = f.Result;            // read data OUT
 ```
 
-- `Show()` returns immediately; the form lives until closed. Calling it twice creates **two** windows unless you keep one reference and reuse it.
+- `Show()` returns immediately; the form lives until closed. Calling it twice creates **two** windows unless you keep one reference and reuse it. `ShowDialog()` returns only after the form closes, so call it **once** — the `if` above checks that one return value.
+- Set `Result` inside `Form2` before closing (for example in the OK button handler). The caller reads it **after** `ShowDialog()` returns, never before.
 - `ShowDialog()` blocks the caller and returns a `DialogResult` (`OK`, `Cancel`, ...). Set the form's `AcceptButton`/`CancelButton` and each button's `DialogResult` property.
 - **Closing the startup form ends the application** (by default), even if other forms are open. That is why a "logout" that closes `Form1` kills everything.
 - Passing data: public property on the target form (simplest), constructor parameter (immutable), or a shared class. Never make the target form's controls public.
@@ -260,7 +260,7 @@ Counter.Reset();
 - **Instance member = belongs to each object**, one copy per `new`.
 - Call static via the class name: `Math.PI`, `Math.Sqrt`, `File.Exists`, `MessageBox.Show`, `Application.Run`. `a.Instances` is a compile error (`CS0176`).
 - A static method **cannot** use instance fields/properties (there is no `this`). It can use other static members and its own locals/parameters.
-- `static` is not "global variable" — it is still scoped to the class. Use it for counters, shared configuration, factory methods, extension methods (Ch 12).
+- `static` is not "global variable" — it is still scoped to the class. Use it for counters, shared configuration, factory methods, extension methods (`docs/13`).
 - `const` is implicitly static.
 
 ---
@@ -271,7 +271,7 @@ Counter.Reset();
 |---|---|
 | `private` | the same class only (default for class members) |
 | `public` | everywhere |
-| `protected` | the class and derived classes (Ch 12) |
+| `protected` | the class and derived classes (`docs/13`) |
 | `internal` | the same assembly/project (default for top-level classes) |
 
 For this course: fields `private`, properties/methods that the form needs `public`, everything else `private`. A class with all-public fields is a struct with extra steps.
@@ -333,7 +333,7 @@ For this course: fields `private`, properties/methods that the form needs `publi
 
 Then answer: why does the form never write `p._price`? Because it cannot — and that is the design working.
 
-**Lab 4 (Store, due 3 Dec at 23:59)** is this exercise plus categories, a cart, file persistence, and a second form. Do the exercise properly; the lab is a superset.
+**Lab 4 (Store)** comes after `docs/12`: this exercise plus categories, a cart, file persistence, and a second form. Do the exercise properly; the lab is a superset. No deadline.
 
 > **No looking back yet.** If a line feels unfamiliar, the explanation above is the reference — that is normal while learning.
 

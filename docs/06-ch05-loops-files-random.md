@@ -1,7 +1,7 @@
 # 06 — Ch 5: Loops, files, random numbers
 
 > **Read first:** this file — the docs are your textbook. No book reading is required.
-> **Then do:** 60 min. Build Tärningsspelet; move `new Random()` into the click handler and watch the repeats.
+> **Then do:** 60 min. Build Tärningsspelet; move `new Random()` into the click handler and compare the sequences (on .NET 6+ the repeat may not show — the one-field habit is what matters).
 > **Optional book:** Ch 5 §5.1–5.5 and §5.7–5.8 (pp. 271–322, 323–335). Skim §5.6 dialogs if you already know them.
 > **Time:** 3–4 h.
 > **You are done when:** you can write a `for` loop, a sentinel `while`, a file write/read pair, and a dice roll — and explain why `new Random()` inside a loop is a bug.
@@ -43,11 +43,11 @@ for (int j = 0; j < 5; j++)
 }
 
 // do-while — posttest: runs AT LEAST ONCE, note the semicolon
-int n;
+int n = 0;
 do
 {
-    n = int.Parse(txtNumber.Text);
-} while (n < 1 || n > 10);
+    n++;                    // body runs before the test
+} while (n < 3);
 ```
 
 | Loop | Test | Minimum runs | Use when |
@@ -72,22 +72,18 @@ for (int i = 1; i <= 10; i++)
 
 **Nested loops:** the inner loop completes fully for each outer iteration. `for i 1..3 { for j 1..2 { … } }` runs the body 6 times.
 
-**Accumulator and sentinel patterns** (memorise):
+**Accumulator pattern** (memorise):
 
 ```csharp
 decimal total = 0m;
-for (int i = 0; i < prices.Count; i++)
-    total += prices[i];
 
-int value;
-while (int.TryParse(txtInput.Text, out value) && value != 999)  // 999 = sentinel
-{
-    sum += value;
-    // ... next input ...
-}
+for (int i = 1; i <= 5; i++)
+    total += i * 10m;      // 10 + 20 + 30 + 40 + 50 = 150
 ```
 
-Negative sentinel values (`−1`, `999`) end a loop when the count is unknown. If the sentinel can legitimately occur, use a different mechanism (flag, count).
+The accumulator starts at the identity value (`0` for addition, `1` for multiplication) and is updated inside the loop. `total` must be declared **before** the loop, or it dies at the closing brace.
+
+**Sentinel pattern:** some loops end when a special value arrives (`−1`, `999`, `"SLUT"`). The classic version reads a stream, so it is shown in the Files section below. Do **not** write a `do-while` that reads the same TextBox on every pass — the text cannot change while the handler is running, so the loop can freeze the app.
 
 ---
 
@@ -106,6 +102,14 @@ Rule: **the value of `a++` is the old value; the value of `++a` is the new value
 
 ## Files
 
+> **Add one `using` first.** `File`, `StreamWriter`, `StreamReader`, and `Path` live in `System.IO`. At the top of `Form1.cs`, below the other `using` lines, add:
+>
+> ```csharp
+> using System.IO;
+> ```
+>
+> Without it you get `CS0246: The type or namespace name 'File' could not be found`. `docs/08` needs the same line for `File.ReadAllLines`.
+
 ```csharp
 // WRITE (creates or overwrites)
 StreamWriter output = File.CreateText("data.txt");
@@ -118,16 +122,40 @@ StreamWriter more = File.AppendText("data.txt");
 more.WriteLine("Cia;19");
 more.Close();
 
+// APPEND with the StreamWriter constructor (same result; append: true)
+StreamWriter appender = new StreamWriter("data.txt", append: true);
+appender.WriteLine("David;40");
+appender.Close();
+
 // READ line by line
 StreamReader input = File.OpenText("data.txt");
 while (!input.EndOfStream)
 {
     string line = input.ReadLine();
-    string[] parts = line.Split(';');
+    string[] parts = line.Split(';');       // Split returns a string array
     lst.Items.Add(parts[0] + " är " + parts[1]);
 }
 input.Close();
 ```
+
+> **Array mini-primer (full treatment in `docs/08`).** `string[] parts` means “a numbered row of strings”. `line.Split(';')` cuts one line at every `;` and returns the pieces. `parts[0]` is the first piece, `parts[1]` the second, and `parts.Length` is how many there are. Indexes start at **0**, so the last piece is `parts[parts.Length - 1]`. If the line has no `;`, `parts[1]` throws `IndexOutOfRangeException` — check `parts.Length` first when the file is user-edited.
+
+**Sentinel loop with a file** (this is the safe version of the pattern):
+
+```csharp
+StreamReader input = File.OpenText("numbers.txt");
+decimal sum = 0m;
+string line;
+
+while ((line = input.ReadLine()) != null && line != "999")
+{
+    sum += decimal.Parse(line);
+}
+input.Close();
+lblSum.Text = sum.ToString("N2");
+```
+
+`ReadLine()` returns `null` at end of file, so the condition stops cleanly. `999` is the sentinel. Never use this pattern with a TextBox that cannot change during the loop.
 
 - `File.CreateText` **truncates** an existing file. `AppendText` does not. Choosing wrong loses data.
 - `File.OpenText` throws `FileNotFoundException` if the file is missing — guard with `File.Exists(path)` or catch it.
@@ -142,6 +170,7 @@ input.Close();
   ```
 - **Path:** a bare `"data.txt"` lands in the *working directory* — when you press F5 that is usually `bin\Debug`, **not** your project folder. Look there when "the file isn't created". Use `Path.Combine(Application.StartupPath, "data.txt")` if you need a predictable location, or an absolute path while learning.
 - Encoding: `File.CreateText` writes UTF-8 without BOM. Swedish letters are fine; if another program shows `Ã¥`, it guessed the wrong encoding.
+- **Whole-file shortcuts:** when you want the entire file as one string, `File.ReadAllText(path)` and `File.WriteAllText(path, text)` are simpler than a reader/writer pair. They also throw `IOException`/`UnauthorizedAccessException`; wrap them in `try`/`catch`. `File.WriteAllText` overwrites, like `CreateText`. `docs/09` shows the UTF-8 variants for Lab 3.
 
 ---
 
@@ -160,7 +189,7 @@ if (open.ShowDialog() == DialogResult.OK)
 }
 ```
 
-`SaveFileDialog` is identical with `save.FileName` and `save.ShowDialog()`. `Filter` syntax: `"description|pattern|description|pattern"` — the **first** pair is the default. `ShowDialog()` returns `DialogResult.OK` or `Cancel`; always check before touching `FileName`, or the user who pressed Cancel gives you `""`.
+`SaveFileDialog` is identical with `save.FileName` and `save.ShowDialog()`. Set `DefaultExt = "txt"` and `AddExtension = true` so a user who types `anteckning` still gets `anteckning.txt`. `Filter` syntax: `"description|pattern|description|pattern"` — the **first** pair is the default. `ShowDialog()` returns `DialogResult.OK` or `Cancel`; always check before touching `FileName`, or the user who pressed Cancel gives you `""`.
 
 ---
 
@@ -176,7 +205,7 @@ double p  = _rand.NextDouble();          // 0.0 <= p < 1.0
 ```
 
 - **`Next(min, max)` returns `min … max−1`.** `Next(1, 7)` is a die; `Next(1, 6)` is 1–5. This is the #1 Random bug.
-- **Create `Random` once**, as a field (or a `static readonly`). `new Random()` seeds from the system clock; two created in the same millisecond produce the **same sequence**. In a loop:
+- **Create `Random` once**, as a field. `new Random()` seeds from the system clock; two created in the same millisecond can produce the **same sequence**. In a loop:
   ```csharp
   for (int i = 0; i < 5; i++)
   {
@@ -184,8 +213,13 @@ double p  = _rand.NextDouble();          // 0.0 <= p < 1.0
       lst.Items.Add(r.Next(1, 100));
   }
   ```
-  On older .NET Framework this really does repeat; .NET 6+ improves the seeding, but creating one `Random` outside the loop is still the correct habit.
-- Reproducible sequences for testing: `new Random(12345)` — same seed, same numbers.
+  On older .NET Framework this really does repeat; .NET 6+ improves the seeding, so the repeat may not show. Do not rely on seeing a bug to prove the rule: creating one `Random` outside the loop is the correct habit.
+- **See the seed effect deterministically:** `new Random(12345).Next()` twice gives the same number both times. Run it in a button handler and show both values:
+  ```csharp
+  int a = new Random(12345).Next();
+  int b = new Random(12345).Next();
+  MessageBox.Show(a + " / " + b);      // identical
+  ```
 - Shuffle a list (Fisher–Yates): for `i` from `Count−1` down to 1, swap `i` with `Next(0, i+1)`.
 
 ---
@@ -199,7 +233,7 @@ private void Form1_Load(object sender, EventArgs e)
     cboSize.Items.Add("Stor");
     cboSize.SelectedIndex = 0;
 
-    txtDate.Text = DateTime.Today.ToString("yyyy-MM-dd");
+    txtStatus.Text = "Redo";   // the form is loaded and the controls exist
     lblStatus.Text = "Redo";
 }
 ```
@@ -224,8 +258,10 @@ private void Form1_Load(object sender, EventArgs e)
 8. **Relative path** → file appears in `bin\Debug`, not next to your `.cs`. Check before you conclude the code failed.
 9. **`File.OpenText` on a missing file** → `FileNotFoundException` at runtime.
 10. **`reader.ReadLine()` in a `while` without `EndOfStream`/null check** → `NullReferenceException` when you `.Split` the null line.
-11. **Editing a TextBox in a loop without `Application.DoEvents()`** → the UI does not repaint until the loop ends. (Do not "fix" it with `DoEvents` in lab code; restructure the work instead.)
-12. **`break` inside nested loops** exits only the **inner** loop. Use a flag or `return` to leave both.
+11. **`Split` then `parts[1]` without checking `parts.Length`** → `IndexOutOfRangeException` on a malformed line.
+12. **Forgetting `using System.IO;`** → `CS0246` for `File`, `StreamWriter`, `StreamReader`, `Path`.
+13. **Editing a TextBox in a loop without `Application.DoEvents()`** → the UI does not repaint until the loop ends. (Do not "fix" it with `DoEvents` in lab code; restructure the work instead.)
+14. **`break` inside nested loops** exits only the **inner** loop. Use a flag or `return` to leave both.
 
 ---
 
@@ -263,13 +299,13 @@ private void Form1_Load(object sender, EventArgs e)
 
 **Now build it.** Build "Tärningsspelet" — `btnRoll`, `lblDie`, `lblTotal`, `lstHistory`, `btnReset`.
 
-- One `Random` field. Each click: `die = _rand.Next(1, 7)`, add to a running `_total` field, prepend to history.
+- One `Random` field. Each click: `die = _rand.Next(1, 7)`, add to a running `_total` field, prepend to history with `lstHistory.Items.Insert(0, text);` (the ListBox section in `docs/05` shows `Insert`).
 - Disable Roll after 10 rolls (`btnRoll.Enabled = false`) using a counter field.
 - Reset: zero the fields, clear the list, re-enable.
 - In `Load`: add the title "Tärning 1–6" and set `lblDie.Text = "–"`.
-- Then break it: move `new Random()` inside the click handler and click fast. Watch the repeats.
+- Then prove the seeding rule deterministically: show `new Random(12345).Next()` twice; the two values are identical. A `Random` created once and reused produces a sequence, not the same value forever.
 
-**Lab 2 (Lotto) is due 29 Nov at 23:59** and uses every idea in this chapter: a `for` loop to draw 7 numbers, a `while`/`do-while` to reject duplicates, a `List<int>` or `bool[]` to track them, `Random` as a field, and optionally file persistence for the draw history. Start it after the exercise.
+**Lab 2 (Lotto)** uses every idea in this chapter plus arrays and `List<T>` from `docs/08`: a `for` loop to draw 7 numbers, a `while` loop to reject duplicates, a `List<int>` or `bool[]` to track them, `Random` as a field, and file persistence for the draw history. Do the exercise first; start Lab 2 after `docs/08`.
 
 > **No looking back yet.** If a line feels unfamiliar, the explanation above is the reference — that is normal while learning.
 

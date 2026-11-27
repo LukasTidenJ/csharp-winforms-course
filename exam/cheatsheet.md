@@ -1,6 +1,6 @@
 # Cheat sheet — one page of facts, one page of blanks
 
-> Read the filled page on 8 December. Then cover the right column and reproduce the blanks from memory. If you can fill the blank page twice, you know the exam.
+> Read the filled page the day before your exam. Then cover the right column and reproduce the blanks from memory. If you can fill the blank page twice, you know the exam.
 
 ---
 
@@ -121,7 +121,6 @@ finally { cleanup(); }
 | key → value | `Dictionary<K,V>` | `Count` |
 | 2-D grid | `T[,]` | `GetLength(dim)`, `Length` = total |
 | rows of different length | `T[][]` | `Length` per row |
-| unique items | `HashSet<T>` (not in book) | `Count` |
 
 `List<T>`: `Add`, `Insert`, `Remove`, `RemoveAt`, `Clear`, `Contains`, `IndexOf`, `Sort`. Do not remove inside `foreach` — iterate backwards.
 
@@ -146,13 +145,13 @@ Immutable: every method returns a new string. `+=` in a loop is O(n²); use `Str
 | `CheckBox` | independent on/off | `Checked` |
 | `RadioButton` | one of a group | `Checked`; group by container |
 | `ListBox` | list | `Items`, `SelectedIndex`, `SelectedItem` |
-| `ComboBox` | dropdown | `Items`, `SelectedIndex`, `SelectedItem`, `DataSource` |
+| `ComboBox` | dropdown | `Items`, `SelectedIndex`, `SelectedItem`, `Text` |
 | `PictureBox` | image | `Image`, `SizeMode` |
 | `Timer` | periodic | `Interval`, `Tick`, `Start/Stop` |
 | `MenuStrip` | menu | `&` mnemonics |
 | `DataGridView` | table | `DataSource`, `Columns`, `SelectedRows` |
 
-`Name` = code identifier, `Text` = visible caption. `TabIndex` = tab order. `AcceptButton`/`CancelButton` on the form. `Show()` modeless; `ShowDialog()` modal → `DialogResult`. Closing the startup form exits the app.
+`Name` = code identifier, `Text` = visible caption. `TabIndex` = tab order. `AcceptButton`/`CancelButton` on the form. `Show()` modeless; `ShowDialog()` modal → `DialogResult`. Closing the startup form exits the app. `ComboBox.DataSource` is not used in this course.
 
 ### Files
 
@@ -199,7 +198,7 @@ Deferred: runs on `foreach`/`ToList`/`Count`/`First`. `First()` throws when empt
 ### Top 12 traps
 
 1. `int / int` truncates; cast one operand for a real division.
-2. `=` vs `==`; `if (x = 5)` assigns.
+2. `=` vs `==`; `if (x = 5)` is CS0029; `if (flag = true)` compiles and is always true.
 3. `&&` before `||`; parenthesise mixed conditions.
 4. `TryParse` everywhere a user types a number.
 5. Unassigned local = compile error; unassigned field = default.

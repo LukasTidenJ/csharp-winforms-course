@@ -45,7 +45,7 @@ public class Ship                    // base class (superclass)
     }
 }
 
-public class CruiseShip : Ship        // derived class (subclass)
+public class CruiseShip : Ship, IDescribable   // derived class + interface
 {
     public int Passengers { get; set; }
 
@@ -78,7 +78,7 @@ public class CargoShip : Ship
 }
 ```
 
-- A derived class **inherits** allAZ public and `protected` members. `private` members exist but are inaccessible by name (use a property).
+- A derived class **inherits** all `public` and `protected` members. `private` members exist but are inaccessible by name (use a property).
 - `: base(args)` must run before the derived constructor body; constructors are **not** inherited. If you omit `: base(...)`, the compiler calls `base()` — which fails if the base has no parameterless constructor.
 - `protected` = visible to this class **and** derived classes (not to the form).
 - `virtual` in the base + `override` in the derived = the derived version runs when called through a base reference.
@@ -168,18 +168,31 @@ public interface IDescribable
 
 public interface IStorable
 {
-    void Save(string path);
-    void Load(string path);
+    string ToCsv();                      // one line for a CSV file
 }
 
-public class CruiseShip : Ship, IDescribable, IStorable
+public class Playlist : IDescribable, IStorable
 {
-    public override string Describe() => $"{Name} – {Passengers} passagerare";
+    public string Name { get; set; }
+    public int Count { get; set; }
 
-    public void Save(string path) { /* write CSV line */ }
-    public void Load(string path) { /* read CSV line */ }
+    public string Describe() => $"{Name} ({Count} låtar)";
+    public string ToCsv()    => $"{Name};{Count}";
 }
 ```
+
+`CruiseShip` already implements `IDescribable` in the inheritance example above; `Playlist` shows a class with no base class that still implements both interfaces. That is the point of interfaces: unrelated types can share a capability. The interface is declared *below* its first use; C# reads the whole file before compiling, so declaration order inside one file does not matter.
+
+A property can be part of a contract too:
+
+```csharp
+public interface IDiscountable
+{
+    decimal DiscountRate { get; }   // get-only: the class decides the value
+}
+```
+
+Lab 5 uses exactly this: `Perishable` implements `IDiscountable` and returns `0.5m` near the best-before date, while `Durable` does not implement it at all. The form can ask `if (item is IDiscountable d) ...` without knowing the concrete class.
 
 - An interface is a **contract**: a list of members a class promises to provide. No instance fields, no constructors; in the book's classic style there is no implementation and no `public` keyword on members — they are implicitly public. (C# 8+ allows default interface methods, but this course does not use them.)
 - A class **implements** an interface by listing it after the base class and providing every member. Missing one → compile error.
@@ -224,7 +237,7 @@ if (txtPrice.Text.IsValidPrice(out decimal p)) { ... }
 - The compiler rewrites `title.Truncate(10)` to `StringExtensions.Truncate(title, 10)`.
 - Works on `null` too (no NullReferenceException — the call is static); check inside.
 - Cannot override an existing instance method with the same signature — the instance method wins.
-- This is how LINQ adds `Where`/`Select` to every `IEnumerable<T>` (Ch 15).
+- `IEnumerable<T>` is the interface every collection implements; it simply means “something you can `foreach` over.” This is how LINQ adds `Where`/`Select` to every `IEnumerable<T>` (`docs/15`).
 
 ---
 
@@ -281,11 +294,11 @@ if (txtPrice.Text.IsValidPrice(out decimal p)) { ... }
 
 1. `abstract class Ship` with `Name`, `Year`, abstract `Describe()`; `CruiseShip` and `CargoShip` overrides.
 2. `List<Ship> fleet`; fill from three TextBoxes; `foreach` into a `ListBox` — one loop, three behaviours.
-3. Add `interface IStorable { void Save(string path); }`; implement on both derived classes (CSV line each).
+3. Add `interface IStorable { string ToCsv(); }`; implement on both derived classes (one CSV line each, e.g. `$"C;{Name};{Year}"`).
 4. Add `static class ShipExtensions { public static string Short(this Ship s) => ...; }` and use it in the loop.
 5. Add a `Ship`-typed ComboBox and a details panel that casts with `as` and falls back gracefully.
 
-**Lab 5 (Warehouse, optional, due 4 Dec)** is exactly this shape: an abstract `Item`, derived `Perishable`/`Durable`, a `List<Item>`, polymorphism in the report, plus an interface. If you do the exercise, the lab is 45 minutes.
+**Lab 5 (Warehouse, optional)** comes after this chapter **and** `docs/15`: an abstract `Item`, derived `Perishable`/`Durable`, a `List<Item>`, polymorphism in the report, plus an interface. If you do the exercise, the lab is 45 minutes. No deadline.
 
 > **No looking back yet.** If a line feels unfamiliar, the explanation above is the reference — that is normal while learning.
 

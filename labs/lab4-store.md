@@ -1,6 +1,6 @@
 # Lab 4 — Store (graded, with report)
 
-> **Due:** Thursday 3 December, 23:59. **Graded + report.** This is the lab the course is built around.
+> **Do after:** `docs/10`–`docs/12`. **No deadline.** Graded + report. This is the lab the course is built around.
 > **Optional book practice:** Ch 10 *RetailItem Class* (p. 683), *Employee Class* (p. 682), *Area Class* (p. 684); Ch 11 *Playlist Application* (p. 743). If you want a warm-up, build *RetailItem*; otherwise start from the spec below.
 > **Docs:** `docs/10`–`docs/12`. You need classes, properties, `List<T>`, `ToString`, files, and a second form. Nothing from Ch 12–15 is required.
 
@@ -44,7 +44,7 @@ A small store back office: a product catalogue, a shopping cart, a checkout with
 
 ### Catalogue
 
-6. `ListBox` (or `DataGridView`) showing products; a `ComboBox` filter by category ("Alla" first); a search TextBox filtering by name (case-insensitive, `Contains`).
+6. `ListBox` (or `DataGridView` — that is `docs/14`, so treat it as optional here) showing products; a `ComboBox` filter by category ("Alla" first); a search TextBox filtering by name (case-insensitive, `Contains`).
 7. **Ny produkt / Redigera** open a second form (`ProductForm`) with fields for name, category, price, stock:
    - Add mode: empty fields; Save validates and returns a new `Product`.
    - Edit mode: prefilled with a **clone**; Save returns the edited clone; Cancel returns `DialogResult.Cancel` and leaves the original untouched.
@@ -152,11 +152,11 @@ Marking rewards: correct encapsulation, validation in the model, a clean form/mo
 
 - **Receipt as a third form** with `PrintDialog`/`PrintDocument` — only if printing already works on your machine.
 - **Undo delete** with a one-item stack (`Product _lastDeleted`).
-- **Low-stock warning** in the status bar (`products.Any(p => p.Stock <= 2)`).
+- **Low-stock warning** in the status bar (`products.Any(p => p.Stock <= 2)` — LINQ, `docs/15`).
 - **LINQ** for the filter and totals — allowed, not required; the exam will not ask for LINQ on the lab.
 
 ## Hand-in
 
 `Lab4Store/` (no `bin/`, `obj/`), `README.txt`, `report.md` or `report.pdf`. Include the CSV only if you ship sample data you want the grader to see — the program must create it if missing.
 
-Next: `labs/lab5-warehouse.md` (optional, due 4 Dec).
+Next: `labs/lab5-warehouse.md` (optional, after `docs/13` and `docs/15`).

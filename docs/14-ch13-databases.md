@@ -28,7 +28,7 @@ Read the concept sections first. Then use the **Roadmap** as your checklist; thi
 
 ## Why a DBMS
 
-| Files (Ch 5/7) | DBMS |
+| Files (`docs/06`/`docs/08`) | DBMS |
 |---|---|
 | You write every byte; you parse every line | The DBMS stores, indexes, searches |
 | Whole file rewritten to change one record | Row-level insert/update/delete |
@@ -92,6 +92,8 @@ INSERT INTO Products (Name, Price, Stock) VALUES
 ('Te',    39.90, 25),
 ('Kaka',  19.90, 40);
 ```
+
+SQL always uses a **decimal point**, never a comma, regardless of the Windows language. A Swedish user types `49,90` into the app; you parse that to `decimal` in C# and the database stores `49.90`. `CultureInfo.InvariantCulture` (docs/04) is how you write that value to SQL or a CSV.
 
 4. Refresh the tree: `Store` → **Tables** → `dbo.Products`. Right-click → **View Data** to confirm the three rows.
 
@@ -296,6 +298,31 @@ command.Parameters.AddWithValue("@name", txtName.Text);
 | infoga | insert | |
 | radera | delete | |
 | objektrelationell mappning, ORM | ORM | LINQ to SQL / EF Core |
+
+---
+
+## Exercise — build it yourself
+
+Do this after the code above runs. It is the minimum Lab 5 database stretch and the exam's DB questions in practice.
+
+1. **Create** the `Store` database and `Products` table exactly as above; insert three rows.
+2. **Show** the table in `dgvProducts` with `LoadProducts()`; confirm the three rows appear.
+3. **Edit** a price in the grid, click **Spara**, close the app, reopen it. The new price must still be there. If it is not, you skipped `adapter.Update(table)`.
+4. **Search:** add `txtSearch`, a `Text` box, and a **Sök** button. Load only rows whose `Name` contains the text:
+   ```csharp
+   command.CommandText = "SELECT * FROM Products WHERE Name LIKE @name ORDER BY Name";
+   command.Parameters.AddWithValue("@name", "%" + txtSearch.Text + "%");
+   ```
+   Rebind the grid to the new `DataTable`. Test `K`, `ka`, and an empty box.
+5. **Raise prices:** add a button that runs `UPDATE Products SET Price = Price * 1.10`; reload and verify.
+6. **Break it:** comment out `adapter.Update(table)`, edit a row, click Spara, restart. Explain in one sentence why the edit vanished.
+7. **SQL drill:** write these by hand, then run them in SQL Server Object Explorer:
+   - all products under 50, cheapest first
+   - the two most expensive products
+   - number of products and average price
+   - products whose name starts with `K`
+
+**Done when:** the grid survives a restart, search filters correctly, and you can explain the difference between the `DataTable` in memory and the database on disk.
 
 ---
 

@@ -1,8 +1,8 @@
-# Starting Out with Visual C# — 14-day beginner track
+# Starting Out with Visual C# — beginner track
 
 Course built around **Gaddis, *Starting Out with Visual C#, 6th ed.*** (the PDF in `~/Downloads`).
-Target: **exam Wed 9 Dec 2026** — 20 questions, multiple choice / multiple select, **12/20 = 60 % to pass**, written in Swedish.
-Labs: graded targets unchanged — **Lotto 29 Nov, Text editor 30 Nov, Store 3 Dec, Warehouse 4 Dec** (optional). Calculator is an added formative checkpoint on 27 Nov. Exam drilling: 5–8 Dec.
+Exam: **20 questions, multiple choice / multiple select, 12/20 = 60 % to pass**, written in Swedish. Your school sets the date.
+Labs: **no internal deadlines.** Do them in the order below; each lab says which docs you must have read first. If you finish early, repeat the lab from an empty folder — speed comes from rebuilding, not from starting the next lab.
 
 This is not a tour of the C# language. It is the subset of C# + WinForms that the book teaches, that the labs need, and that the exam asks about. Everything else is deliberately cut.
 
@@ -32,7 +32,7 @@ If you do not use SSH, copy the HTTPS clone URL from the repository page. The co
 ### 3. Make your first project
 
 1. Follow `docs/00` from §1.
-2. Create **`Lab1Calculator`** with the plain **Windows Forms App** template, framework **.NET 8 or newer** (`.NET 10` works; use `net10.0-windows`).
+2. Create **`HelloForm`** with the plain **Windows Forms App** template, framework **.NET 8 or newer** (`.NET 10` works; use `net10.0-windows`). This is the project for Lab 0; `Lab1Calculator` comes next.
 3. Put lab projects in `labs\` — one project per lab, not one project for the whole course.
 4. Press **F5**. Then do `docs/00` §5–6: add a label and a button, cause the four deliberate errors, and fix them.
 5. Read `docs/01`, then do its 20-minute mini-project. It explains every file Visual Studio generated and what F5 actually does.
@@ -53,17 +53,17 @@ If the day collapses to 90 minutes: **read the chapter summary → do the exerci
 
 ### 5. Do the labs
 
-- One project per lab: `Lab1Calculator`, `Lab2Lotto`, `Lab3TextEditor`, `Lab4Store`, `Lab5Warehouse`.
+- One project per lab: `HelloForm`, `Lab1Calculator`, `Lab2Lotto`, `Lab3TextEditor`, `Lab4Store`, `Lab5Warehouse`.
 - Read the lab file and turn it into a numbered requirements list **before** typing C#.
 - Hand in the project folder **without** `bin\` and `obj\`, plus a `README.txt`. Lab 4 and Lab 5 also need `report.md`.
-- Rules, deadlines, and the monkey-test script: `labs/README.md`.
+- Rules, hand-in, and the monkey-test script: `labs/README.md`.
 
 ### 6. Prepare for the exam
 
 - Do **Mock 1, 2, 3** in order. Each is 20 questions in Swedish, 25 minutes, pass = 12/20.
 - After every mock, write each miss in `exam/weak-spots.md` and fix that concept the same day.
-- On 8 Dec, rebuild `exam/cheatsheet.md` from memory; use the filled version only to check yourself.
-- **Exam: Wednesday 9 December 2026.**
+- Before the exam, rebuild `exam/cheatsheet.md` from memory; use the filled version only to check yourself.
+- **Exam date:** set by your school. The course has no internal deadlines; finish the path, then keep drilling mocks.
 
 **If setup fails:** read the first error, not the last. Check that the project's `TargetFramework` is `net8.0-windows` (or `net10.0-windows`) and that you did **not** pick “Windows Forms App (.NET Framework)”. Then see `docs/00` §6 and `docs/01` §3. Never edit `Form1.Designer.cs` by hand.
 
@@ -96,30 +96,33 @@ The book's pages appear in each doc under **Optional book reference** only. Use 
 
 ---
 
-## Schedule (real dates, same deadlines as before)
+## Course path — no dates
 
-Plan anchor: **Thu 26 Nov 2026**. Exam **Wed 9 Dec**. Graded lab targets **29 Nov, 30 Nov, 3 Dec, 4 Dec** — unchanged from the previous plan. If you start on 27 Nov, do the 26 Nov build and the 27 Nov build in one sitting; the first deadline is still Lab 1 on 27 Nov.
+Work through the sessions in order. There are no deadlines: a session is done when its **checkpoint** is true. If a session takes two days, that is fine; do not skip the build.
 
-| Date | Day | Build after reading (45–90 min) | Course doc | Lab milestone |
-|---|---|---|---|---|
-| 26 Nov | Thu | HelloForm: label, three buttons, `MessageBox`; break the event wiring and fix it | `00`, `01`, `02`, `03` | VS installs, Hello World runs |
-| 27 Nov | Fri | Kvitto: parse three inputs, VAT, `ToString("C")`, then catch `FormatException` | `04` | **Lab 1 due 23:59** (formative) |
-| 28 Nov | Sat | Prisberäknare (radios + `TryParse`) and Tärningsspelet (loop + `Random` + file) | `05`, `06` | Lab 2 assigned |
-| 29 Nov | Sun | Refactor the calculator into methods; Statistik with `List<int>` | `07`, `08` | **Lab 2 due 23:59** |
-| 30 Nov | Mon | Textverktyg: open/save, word/char/line count, find & replace | `09` | **Lab 3 due 23:59** |
-| 1 Dec | Tue | Bokhandel: `struct`, `enum`, `Dictionary`, `DateTime` in one form | `10` | Lab 4 requirements |
-| 2 Dec | Wed | `Product` class + form: properties, constructors, `List<Product>` | `11` | Lab 4 design + build |
-| 3 Dec | Thu | Upgrade `Product`: `ToString`, clone, `Order` aggregate | `12` | **Lab 4 due 23:59** (main lab + report); Lab 5 assigned |
-| 4 Dec | Fri | Ship/CruiseShip/CargoShip in one `List<Ship>`; interface + extension | `13` | **Lab 5 due 23:59** (optional; do `docs/13` on 3 Dec if attempting) |
-| 5 Dec | Sat | LocalDB → `Products` table → `DataGridView` → Save | `14` | Consolidate; start Mock 1 |
-| 6 Dec | Sun | LINQ drills on `List<Product>`: `Where`, `Select`, `GroupBy`, `Any` | `15` | **Mock 1** |
-| 7 Dec | Mon | Rebuild every weak spot as a tiny running example | `exam/weak-spots` | **Mock 2**, fix every miss |
-| 8 Dec | Tue | Rebuild the cheat sheet from memory; one last code recall | `exam/cheatsheet` | **Mock 3**, then stop |
-| 9 Dec | Wed | — | — | **EXAM** |
+| Session | Build after reading | Doc | Checkpoint before moving on |
+|---|---|---|---|
+| 1 | Install VS, then HelloForm: label, three buttons, `MessageBox`; break the event wiring and fix it | `00`, `01`, `02`, `03` | A form opens, a button changes a label, and you can explain `sender` |
+| 2 | **Lab 0 — HelloForm** (`labs/lab0-helloform.md`), then Kvitto: parse three inputs, VAT, `ToString("C")`, catch `FormatException` | `04` | You can parse Swedish decimals and explain `TryParse` vs `Parse` |
+| 3 | Prisberäknare: radios in a `GroupBox`, validation, `TryParse` | `05` | Invalid input never crashes; radio groups behave independently |
+| 4 | Tärningsspelet: loop, `Random`, file write/read | `06` | The file persists after restart and `Random` is a field |
+| 5 | **Lab 1 — Calculator**, then refactor it into methods | `07` | Lab 1 passes its acceptance list |
+| 6 | Statistik: array, `List<int>`, average, max/min, sort | `08` | You can explain value vs reference with an array example |
+| 7 | **Lab 2 — Lotto**, then Textverktyg: open/save, word/char/line count, find & replace | `09` | Lab 2 passes; text editor opens and saves UTF-8 |
+| 8 | **Lab 3 — Text editor**, then Bokhandel: `struct`, `enum`, `Dictionary`, `DateTime` | `10` | Lab 3 passes; you can pick the right collection for a job |
+| 9 | `Product` class + form: properties, constructors, `List<Product>` | `11` | A validating property rejects bad data and a `List<Product>` displays |
+| 10 | Upgrade `Product`: `ToString`, clone, `Order` aggregate; **start Lab 4** | `12` | The store model survives a null lookup and a copied object is independent |
+| 11 | Finish **Lab 4 — Store** + report | `11`, `12` | Lab 4 passes; the report explains the design |
+| 12 | Ship/CruiseShip/CargoShip in one `List<Ship>`; interface + extension | `13` | A `List<Ship>` calls the right `Describe()` on each object |
+| 13 | LocalDB → `Products` table → `DataGridView` → Save | `14` | Data survives a restart and edits save without `UpdateAll` |
+| 14 | LINQ drills on `List<Product>`: `Where`, `Select`, `GroupBy`, `OfType`, `Any` | `15` | You can write a query in both syntaxes and explain deferred execution |
+| 15 | **Lab 5 — Warehouse** + report (needs both polymorphism and LINQ) | `13`, `15` | Lab 5 passes; you can explain polymorphism in one sentence |
+| 16 | **Lab 6 — StudyTracker** (optional capstone): classes + list + LINQ + CSV + second form, no new concepts | `10`–`15` | Capstone passes; you can explain every line without notes |
+| 17+ | Mocks and weak spots: Mock 1 → fix → Mock 2 → fix → Mock 3 → fix; rebuild the cheat sheet from memory | `exam/*` | Three mocks done, every miss closed in `exam/weak-spots.md` |
 
-**Triage if a day slips:** cut Lab 5 first, then the stretch goals in Lab 3/4. Never cut a mock exam. Never cut sleep before 9 Dec.
+**If you get stuck:** finish the exercise for the current doc before starting the next chapter. A half-built lab is better than a skipped explanation. Cut Lab 5 first if time is tight, then the stretch goals in Labs 3–4. Never cut the mocks.
 
-**Why the days are built this way:** the old plan started 24 Nov; this one anchors on 26 Nov. The two lost days come out of reading, never out of a lab deadline or a mock. Each day now starts with a short explanation you can read on GitHub, then a small program that makes the explanation stick. The book is optional depth; the docs are the required text.
+**Why the sessions are built this way:** every session starts with a short explanation you can read on GitHub, then a small program that makes the explanation stick. The book is optional depth; the docs are the required text. Labs come **after** the concepts they need, not before.
 
 ---
 
@@ -136,17 +139,17 @@ One real book difference: the book's **Ch 13 DataSet designer** and **Ch 15 LINQ
 ## Repo map
 
 ```
-README.md                  this file: schedule, rules, progress
+README.md                  this file: course path, rules, progress
 docs/00-setup…             Visual Studio, project anatomy, framework decision
 docs/01-mental-model…      what is on screen, what F5 actually does
 docs/02…15                 read-first briefs, one per chapter (Ch 14–15 share one): chapter
                            summary, explanation, exercise, traps, Swedish terms, exam questions + key
 docs/16-swedish-terms…     the Swedish↔English vocabulary the exam uses
 labs/README…               rules, grading checklist, monkey-test script
-labs/lab1…lab5             five labs, in book order, with acceptance tests
+labs/lab0…lab6             seven labs in prerequisite order, with acceptance tests
 exam/quiz-bank…            85 rapid-fire questions by chapter + keys
 exam/mock-1…3              three 20-question mocks in Swedish, with keys
-exam/cheatsheet…           the one page you rebuild on 8 Dec
+exam/cheatsheet…           the one page you rebuild before the exam
 exam/weak-spots…           every miss, one line, until it is fixed
 ```
 
@@ -158,7 +161,7 @@ Optional book page numbers are **printed page numbers**, matching the PDF's head
 
 - The course is now **read-then-build**: every chapter opens with a plain-language summary and explanation, then a small exercise that uses only what you just read. The docs are the textbook; the book is optional.
 - Each chapter keeps the book's order but adds a **chapter summary** and moves the exercise to the end. The optional book map stays at the bottom.
-- **Deadlines kept**: graded labs 29 Nov, 30 Nov, 3 Dec, 4 Dec; exam 9 Dec. The schedule is re-anchored to 26 Nov, not 24 Nov. Lab 1 Calculator is an added formative checkpoint on 27 Nov, not a moved deadline.
+- **No internal deadlines**: the dated schedule was removed. Sessions are ordered by prerequisite and each has a checkpoint; lab instructions say which docs to finish first. Lab 0 (HelloForm) was added so the first lab does not arrive before the first form lesson.
 - Labs now name **optional book practice** for extra reps, but every lab is self-contained: you never need the book to know what "good" looks like.
 - Exam material expanded: **3 full mocks in Swedish**, an 85-question bank, a filled cheat sheet, and a weak-spot ledger. The old cheat sheet was empty by design; this one is written, with a blank recall version.
 - Framework decision made explicit: **.NET 8+** (professor requires .NET 6+; .NET 10 is fine), with the book-vs-you database difference documented once.
@@ -193,11 +196,13 @@ Tick only when you can do it without notes. This is the only file you edit freel
 - [ ] 15 Ch 14–15 — delegate, lambda, `Func`/`Action`, LINQ query vs method syntax
 
 **Labs**
+- [ ] Lab 0 HelloForm
 - [ ] Lab 1 Calculator
 - [ ] Lab 2 Lotto
 - [ ] Lab 3 Text editor
 - [ ] Lab 4 Store (main)
 - [ ] Lab 5 Warehouse (optional)
+- [ ] Lab 6 StudyTracker capstone (optional)
 
 **Exam**
 - [ ] Mock 1 — score: ___ / 20

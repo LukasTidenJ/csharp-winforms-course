@@ -1,8 +1,8 @@
 # Lab 3 — Text editor
 
-> **Due:** Monday 30 November, 23:59. **Pass/fail.**
+> **Do after:** `docs/06` and `docs/09`. **No deadline.** Pass/fail.
 > **Optional book practice:** Ch 5 *Random Number File Writer/Reader* (p. 338); Ch 8 *Word Counter* (p. 534), *Sentence Capitalizer* (p. 534), *Vowels and Consonants* (p. 535). Extra reps only; the lab below is self-contained.
-> **Docs:** `docs/06` (files, dialogs) and `docs/09` (strings, `StringBuilder`, tokenizing).
+> **Docs:** `docs/06` (files, dialogs) and `docs/09` (strings, `StringBuilder`, tokenizing). The Lab 3 controls section in `docs/09` teaches every control this lab uses.
 
 ---
 
@@ -40,7 +40,7 @@ A small Notepad: open, edit, save, and analyse text, with a dirty-state guard so
    - characters (`txt.TextLength`),
    - words: split on whitespace, remove empty entries (Ch 8 tokenizing),
    - vowels (a, e, i, o, u, å, ä, ö — case-insensitive, Swedish letters included).
-7. **Find & replace:** a small second form (or an inline panel) with "Sök" and "Ersätt med", buttons **Sök nästa** and **Ersätt alla**; case-insensitive; report "Hittade 0 förekomster." when nothing matches; `Ersätt alla` must not loop forever when the replacement contains the search term.
+7. **Find & replace:** a small inline panel in the same form with "Sök" and "Ersätt med", buttons **Sök nästa** and **Ersätt alla**; case-insensitive; report "Hittade 0 förekomster." when nothing matches; `Ersätt alla` must not loop forever when the replacement contains the search term. (A second form is the natural design once you have read `docs/11`; this lab stays within `docs/05`–`docs/09`, so an inline panel is the safer choice.)
 8. **Encoding:** write and read **UTF-8** explicitly (`new UTF8Encoding(false)` or `File.ReadAllText(path, Encoding.UTF8)`), so å/ä/ö survive a round trip on a Swedish machine.
 9. **Error handling:** unreadable file, read-only file, path that disappears → `try/catch (IOException)` + `MessageBox` with the file name; the editor keeps its current content.
 10. **About:** `MessageBox.Show` with course, version, and your name.
@@ -63,7 +63,7 @@ A small Notepad: open, edit, save, and analyse text, with a dirty-state guard so
    ```
    Use it in Ny, Öppna, Avsluta, `FormClosing` (`e.Cancel = !ConfirmDiscard();`).
 4. **Statistics** (45 min): a `CountWords(string)` helper (split on `' ', '\t', '\r', '\n'` with `StringSplitOptions.RemoveEmptyEntries`), a `CountVowels` helper; a `Timer` at 500 ms updating four labels.
-5. **Find & replace** (45 min): second form, `IndexOf(..., StringComparison.OrdinalIgnoreCase)`, `Select(start, length)` + `ScrollToCaret()`; `Replace` for all; count before/after to report.
+5. **Find & replace** (45 min): inline panel, `IndexOf(..., StringComparison.OrdinalIgnoreCase)`, `Select(start, length)` + `ScrollToCaret()`; `Replace` for all; count before/after to report.
 6. **Monkey test + polish** (30 min): open a binary file (`.exe`) — should show a message, not garbage or a crash; cancel every dialog; close with unsaved changes three ways.
 
 ## Acceptance checklist

@@ -73,7 +73,7 @@ Without the override you get the type name: `"Lab4.Product"`. That is the single
 
 - Signature must be exactly `public override string ToString()` — `override`, no parameters, returns `string`.
 - If you write `public string ToString()` without `override`, the compiler warns (`CS0114`: hides inherited member) and **interpolation still calls the base version** in some contexts. Always `override`.
-- Every class inherits `ToString` from `object` (Ch 12's inheritance in one line: `object` is the root of everything).
+- Every class inherits `ToString` from `object` (`docs/13` explains inheritance; `object` is the root of everything). The `override` keyword is explained properly in `docs/13`; for now copy the signature exactly and remember that you are replacing the inherited version.
 - Keep it short and stable; it is for debugging/display, not for round-trip serialisation (that needs a real format).
 
 ---
@@ -95,7 +95,7 @@ int? maybe = p?.Quantity;                 // int? (nullable int), null if p is n
 - Calling **anything** on `null` throws `NullReferenceException` — the most common runtime error in C#. The stack trace points at the line, not the cause; the cause is an earlier missing assignment or a lookup that returned `null`.
 - `?.` (null-conditional): if the left side is null, the whole expression is null instead of throwing. `p?.Name` is `string` (or null).
 - `??` (null-coalescing): `a ?? b` gives `a` if non-null, otherwise `b`.
-- `string.IsNullOrEmpty(s)` / `IsNullOrWhiteSpace(s)` for text; `list?.Count ?? 0` for collections.
+- `string.IsNullOrEmpty(s)` checks `null` or `""`; `string.IsNullOrWhiteSpace(s)` also treats spaces/tabs/newlines as empty, which is usually what a form wants. For collections, `list?.Count ?? 0`.
 - `null` is **not** `""` and not `0`. A `TextBox.Text` is `""` when empty, never null.
 
 ---
@@ -214,8 +214,36 @@ public class Money
 
 - An immutable class has **get-only properties / readonly fields**, all set in the constructor, and methods that return new instances instead of mutating.
 - Benefits: safe to share, safe as dictionary keys, no accidental aliasing bugs, thread-safe by construction.
-- `string` and `DateTime` are immutable — that is why `ToUpper()`/`AddDays()` return new values (Ch 8/9).
+- `string` and `DateTime` are immutable — that is why `ToUpper()`/`AddDays()` return new values (`docs/09`/`docs/10`).
 - **A get-only `List<T>` property is not immutable** — callers can still `Add` to the list. Truly immutable collections are out of scope; know the caveat.
+
+---
+
+## Expression-bodied members
+
+`LineTotal` below is written with `=>`, not with `{ get { return ...; } }`:
+
+```csharp
+public decimal LineTotal => Product.Price * Quantity;
+```
+
+That is an **expression-bodied property**: shorthand for
+
+```csharp
+public decimal LineTotal
+{
+    get { return Product.Price * Quantity; }
+}
+```
+
+It has no setter, so it is read-only. The same shorthand works for methods:
+
+```csharp
+public override string ToString() => $"{Name} ({Price:C})";
+// same as: public override string ToString() { return ...; }
+```
+
+`=>` here is **not a lambda**. A lambda is a value you can pass around (`docs/15`); an expression-bodied member is just a shorter method/property body inside a class. The compiler can tell them apart by position; you can too: if it has a name and sits in a class, it is a member.
 
 ---
 
@@ -272,7 +300,7 @@ var list = new[]
 ```
 
 - The compiler generates a class with read-only properties. You must use `var` — you cannot name the type.
-- Ideal for LINQ projections (Ch 15): `select new { p.Name, p.Price }`.
+- Ideal for LINQ projections (`docs/15`): `select new { p.Name, p.Price }`.
 - Cannot be returned from a method typed as a class; cannot be modified after creation. Not a replacement for a model class.
 
 ---
@@ -330,7 +358,7 @@ var list = new[]
 - Add a factory: `Product FromTextBoxes()` returning `null` when parsing fails, and guard the caller with `?.`/`??`.
 - Add an anonymous object projection to a second ListBox: `new { Name = p.Name, Moms = p.Price * 0.25m }`.
 
-**Lab 4 is due 3 Dec at 23:59.** It needs `ToString`, null-safe lookups, a collection of objects, and (for the higher grade) an aggregate `Order`. This exercise is literally the lab's model layer.
+**Lab 4 comes after this chapter.** It needs `ToString`, null-safe lookups, a collection of objects, and (for the higher grade) an aggregate `Order`. This exercise is literally the lab's model layer. No deadline.
 
 > **No looking back yet.** If a line feels unfamiliar, the explanation above is the reference — that is normal while learning.
 

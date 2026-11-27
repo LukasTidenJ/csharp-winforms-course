@@ -1,6 +1,6 @@
 # Weak spots
 
-One line per missed question or concept. Review this file before every mock, and again on the morning of 9 December. Nothing leaves the list until you can explain it out loud, in one sentence, without notes.
+One line per missed question or concept. Review this file before every mock, and again on the morning of the exam. Nothing leaves the list until you can explain it out loud, in one sentence, without notes.
 
 Format: `date — topic — what I got wrong — the one-sentence fix`
 
@@ -20,7 +20,7 @@ Format: `date — topic — what I got wrong — the one-sentence fix`
 These are the concepts students most often *think* they know. If any line makes you hesitate, add it to the Open table.
 
 - [ ] `int / int` truncates; `7 / 2 == 3`, but `7 / 2.0 == 3.5`.
-- [ ] `=` vs `==`, and why `if (x = 5)` compiles (assignment yields `bool`) and is a bug.
+- [ ] `=` vs `==`: `if (x = 5)` is a compile error (int cannot convert to bool); `if (flag = true)` compiles and is always true. Both are bugs.
 - [ ] `&&` short-circuits; `&` does not. `name != null && name.Length > 0` is safe in that order.
 - [ ] `x++` vs `++x` in an expression (`b = a++` vs `b = ++a`).
 - [ ] `ref` must be assigned by the caller; `out` must be assigned by the callee.

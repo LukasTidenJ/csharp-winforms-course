@@ -1,8 +1,8 @@
 # Lab 2 — Lotto
 
-> **Due:** Sunday 29 November, 23:59. **Pass/fail.**
+> **Do after:** `docs/05`–`docs/08`. **No deadline.** Pass/fail.
 > **Optional book practice:** Ch 5 *Random Number Guessing Game* (p. 337), *Dice Simulator* (p. 337); Ch 7 *Charge Account Validation* (p. 469), *Slot Machine* (p. 471). Extra reps only — the lab spec is self-contained.
-> **Docs:** `docs/05`–`docs/08`. Uses arrays, loops, validation, `Random`, methods, and one file.
+> **Docs:** `docs/05`–`docs/08`. Uses arrays, loops, validation, `Random`, methods, and one file. Do Lab 1 first if you have not wired a form yet.
 
 ---
 
@@ -19,11 +19,11 @@ A Lotto simulator: the user enters **7 unique numbers between 1 and 35**, the pr
 │                                                │
 │  Din rad:     3  7 12 19 24 28 35              │
 │  Dragning:    7  9 12 20 24 31 35              │
-│  Träffar: 3   (7, 12, 24, 35 → 4? räkna rätt)  │
+│  Träffar: 4   (7, 12, 24, 35)                  │
 │                                                │
 │  Historik                                       │
 │  ┌──────────────────────────────────────────┐  │
-│  │ 2026-11-28 3 träff  Din: 3 7 12 ...      │  │
+│  │ 3 träff  Din: 3 7 12 ...                │  │
 │  └──────────────────────────────────────────┘  │
 └─────────────────────────────────────────────────┘
 ```
@@ -38,7 +38,7 @@ A Lotto simulator: the user enters **7 unique numbers between 1 and 35**, the pr
    - fewer/more than 7 → cannot happen with seven fields; with one field, "Ange exakt 7 tal."
 3. **Draw:** 7 **unique** numbers 1–35, in random order, then **sorted ascending** for display. Use a `Random` field created once (not inside the loop — see `docs/06`).
 4. **Compare:** count matches; display the matched numbers. The count must be correct even with duplicates in the draw (there should be none) and with the user's row sorted differently.
-5. **History file:** append one line per played row to `lottohistorik.txt` next to the `.exe` (`Application.StartupPath`). Load the file into the `ListBox` on `Form_Load`. Format: `yyyy-MM-dd HH:mm;din rad;dragning;antal träffar` (semicolon-separated; the numbers space-separated inside the fields).
+5. **History file:** append one line per played row to `lottohistorik.txt` next to the `.exe` (`Application.StartupPath`). Load the file into the `ListBox` on `Form_Load`. Format: `din rad;dragning;antal träffar` (semicolon-separated; the numbers space-separated inside the fields). No timestamp — that would need `DateTime`, which is `docs/10`; this lab stays within `docs/05`–`docs/08`.
 6. **New draw / play again** resets the result but keeps the history; **Rensa** clears inputs and result.
 7. **Methods** (this is assessed — do not put everything in the button handler):
    ```csharp
@@ -79,7 +79,7 @@ private int[] DrawNumbers()
 }
 ```
 
-`Array.IndexOf(draw, n, 0, i)` searches indices `0..i-1` — the filled part — so the not-yet-filled zeros do not count as duplicates. Searching the whole array would reject `0` forever (and `0` is never drawn, so it would accidentally work — but do it correctly).
+`Array.IndexOf(draw, n, 0, i)` searches indices `0..i-1` — the filled part — so the not-yet-filled zeros do not count as duplicates. Searching the whole array also works **by accident** here: the unfilled slots are `0`, and `0` is never drawn. That is fragile reasoning; passing `i` as the count states the intent.
 
 `Random.Next(1, 36)` returns 1–35. `Next(1, 35)` returns 1–34 — the classic off-by-one.
 
@@ -91,7 +91,7 @@ private int[] DrawNumbers()
 - [ ] Duplicate input rejected with a message naming the duplicate
 - [ ] `0`, `36`, `-1`, `abc`, empty → specific Swedish messages, no crash
 - [ ] Match count correct for 0, 1, and 7 matches (test by forcing the draw in debugger or a temporary "fusk" button you remove before hand-in)
-- [ ] History line appended with the correct date/time and reloaded after restart
+- [ ] History line appended and reloaded after restart
 - [ ] Corrupt/missing history file → message, program continues
 - [ ] Spela twice in a row works (no stale state)
 - [ ] File is created in `bin\Debug`, not in `Documents` (check the path in the message if unsure)

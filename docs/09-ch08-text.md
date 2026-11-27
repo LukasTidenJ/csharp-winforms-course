@@ -61,7 +61,7 @@ s.Contains("World")      // true
 s.StartsWith("  He")     // true
 s.EndsWith("  ")         // true
 s.IndexOf("o")           // 6   first 'o'; -1 if absent
-s.LastIndexOf("o")       // 8
+s.LastIndexOf("o")       // 9   last 'o'
 s.Substring(2, 5)        // "Hello"   start index 2, LENGTH 5
 s.Substring(8)           // "World  " from index 8 to the end
 s.Replace("World", "C#") // "  Hello C#  "   returns a NEW string
@@ -70,12 +70,11 @@ s.Insert(0, ">> ")       // ">>   Hello World  "
 s.PadLeft(20)            // right-aligned in width 20
 s.PadRight(20, '.')      // "  Hello World  ....."
 s.Split(' ')             // { "", "", "Hello", "World", "", "" }
-s.Split(new[] { ' ', ',' }, StringSplitOptions.RemoveEmptyEntries)  // { "Hello", "World" }
 ```
 
 - **`Substring(start, length)`** — the second argument is a **length**, not an end index. `"abcdef".Substring(1, 3)` = `"bcd"`. Out-of-range → `ArgumentOutOfRangeException`.
 - **`IndexOf` returns `−1`** when not found, never an exception. Always test `>= 0` before `Substring(index)`.
-- **`Split` keeps empty entries by default**; pass `StringSplitOptions.RemoveEmptyEntries` to drop them. `string.Join(";", parts)` is the inverse.
+- **`Split` keeps empty entries by default** — that is why the example above has empty strings at the start and end. `string.Join(";", parts)` is the inverse.
 - **`Replace` replaces all occurrences**, is case-sensitive, and returns a new string.
 - **`Trim`** removes all whitespace (space, tab, newline) from both ends — the first thing to do to TextBox input.
 
@@ -167,6 +166,125 @@ CSV with quotes and embedded separators needs a real parser — out of scope. Fo
 
 ---
 
+## Lab 3 controls: Timer, MenuStrip, and the TextBox members you need
+
+Lab 3 is a text editor. The string chapter gives you the text handling; this section gives you the three WinForms pieces the lab assumes but earlier chapters did not need.
+
+### `Timer` — run code every 500 ms
+
+A WinForms `Timer` is a **component**, not a visual control. It sits in the component tray below the form.
+
+1. Toolbox → **Timer** → drag it onto the form. It appears below the form as `timer1`.
+2. Properties: `(Name)` → `tmrStats`; `Interval` → `500` (milliseconds); `Enabled` → `False`.
+3. Properties → ⚡ → double-click `Tick` to create the handler.
+
+```csharp
+private void tmrStats_Tick(object sender, EventArgs e)
+{
+    int chars = txtContent.Text.Length;
+    int lines = txtContent.Lines.Length;
+    lblStats.Text = $"{chars} tecken, {lines} rader";
+}
+
+private void btnStart_Click(object sender, EventArgs e)
+{
+    tmrStats.Start();          // same as Enabled = true
+}
+
+private void btnStop_Click(object sender, EventArgs e)
+{
+    tmrStats.Stop();           // same as Enabled = false
+}
+```
+
+- `Interval` is in **milliseconds**; `500` = twice per second.
+- `Start()`/`Stop()` are clearer than toggling `Enabled` in code. Both work.
+- A `Tick` handler must be **fast**. Counting characters is fine; reading a 10 MB file every 500 ms is not. Do file I/O in the Open/Save handlers, not in `Tick`.
+- Stop the timer in `FormClosing` if it is running (`tmrStats.Stop()`), otherwise it can keep firing while the form closes.
+- This is **`System.Windows.Forms.Timer`**, not `System.Threading.Timer`. Use the Toolbox one for UI work; the threading timer runs on a background thread and cannot touch controls safely.
+
+### `MenuStrip` — the menu bar
+
+1. Toolbox → **MenuStrip** → drag onto the form. A menu bar appears at the top and `menuStrip1` appears in the tray.
+2. Click “Type Here”, type `&Arkiv`, press Enter. The `&` marks the **mnemonic**: Alt+A opens Arkiv.
+3. Under Arkiv, add `&Ny`, `&Öppna`, `Spara`, `Spara som`, `Avsluta`.
+4. Double-click a menu item to create its `Click` handler — exactly like a button.
+
+```csharp
+private void mnuNew_Click(object sender, EventArgs e)
+{
+    txtContent.Clear();
+    _currentPath = null;
+    Text = "Textverktyg — ny fil";
+}
+```
+
+- Menu items are `ToolStripMenuItem` objects; their `Text` is what the user sees, including `&`.
+- `&A` is not shown as `&`; it underlines `A` and makes Alt+A work. To show a literal ampersand, write `&&`.
+- Use `ShortcutKeys` in Properties for Ctrl+S/Ctrl+O; the designer writes the shortcut wiring.
+- The same `Click` pattern as buttons: the designer subscribes, you write the body.
+
+### TextBox members for a real editor
+
+```csharp
+txtContent.Multiline = true;          // set in Properties: Multiline = True
+txtContent.ScrollBars = ScrollBars.Both;
+txtContent.AcceptsReturn = true;      // Enter inserts a newline instead of clicking a button
+txtContent.WordWrap = true;
+
+string[] lines = txtContent.Lines;    // one string per line, no newline characters
+int lineCount = lines.Length;
+string firstLine = lines[0];
+
+int totalChars = txtContent.TextLength; // number of characters (not bytes)
+
+txtContent.Select(10, 5);             // select 5 characters starting at index 10
+txtContent.ScrollToCaret();           // scroll so the caret/selection is visible
+txtContent.SelectionStart = 0;
+txtContent.SelectionLength = 0;       // move the caret without selecting
+```
+
+- `TextLength` is the character count; `Text.Length` gives the same number. Elsewhere `Length` is a property, so write `txtContent.TextLength` (no parentheses).
+- `Lines` is a `string[]`; it is the easiest way to count/replace whole lines. `Text` includes the newline characters, `Lines` does not.
+- `Select(start, length)` selects text; `ScrollToCaret()` makes that selection visible. `SelectionStart`/`SelectionLength` are the properties behind it.
+- `Modified` becomes `true` when the user edits; Lab 3 uses a `_dirty` field instead so it can reset after saving.
+
+### File APIs the editor should use
+
+`File.ReadAllText` and `File.WriteAllText` are simpler than `StreamReader`/`StreamWriter` when you want the whole file at once:
+
+```csharp
+using System.IO;
+using System.Text;
+
+string text = File.ReadAllText(path, Encoding.UTF8);
+File.WriteAllText(path, txtContent.Text, Encoding.UTF8);
+
+// UTF-8 without a byte-order mark (what most editors expect):
+Encoding utf8NoBom = new UTF8Encoding(false);
+File.WriteAllText(path, txtContent.Text, utf8NoBom);
+```
+
+- `Encoding.UTF8` writes a BOM by default in some APIs; `new UTF8Encoding(false)` writes none. Either is readable by Notepad/VS Code; be consistent.
+- `File.ReadAllText` throws `FileNotFoundException`, `IOException`, `UnauthorizedAccessException`; wrap Open/Save in `try`/`catch` and show a Swedish message.
+- For line-by-line processing use `File.ReadAllLines` (`docs/08`) or `StreamReader` (`docs/06`). For a text editor, “whole file” is the right choice.
+
+### Splitting on several separators
+
+```csharp
+char[] separators = new char[] { ' ', '\t', '\r', '\n' };
+string[] words = txtContent.Text.Split(separators, StringSplitOptions.RemoveEmptyEntries);
+int wordCount = words.Length;
+
+string joined = string.Join(" ", words);       // inverse of Split
+```
+
+- `StringSplitOptions.RemoveEmptyEntries` drops empty pieces, so consecutive spaces/tabs/newlines do not create phantom words.
+- `string.Join(separator, array)` puts the pieces back together with `separator` between them. Lab 2 and Lab 3 both use it.
+- `Split` with no options keeps empty entries (see the table above).
+
+---
+
 ## Traps
 
 1. **`Substring(2, 5)` is start+length, not start+end.** `"abcdef".Substring(1, 3)` = `"bcd"`, not `"bcdef"`.
@@ -215,11 +333,11 @@ CSV with quotes and embedded separators needs a real parser — out of scope. Fo
 **Now build it.** Build "Textverktyg" — `txtInput` (multiline), `lblStats`, `btnAnalyse`.
 
 - Count characters, words (`Split` with `RemoveEmptyEntries`), lines (`Split('\n')`).
-- Longest word; most common first letter (a `Dictionary<char,int>` preview from Ch 9, or a `int[26]`).
+- Longest word; most common first letter (use an `int[26]` array — one slot per letter).
 - "Rensa" button: `Trim`, collapse spaces, capitalise the first letter of each sentence.
 - Then replace `+=` with a `StringBuilder` in the report loop and note the difference in code clarity.
 
-**Lab 3 (text editor, due 30 Nov at 23:59)** is this chapter plus files: open/save via dialogs, word count, find/replace, sentence capitalisation. Do the exercise, then start the lab's open/save skeleton.
+**Lab 3 (text editor)** comes after this chapter: open/save via dialogs, word count, find/replace, sentence capitalisation. Do the exercise, then start the lab's open/save skeleton. No deadline.
 
 > **No looking back yet.** If a line feels unfamiliar, the explanation above is the reference — that is normal while learning.
 

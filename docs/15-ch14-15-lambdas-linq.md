@@ -32,6 +32,8 @@ Read the sections, then do the LINQ exercise at the end.
 public delegate int MathOperation(int a, int b);
 
 // 2. Methods that match the signature
+//    => here is an expression-bodied METHOD (short for { return ...; }),
+//    not a lambda. A lambda is a value you assign, as in the next section.
 public int Add(int a, int b) => a + b;
 public int Multiply(int a, int b) => a * b;
 
@@ -51,6 +53,21 @@ Console.WriteLine(op(3, 4));      // 12
 - Multicast: `op += Multiply;` then invoking calls both (for `void` delegates). For value-returning delegates, only the last result is kept — avoid.
 
 Without delegates you would need `if (choice == 1) Add(...) else if (choice == 2) Multiply(...)` everywhere. With delegates the caller decides the behaviour.
+
+**Try it (5 minutes).** Add to a form:
+
+```csharp
+private int Apply(int x, MathOperation op) => op(x, 10);
+
+private void btnTest_Click(object sender, EventArgs e)
+{
+    lbl.Text = Apply(5, Add).ToString();          // 15
+    lbl.Text = Apply(5, Multiply).ToString();     // 50
+    lbl.Text = Apply(5, (a, b) => a - b).ToString(); // -5
+}
+```
+
+You just passed a method as an argument, then passed a lambda. That is the whole delegate idea; LINQ below is built on it.
 
 ---
 
@@ -138,8 +155,14 @@ var grouped = from p in products
 ```
 
 - The range variable (`p`) is read-only and scoped to the query.
-- `select new { ... }` creates anonymous objects (Ch 11.9) — perfect for list displays.
-- `group … by … into g` gives `g.Key` and the group as an `IGrouping`.
+- `select new { ... }` creates anonymous objects (`docs/12`) — perfect for list displays.
+- `group … by … into g` gives `g.Key` and the group as an `IGrouping<TKey, TElement>`. An `IGrouping` **is** a sequence of the grouped items plus a `Key`; you can `Count()` it, loop it, or aggregate it:
+
+  ```csharp
+  var byCategory = products.GroupBy(p => p.Category);
+  foreach (var g in byCategory)
+      lbl.Text += $"{g.Key}: {g.Count()} st, {g.Sum(p => p.Price):C}\n";
+  ```
 
 ## LINQ: method syntax (the same thing)
 
@@ -156,7 +179,7 @@ var report = products
     .Select(p => new { p.Name, p.Price, Value = p.Price * p.Stock });
 ```
 
-Method syntax is **extension methods** (Ch 12.4) on `IEnumerable<T>` plus lambdas. Query syntax is compiler sugar that becomes method calls. Use whichever reads better; method syntax is more common in real code and composes better (`a.Where(...).Take(3)`).
+Method syntax is **extension methods** (`docs/13`) on `IEnumerable<T>` plus lambdas. Query syntax is compiler sugar that becomes method calls. Use whichever reads better; method syntax is more common in real code and composes better (`a.Where(...).Take(3)`).
 
 **Essential operators:**
 
@@ -174,6 +197,12 @@ Method syntax is **extension methods** (Ch 12.4) on `IEnumerable<T>` plus lambda
 | `Distinct()` | unique | sequence |
 | `Take(n)` / `Skip(n)` | first n / drop n | sequence |
 | `ToList()` / `ToArray()` | materialise | `List<T>` / `T[]` |
+| `GroupBy(key)` | group equal keys | sequence of `IGrouping` |
+| `OfType<T>()` | keep only items of type `T` | sequence |
+| `Last()` / `LastOrDefault()` | last match | element / default |
+| `SelectMany(sel)` | flatten nested sequences | sequence |
+
+`OfType<T>()` is the LINQ version of `is T`: on a `List<Item>` containing `Perishable` and `Durable`, `items.OfType<Durable>()` gives only the durable ones. Lab 5 uses it for its summary. `GroupBy` plus `Sum`/`Count` is the usual report table.
 
 ---
 
@@ -245,7 +274,8 @@ foreach (var p in query) { ... }                   // NOW the filter runs
 - `products.GroupBy(p => p.Category)` → count and total per category.
 - `products.Any(p => p.Stock == 0)` → warning label.
 - `Func<Product, decimal>` for a discount strategy; pass different lambdas to one `ApplyDiscount` method.
-- Sort a `List<Product>` with `products.Sort((a, b) => a.Price.CompareTo(b.Price));` — a `Comparison<T>` delegate, no LINQ.
+- Sort a `List<Product>` with `products.Sort((a, b) => a.Price.CompareTo(b.Price));` — a `Comparison<T>` delegate, no LINQ. `CompareTo` returns negative/0/positive and works on any comparable type (`int`, `decimal`, `string`, `DateTime`), not just strings.
+- `products.OfType<Durable>()` / `products.OfType<Perishable>()` if you did Lab 5 — count and sum each type.
 
 **Lab 5's report** can use LINQ for the summary table (`GroupBy` + `Sum`) — cheap marks if the report asks for aggregates.
 

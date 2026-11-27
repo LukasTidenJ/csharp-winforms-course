@@ -399,10 +399,12 @@
 
 ---
 
-## Last-week routine
+## When you are one week out (suggested, not dated)
 
-- **Day −7 to −4:** one section per day, cover the English column, then reverse.
-- **Day −3:** the false-friends table only. Write the pairs from memory.
-- **Day −2:** read a mock exam in Swedish and underline every term you had to translate. Look those up here.
-- **Day −1:** the phrasebook + the false friends. No new material.
+The course has no internal deadlines. Use this sequence whenever your exam is about a week away:
+
+- **First four sessions:** one section per session, cover the English column, then reverse.
+- **Then:** the false-friends table only. Write the pairs from memory.
+- **Then:** read a mock exam in Swedish and underline every term you had to translate. Look those up here.
+- **Last session:** the phrasebook + the false friends. No new material.
 - **Exam:** if a term is unknown, look for the code in the question — the code usually disambiguates (`ref`, `virtual`, `=>` are language-independent).

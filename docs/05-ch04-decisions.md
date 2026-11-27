@@ -101,6 +101,26 @@ Swap the order and you get `NullReferenceException` / `DivideByZeroException`. T
 
 ---
 
+## The conditional operator `?:` — one-line if/else
+
+When both branches only **produce a value**, `?:` is shorter than an `if`:
+
+```csharp
+string category = age >= 18 ? "vuxen" : "barn";
+decimal price    = isMember ? 80m : 100m;
+lbl.Text         = count == 1 ? "1 rad" : $"{count} rader";
+```
+
+Read `condition ? whenTrue : whenFalse`. It is an **expression**: it produces a value, so it can sit on the right side of an assignment or inside interpolation. It cannot contain statements or `return` a block; if you need side effects, use `if`/`else`.
+
+- The two branches must produce compatible types (`80m` and `100m` are both `decimal`).
+- Nested `?:` is legal but unreadable; use `if`/`else if` instead.
+- Precedence is low: `condition ? x : y + 1` means `condition ? x : (y + 1)`. Parenthesise when mixing.
+
+This operator appears in property validation in `docs/11` and in lambdas in `docs/15`; learn the shape now.
+
+---
+
 ## Comparing strings
 
 ```csharp
@@ -112,6 +132,7 @@ if (name.CompareTo("M") < 0)           // alphabetical: negative = before
 
 - In C#, `==` on `string` compares **content**, not references. (In Java it compares references — do not carry that habit over.) The exam loves this.
 - `==` is case-sensitive and culture-sensitive-ish; `ToUpper()`/`ToLower()` **return a new string** (strings are immutable, Ch 8) — `answer.ToUpper();` alone does nothing. You must assign or compare the result.
+- `Equals(other, StringComparison.OrdinalIgnoreCase)` compares case-insensitively without allocating a new string. `StringComparison` is an enum; `OrdinalIgnoreCase` is the safe choice for Swedish text and passwords. It is the preferred alternative to `ToUpper() == ...`.
 - `CompareTo`: `< 0` this comes before, `0` equal, `> 0` after. Uppercase/lowercase ordering surprises; normalise first.
 - `string.Empty` and `""` are the same content. `string.IsNullOrEmpty(s)` checks both null and empty — useful for validation.
 
@@ -141,6 +162,20 @@ else
 
 **Rule for labs:** every number that comes from a TextBox goes through `TryParse` (or a `try`/`catch` with a specific message). No exceptions.
 
+**`return;` — leave the handler now.** Inside a button-click handler, `return;` ends the method immediately; nothing after it runs. You will see this in validation code:
+
+```csharp
+if (!int.TryParse(txtAge.Text, out int age))
+{
+    lblError.Text = "Ange ett heltal.";
+    return;                     // stop here; do not use the invalid age
+}
+// only valid ages reach this line
+lblError.Text = "";
+```
+
+`return;` belongs to methods (`docs/07` explains them fully). For now read it as “give up on this click and wait for the next one”.
+
 ---
 
 ## Radio buttons, check boxes, groups
@@ -161,6 +196,38 @@ if (chkBacon.Checked)   price += 15;
 ```
 
 Two radio buttons directly on the form are one group even if they look unrelated — put each logical set in its own `GroupBox`. This is a favourite exam trap ("varför kan man välja båda?" → same container).
+
+**Designer steps for a radio group** (the part beginners get wrong):
+
+1. Drag a **GroupBox** onto the form **first**. Set its `Text` to e.g. `Storlek`.
+2. Drag each `RadioButton` **inside** the GroupBox. Watch for the GroupBox border to highlight before you drop — dropping on top of the form puts the radio outside the group.
+3. Click the GroupBox border and move it: all radios must move with it. If one stays behind, it is not inside; drag it in.
+4. Set each radio's `(Name)` (`radSmall`, `radMedium`, `radLarge`) and `Text` (`Liten`, `Mellan`, `Stor`).
+5. Set `Checked = true` on the default radio (`radSmall`) in Properties. Without it, no radio is selected at start (`SelectedIndex`-style `-1` for radios is “none”).
+
+### Three controls the labs use
+
+| Control | Use | Key members | Watch out |
+|---|---|---|---|
+| `NumericUpDown` | number with up/down arrows, bounded | `Minimum`, `Maximum`, `Value` (**decimal**), `Increment`, `DecimalPlaces` | `Value` is `decimal`; cast: `(int)numQuantity.Value` |
+| `DateTimePicker` | pick a date | `Value` (`DateTime`), `Format` (`Short`/`Long`/`Custom`), `ShowCheckBox` | `.Value.Date` drops the time part |
+| `StatusStrip` | bottom status bar | add `ToolStripStatusLabel`, set its `Text` | it is not a `Label`; the item is `toolStripStatusLabel1.Text` |
+
+```csharp
+// NumericUpDown: quantity 1–99, default 1
+numQuantity.Minimum = 1;
+numQuantity.Maximum = 99;
+numQuantity.Value = 1;
+int quantity = (int)numQuantity.Value;
+
+// DateTimePicker: best-before date
+DateTime bestBefore = dtpBestBefore.Value.Date;
+
+// StatusStrip: one label added in the designer
+statusLabel.Text = $"{products.Count} produkter";
+```
+
+**Tab order.** The user should be able to press Tab through the form in reading order. By default it follows the order controls were created, which is rarely what you want. In the designer: **View → Tab Order**, then click the controls in the order you want (1, 2, 3…), then press Esc. `TabIndex` is the number; lower comes first. Include the TextBoxes and the main button, skip decorative labels or set their `TabStop = false`.
 
 `CheckState.Indeterminate` only exists when `ThreeState = true`; `Checked` is `true` for both `Checked` and `Indeterminate` in that mode — read `CheckState` if it matters.
 
@@ -187,7 +254,7 @@ switch (choice)
 }
 ```
 
-- Works on `int`, `char`, `string`, `bool`, `enum` (Ch 9). **Not** on `double`, `decimal`, or ranges.
+- Works on `int`, `char`, `string`, `bool` and later `enum` (`docs/10`). **Not** on `double`, `decimal`, or ranges.
 - Every non-empty case must end with `break`, `return`, `throw`, or `goto case`. C# forbids implicit fall-through (unlike C/Java) — a missing `break` is a compile error, not a silent bug.
 - `default` runs when nothing matched; optional but always write it.
 - Modern C# has switch *expressions* (`x switch { … }`) — not in this book, not in your exam.
@@ -215,6 +282,31 @@ if (lstNames.SelectedIndex != -1)    // -1 = nothing selected
 - `SelectedIndex` is `−1` when nothing is selected; `SelectedItem` is then `null`. **Always check before using** — this is the ListBox version of the null trap.
 - `SelectionMode = MultiExtended` allows several; then `SelectedItems` (a collection) instead of `SelectedItem`.
 - `Items` holds `object`s; `ToString()` on the item gives its text.
+- **Prepend:** `lstNames.Items.Insert(0, text);` puts the new item at the top instead of the bottom.
+
+### `ComboBox` — a drop-down ListBox
+
+A `ComboBox` is the same idea as a `ListBox`, but only one item is visible until the user clicks the arrow. It is the right control for a small fixed choice (size, category, month).
+
+```csharp
+cboSize.Items.Add("Liten");
+cboSize.Items.Add("Mellan");
+cboSize.Items.Add("Stor");
+cboSize.SelectedIndex = 0;                 // select the first item
+cboSize.DropDownStyle = ComboBoxStyle.DropDownList;  // read-only; user cannot type
+
+string chosen = cboSize.SelectedItem.ToString();     // safe only if SelectedIndex != -1
+```
+
+| Member | Meaning |
+|---|---|
+| `Items.Add` | add a choice |
+| `SelectedIndex` | 0-based position; `−1` = nothing selected |
+| `SelectedItem` | the selected object; cast/`ToString()` it |
+| `Text` | the text shown; with `DropDownList` it equals the selected item |
+| `DropDownStyle` | `DropDownList` = pick only; `DropDown` = user may type |
+
+Designer steps: drag a `ComboBox` from Toolbox, set `(Name)` to `cboSize`, then either add items in the `Items` property (click `…`) or add them in `Form1_Load` as above. In `docs/06` the Load example uses exactly this pattern.
 
 ---
 
@@ -229,7 +321,23 @@ if (answer == DialogResult.Yes)
     this.Close();
 ```
 
-`MessageBox.Show` **returns** a `DialogResult` — it is a value-returning method (Ch 6). Ignoring the return value is legal but pointless unless you only inform.
+Three-way choices use `MessageBoxButtons.YesNoCancel`; the third answer is `DialogResult.Cancel`:
+
+```csharp
+DialogResult answer = MessageBox.Show(
+    "Spara ändringar?", "Bekräfta",
+    MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning);
+
+if (answer == DialogResult.Yes)
+{
+    // call your save method here; then continue
+}
+else if (answer == DialogResult.Cancel)
+    return;                 // abort the operation
+// No → continue without saving
+```
+
+`MessageBox.Show` **returns** a `DialogResult` — it is a value-returning method (`docs/07`). Ignoring the return value is legal but pointless unless you only inform.
 
 ---
 
@@ -284,11 +392,11 @@ if (answer == DialogResult.Yes)
 - Base price from radio (50/80/120).
 - Student discount 10 % if `chkStudent.Checked` (use `decimal`, `0.9m`).
 - If age `< 18` add a note "ungdomspris" (nested if).
-- Validate age with `TryParse`; show a Swedish error and return early.
+- Validate age with `TryParse`; show a Swedish error and `return;` early (the box above shows the pattern).
 - Format with `ToString("C")`.
 - Then remove the `GroupBox`, run, and observe that all three radios now form one group — put it back.
 
-That exercise is 70 % of **Lab 2** (`labs/lab2-lotto.md`, due 29 Nov at 23:59) minus the loops and randomness.
+That exercise is 70 % of **Lab 1** (`labs/lab1-calculator.md`) minus arithmetic/parsing from `docs/04`. Do it after `docs/04`, then build Lab 1.
 
 > **No looking back yet.** If a line feels unfamiliar, the explanation above is the reference — that is normal while learning.
 

@@ -1,8 +1,8 @@
 # Lab 1 — Calculator (formative)
 
-> **Due:** Friday 27 November, 23:59. **Hand in even if incomplete** — this lab exists to expose gaps before Lab 2.
+> **Do after:** `docs/02`–`docs/05`. **No deadline.** Hand it in even if incomplete — it exists to expose gaps before Lab 2.
 > **Optional book practice:** Ch 3, pp. 194–198: *Tip, Tax, and Total* (p. 194), *Celsius and Fahrenheit Converter* (p. 195), *Distance Traveled* (p. 194). Use these only if you want extra reps; the lab below is self-contained.
-> **Docs:** `docs/02`–`docs/04`. If you have not built the hello/close form in `docs/00`, do that first — this lab assumes it.
+> **Docs:** `docs/02`–`docs/05`. If you have not built Lab 0 (`labs/lab0-helloform.md`), do that first — this lab assumes the form/event loop and adds radio buttons from `docs/05`.
 
 ---
 

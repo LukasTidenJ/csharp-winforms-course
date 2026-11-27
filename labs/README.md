@@ -1,18 +1,24 @@
-# Labs — five builds, one week and a half
+# Labs — seven builds, no deadlines
 
 The labs are where the exam is passed. Reading gives you the vocabulary; the lab gives you the reflexes. **You do not need the book to do a lab** — each lab names the `docs/NN` brief that teaches it, and the briefs contain everything the lab needs. The book's Programming Problems are listed as optional extra practice.
 
-## Calendar
+## Order
 
-| Lab | Build | Optional book grounding | Docs you need | Due (23:59) | Weight |
-|---|---|---|---|---|---|
-| **Lab 1** | Calculator | Ch 3 Programming Problems: *Tip, Tax, and Total* (p. 194), *Celsius and Fahrenheit Converter* (p. 195) | `docs/02`–`docs/04` | **Fri 27 Nov** | Formative — must be handed in, not graded |
-| **Lab 2** | Lotto | Ch 5: *Random Number Guessing Game* (p. 337), *Dice Simulator* (p. 337); Ch 7: *Charge Account Validation* (p. 469), *Slot Machine* (p. 471) | `docs/05`–`docs/08` | **Sun 29 Nov** | Pass/fail |
-| **Lab 3** | Text editor | Ch 5: *Random Number File Writer/Reader* (p. 338); Ch 8: *Word Counter* (p. 534), *Sentence Capitalizer* (p. 534), *Vowels and Consonants* (p. 535) | `docs/06`, `docs/09` | **Mon 30 Nov** | Pass/fail |
-| **Lab 4** | Store | Ch 10: *RetailItem Class* (p. 683), *Employee Class* (p. 682); Ch 11: *Playlist Application* (p. 743) | `docs/10`–`docs/12` | **Thu 3 Dec** | Graded + **report** |
-| **Lab 5** | Warehouse | Ch 12: *Ship, CruiseShip, CargoShip* (p. 805), *String Extension Methods* (p. 806), *Crypto Interface* (p. 806) | `docs/13`, `docs/15` | **Fri 4 Dec** | Optional, grade lift |
+Do the labs in this order. The “Do after” column is the gate: if you have not read those docs, the lab will feel like guesswork.
 
-**Order matters:** Lab 4's `Product` model is Lab 5's starting point. Do not start Lab 5 on a broken Lab 4. Lab 5 is optional and assumes you have done `docs/13`; do that brief on 3 Dec if you intend to attempt the lab.
+| Lab | Build | Do after | Weight | Optional book grounding |
+|---|---|---|---|---|
+| **Lab 0** | HelloForm | `docs/00`–`docs/03` | First build — ungraded | Ch 2: *Latin Translator*, *Heads or Tails* |
+| **Lab 1** | Calculator | `docs/02`–`docs/05` (radios are Ch 4) | Formative — hand in, not graded | Ch 3: *Tip, Tax, and Total*, *Celsius and Fahrenheit Converter* |
+| **Lab 2** | Lotto | `docs/05`–`docs/08` | Pass/fail | Ch 5: *Random Number Guessing Game*, *Dice Simulator*; Ch 7: *Charge Account Validation*, *Slot Machine* |
+| **Lab 3** | Text editor | `docs/06`, `docs/09` | Pass/fail | Ch 5: *Random Number File Writer/Reader*; Ch 8: *Word Counter*, *Sentence Capitalizer*, *Vowels and Consonants* |
+| **Lab 4** | Store | `docs/10`–`docs/12` | Graded + **report** | Ch 10: *RetailItem Class*, *Employee Class*; Ch 11: *Playlist Application* |
+| **Lab 5** | Warehouse | `docs/13`, `docs/15` | Optional, grade lift | Ch 12: *Ship, CruiseShip, CargoShip*, *String Extension Methods*, *Crypto Interface* |
+| **Lab 6** | StudyTracker capstone | `docs/10`–`docs/15` | Optional, best exam practice | Ch 10 *Employee/RetailItem*, Ch 11 *Playlist*, Ch 15 *Unique Words* |
+
+**Order matters:** Lab 0 teaches the form loop; Lab 1 adds arithmetic and radios; Lab 2 adds arrays/loops; Lab 3 adds files/strings; Lab 4 is the class-based main lab; Lab 5 is inheritance/polymorphism; Lab 6 combines everything with LINQ. Do not start Lab 5 on a broken Lab 4. Lab 5 also needs `docs/15` for its LINQ summary, and Lab 6 needs `docs/10`–`docs/15`; read those briefs before the lab — not after.
+
+There are **no dates and no 23:59 deadlines** in this course. Finish the gate, build the lab, pass its acceptance list, then move on. If you want a deadline, set your own; the course will not impose one.
 
 ---
 
@@ -42,7 +48,7 @@ Per lab:
 
 ## Submission
 
-- One folder per lab: `Lab1Calculator/`, `Lab2Lotto/`, ... containing the `.sln` and the project folder.
+- One folder per lab: `HelloForm/`, `Lab1Calculator/`, `Lab2Lotto/`, ... containing the `.sln` and the project folder.
 - Exclude `bin/` and `obj/`.
 - Include `README.txt` with: your name, lab, date, how to run, known limitations (honest limitations do not lose marks; hidden ones do).
 - Lab 4 and Lab 5 also include `report.md` (template at the end of each lab).

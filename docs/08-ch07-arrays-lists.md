@@ -46,7 +46,27 @@ int[] b = a;        // copy of the REFERENCE — a and b point to the SAME array
 b[0] = 99;          // a[0] is now 99 too
 ```
 
-This one behaviour explains: why a method can change your array's contents, why two forms accidentally share a list, and why `List<T> b = a` is not a backup. To copy an array: `int[] b = (int[])a.Clone();` or `a.ToArray()` (LINQ) or `new List<int>(a)`.
+This one behaviour explains: why a method can change your array's contents, why two forms accidentally share a list, and why `List<T> b = a` is not a backup. To copy an array: `int[] b = (int[])a.Clone();` or `new List<int>(a)`.
+
+### Arrays and lists in methods
+
+Because an array is a reference type, a method receives a copy of the **reference**, not a copy of the whole array. It can change the elements, and the caller sees those changes:
+
+```csharp
+private void Fill(int[] data)
+{
+    data[0] = 99;               // visible to caller: same array object
+    data = new int[10];         // NOT visible: only the local reference changed
+}
+
+int[] nums = { 1, 2, 3 };
+Fill(nums);
+// nums[0] == 99, nums.Length == 3
+```
+
+Read that twice. The method can do `data[0] = 99` because `data` points at the caller's array. But `data = new int[10]` only repoints the local variable; the caller's `nums` still points at the original three-element array. The same rule applies to `List<T>` and to class objects.
+
+The exam loves this distinction: **the object is shared; the variable is not.**
 
 `string` is a reference type but **immutable** — every "modification" returns a new string, so it *behaves* like a value in assignments. That special case is Ch 8.
 
@@ -87,6 +107,8 @@ int age = int.Parse(parts[1]);
 
 **Files ↔ arrays:**
 
+> `File.ReadAllLines` and `File.WriteAllLines` live in `System.IO`. Add `using System.IO;` at the top of `Form1.cs` (same rule as `docs/06`), otherwise you get `CS0246`.
+
 ```csharp
 string[] lines = File.ReadAllLines("data.txt");      // whole file, one call
 File.WriteAllLines("out.txt", lines);                // array → file
@@ -97,6 +119,13 @@ Both throw `FileNotFoundException` / `IOException` — guard or catch.
 ---
 
 ## The algorithms you must be able to write
+
+Every snippet below assumes a real array named `a` and, for the search, a value named `target`:
+
+```csharp
+int[] a = { 3, 7, 1, 9, 4 };
+int target = 7;
+```
 
 ```csharp
 // sum and average
@@ -131,8 +160,17 @@ for (int i = 1; i < a.Length; i++)
 Array.Sort(a);                       // ascending, in place
 Array.Reverse(a);                    // descending after Sort
 int idx = Array.BinarySearch(a, 7);  // requires SORTED; negative if absent
-bool has = a.Contains(7);            // LINQ, Ch 15 (or List.Contains)
+int first = Array.IndexOf(a, 7);     // -1 if absent; works on UNSORTED arrays
+bool has = first != -1;
+
+// Search only the already-filled part: start at 0, check i elements
+int inFilledPart = Array.IndexOf(a, 7, 0, i);
 ```
+
+- `Array.IndexOf(array, value)` is the linear search built in. It returns `−1` when absent.
+- The 4-argument overload is `Array.IndexOf(array, value, startIndex, count)`. Lab 2 uses it to search only `draw[0..i-1]` while the rest of the array is still zero.
+- `Array.BinarySearch` needs a sorted array; `IndexOf` does not. When in doubt, use `IndexOf`.
+- `string.Join(" ", words)` is the inverse of `Split`; it also works on an `int[]` (`string.Join(" ", draw)`), which is how Lab 2 displays a row.
 
 Selection sort and binary search are in the book to teach the *idea*; in real code use `Array.Sort` / `List.Sort`. Exam may ask: "vilket krav har binär sökning?" → array must be sorted. "Vad är komplexiteten?" is beyond this course — don't chase it.
 
@@ -156,11 +194,22 @@ jagged[2] = new int[] { 7 };
 
 - `grid.Length` = **total** elements (12), not rows. Use `GetLength(0)` / `GetLength(1)`.
 - `grid[1, 2]` is `[row, column]`. Nested `for` with `r` outer, `c` inner matches memory order and printing order.
+- Declare the loop variables and accumulator before the nested loop:
+  ```csharp
+  int[,] grid = new int[3, 4];
+  int sum = 0;
+  for (int r = 0; r < grid.GetLength(0); r++)
+      for (int c = 0; c < grid.GetLength(1); c++)
+          sum += grid[r, c];
+  ```
+  `grid.Length` is **12** (total cells); `grid.GetLength(0)` is **3** rows and `grid.GetLength(1)` is **4** columns. Mixing these up is an exam favourite.
 - Jagged `[][]`: each row is its own array; `jagged[1].Length` may differ from `jagged[0].Length`.
 
 ---
 
 ## `List<T>`
+
+`List<T>` is a **generic** class: the `<T>` is a placeholder for the type of item you want to store. `List<int>` stores `int`s, `List<string>` stores strings, `List<Product>` stores `Product` objects once you write that class in `docs/11`. You choose the type when you create the list; the list then gives you type-safe `Add`, indexing, and `Count`.
 
 ```csharp
 List<int> numbers = new List<int>();      // empty, grows as needed
@@ -193,6 +242,16 @@ foreach (int n in numbers)
 **Both are reference types.** `List<int> b = a;` aliases. `new List<int>(a)` copies.
 
 `List<T>` lives in `System.Collections.Generic` — add `using System.Collections.Generic;` at the top (the WinForms template already includes it).
+
+**Refresh a ListBox after changing a list:** WinForms does not watch your `List<T>`. `Items.Clear()` and re-add the current contents:
+
+```csharp
+lstNumbers.Items.Clear();
+for (int i = 0; i < numbers.Count; i++)
+    lstNumbers.Items.Add(numbers[i]);
+```
+
+Do this after `Add`, `Remove`, `Sort`, or any change the user must see.
 
 **Never modify a collection inside `foreach`** (`InvalidOperationException: Collection was modified`). Iterate backwards with a `for` if you must remove:
 
@@ -261,7 +320,7 @@ for (int i = list.Count - 1; i >= 0; i--)
 - Clear: `_numbers.Clear()` **and** `lstNumbers.Items.Clear()` — two different collections.
 - Then prove aliasing: add `List<int> copy = _numbers; copy.Add(999);` and refresh only `_numbers`. Explain why 999 appears.
 
-**Lab 2 (Lotto)** is due 29 Nov at 23:59: 7 unique numbers from 1–35, sorted display, a `List<int>` of draws, and duplicate rejection. This chapter is the whole lab — do the lab instead of more exercises.
+**Lab 2 (Lotto)** comes after this chapter: 7 unique numbers from 1–35, sorted display, a `List<int>` of draws, and duplicate rejection. This chapter is the whole lab — do the lab instead of more exercises. No deadline.
 
 > **No looking back yet.** If a line feels unfamiliar, the explanation above is the reference — that is normal while learning.
 

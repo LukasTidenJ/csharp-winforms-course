@@ -166,7 +166,7 @@ No lab for this chapter. Do this on paper:
 
 1. Convert 7, 42, 100, 255 to 8-bit binary and back.
 2. Write the five CPU components on paper, then explain RAM's two properties out loud.
-3. Explain to an imaginary friend: "varför blir `int x = "5";` ett kompileringsfel men `int.Parse("hej")` ett körtidsfel?" If you can, you already understand Ch 3's whole problem.
+3. Explain to an imaginary friend: "varför blir `int x = "5";` ett kompileringsfel men `int.Parse("hej")` ett körtidsfel?" (`int.Parse` means "turn this text into an `int`"; it can only fail when the program runs, because the text is not known until then. You will use it in `docs/04`.) If you can, you already understand Ch 3's whole problem.
 
 > **No looking back yet.** If a line feels unfamiliar, the explanation above is the reference — that is normal while learning.
 

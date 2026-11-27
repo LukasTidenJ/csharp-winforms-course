@@ -82,7 +82,7 @@ DateTime today = DateTime.Today;        // date, 00:00
 int year  = now.Year;
 int month = now.Month;                  // 1–12
 int day   = now.Day;
-DayOfWeek dow = now.DayOfWeek;          // enum: Monday ... Sunday
+DayOfWeek dow = now.DayOfWeek;          // an enum (see the enum section below): Monday ... Sunday
 
 DateTime nextWeek = now.AddDays(7);     // RETURNS a new DateTime
 DateTime later    = now.AddHours(2).AddMinutes(30);
@@ -132,10 +132,12 @@ OrderStatus fromText = (OrderStatus)Enum.Parse(typeof(OrderStatus), "Paid");
 bool ok = Enum.TryParse("Paid", out OrderStatus parsed);
 ```
 
+`typeof(OrderStatus)` produces a **`Type` object** — a description of the type, needed by APIs such as `Enum.Parse`. You do not use `typeof` often; recognise it as “the type itself, not an instance”. `Enum.TryParse` is the safe version: it returns `false` instead of throwing.
+
 - Under the hood an enum is an integer type (`int` by default). `New` = 0 unless you assign: `Paid = 5` makes `Shipped = 6` unless overridden.
 - **0 should be a meaningful default** — an enum variable that was never assigned is `0`. Adding `None = 0` is a common guard.
 - Any integer can be cast to an enum, even an undefined one: `(OrderStatus)99` is legal and `ToString()` gives `"99"`. `Enum.IsDefined` checks.
-- An enum is a **value type**, can be a `switch` subject (Ch 4), a `Dictionary` key, a method parameter — much safer than passing `"Paid"` strings.
+- An enum is a **value type**, can be a `switch` subject (`docs/05`), a `Dictionary` key, a method parameter — much safer than passing `"Paid"` strings.
 - Declare enums at **namespace level** (outside the class) or nested in a class; not inside a method.
 
 ---
@@ -159,6 +161,9 @@ else
 
 foreach (KeyValuePair<string, decimal> kv in prices)
     lst.Items.Add($"{kv.Key}: {kv.Value:C}");
+
+// KeyValuePair<K,V> is what a Dictionary hands you in foreach:
+// kv.Key is the key, kv.Value is the value. You can also write var kv.
 
 prices.Remove("te");
 ```
@@ -196,7 +201,7 @@ lbl.Text = person.name + " " + person.age;
 
 - A tuple is a **value type** (`ValueTuple`), cheap, and ideal for a method returning "success + value" or "min + max".
 - Names (`ok`, `result`) are compile-time only; at runtime it is `Item1`, `Item2`.
-- Tuples are not a replacement for a class when the data has behaviour or is passed around widely. For a lab model with methods, write a class (Ch 10).
+- Tuples are not a replacement for a class when the data has behaviour or is passed around widely. For a lab model with methods, write a class (`docs/11`).
 - `==` works on tuples element-wise; `Equals` too.
 
 ---
@@ -246,13 +251,13 @@ lbl.Text = person.name + " " + person.age;
 
 **Now build it.** Build "Bokhandel" — `txtTitle`, `txtPrice`, `btnAdd`, `lstBooks`, `lblTotal`.
 
-- `struct Book { public string Title; public decimal Price; }` and a `List<Book>` field.
+- `struct Book { public string Title; public decimal Price; }` and a `List<Book>` field. (Public fields are acceptable for this tiny struct; `docs/11` explains why classes use properties instead.)
 - Add via `TryParse` for price; show `$"{b.Title} – {b.Price:C}"`.
 - A `Dictionary<string, int>` counting how many times each title was added.
 - Show `DateTime.Now.ToString("HH:mm")` in a status label.
 - Then convert `Book` to a `class` and observe that nothing else changes — that is the point: the choice is about semantics, not syntax.
 
-**Lab 4 (store)** starts from this: a `Product` class (Ch 10) held in a `List<Product>`, with a `Dictionary` for category lookup and `DateTime` for order timestamps.
+**Lab 4 (store)** starts from this: a `Product` class (`docs/11`) held in a `List<Product>`, with a `Dictionary` for category lookup and `DateTime` for order timestamps.
 
 > **No looking back yet.** If a line feels unfamiliar, the explanation above is the reference — that is normal while learning.
 

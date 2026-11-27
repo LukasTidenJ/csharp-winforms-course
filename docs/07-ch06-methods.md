@@ -15,7 +15,6 @@ This chapter gives names to blocks of code so you can reuse them. If you remembe
 - **`void`** means “returns nothing”; otherwise the method returns a value of the declared type.
 - **Parameters** receive arguments; the names inside the method are local to it.
 - **By value:** changing an `int` parameter does not change the caller's variable.
-- **Arrays are different:** the method gets a copy of the reference, so changing array contents is visible outside.
 - **`ref`** lets the method change the caller's variable; it must already be initialized.
 - **`out`** also lets the method assign the caller's variable; the method must assign it before returning.
 - **Scope:** a local dies at the end of its block; two methods can reuse the same local name.
@@ -45,7 +44,7 @@ lblTotal.Text = sum.ToString("C");
 ```
 
 - **Parameter** = the variable in the definition. **Argument** = the value at the call site. Exam asks the difference by name.
-- The **return type** is `void` if nothing comes back, otherwise a type (`int`, `string`, `decimal`, `bool`, even an array or object).
+- The **return type** is `void` if nothing comes back, otherwise a type (`int`, `string`, `decimal`, `bool`).
 - A `void` method may use `return;` to exit early, but cannot `return value;`.
 - A non-void method **must** return a value on every path. The compiler enforces it (`CS0161: not all code paths return a value`).
 - `return` ends the method immediately — code after it in the same block is unreachable (`CS0162` warning).
@@ -89,21 +88,7 @@ AddOne(x);
 // x is still 10
 ```
 
-For **value types** (`int`, `double`, `decimal`, `bool`, `char`, `struct`) the method gets a copy. For **reference types** (`string`, arrays, `List<T>`, objects) the method gets a copy of the *reference*, so it can modify the object's contents but not reassign the caller's variable:
-
-```csharp
-private void Fill(int[] data)
-{
-    data[0] = 99;               // visible to caller: same array object
-    data = new int[10];         // NOT visible: only the local reference changed
-}
-
-int[] nums = { 1, 2, 3 };
-Fill(nums);
-// nums[0] == 99, nums.Length == 3
-```
-
-That distinction — *the object is shared, the variable is not* — is Ch 7's core and a standing exam favourite.
+For the types you know so far — `int`, `double`, `decimal`, `bool`, `char` — the method gets a copy, as shown above. **Arrays, `List<T>`, and objects are reference types**, and they behave differently when passed to a method. You have not met them yet; `docs/08` explains arrays and lists, including the exact `Fill(int[] data)` example and why it can change the caller's contents. Do not skip ahead: finish this chapter with value types and `ref`/`out` first.
 
 ---
 
@@ -147,7 +132,7 @@ if (TryDivide(10, 4, out decimal q))
 
 `int.TryParse(text, out n)` is the canonical `out` method: the `bool` is the success flag, `out` carries the parsed number.
 
-**Do not overuse `ref`.** If a method needs to return two things, prefer a tuple (Ch 9) or a small class. `ref` is for swap-style in-place changes.
+**Do not overuse `ref`.** If a method needs to return two things, prefer a tuple (`docs/10`) or a small class (`docs/11`). `ref` is for swap-style in-place changes.
 
 ---
 
@@ -167,8 +152,8 @@ private void btnB_Click(object sender, EventArgs e)
 
 - **Local** variables: from declaration to the end of the enclosing block (`{ }`). Two methods may each have a `count` with no conflict.
 - **Parameters** are locals too.
-- **Fields** are visible to every method of the class — that is how state survives between calls (Ch 3.9).
-- A local may **shadow** a field of the same name; inside the method the local wins. Avoid it: `this._total` vs `_total` confusion is a real bug source. (The book uses `this.` in Ch 11 to disambiguate.)
+- **Fields** are visible to every method of the class — that is how state survives between calls (`docs/04`).
+- A local may **shadow** a field of the same name; inside the method the local wins. Avoid it: `this._total` vs `_total` confusion is a real bug source. (`docs/12` uses `this._total` when a parameter and field share a name.)
 - Blocks inside a method also scope: a variable declared inside a `for` body is gone after the loop.
 
 **Call stack, one line:** each call pushes a frame with its parameters and locals; `return` pops it. Deep recursion → `StackOverflowException` (not catchable). Recursion is Appendix K material, not this course.
@@ -197,11 +182,10 @@ Set a breakpoint in the caller, press F11 on the call, and watch the parameter v
 3. **`out` not assigned on every path** → `CS0177`. Assign `result = 0` before the early `return false`.
 4. **Non-void method with a path that returns nothing** → `CS0161`.
 5. **`return` in a `void` method with a value** → `CS0127`.
-6. **Method name collision with a control/event** — you cannot have two methods with the same name and same parameter list in one class (`CS0111`). Overloading needs *different* parameter lists (Ch 10).
-7. **Calling an instance method from `static`** — Ch 10. Until then, everything is instance.
+6. **Method name collision with a control/event** — you cannot have two methods with the same name and same parameter list in one class (`CS0111`). Overloading needs *different* parameter lists (`docs/11`).
+7. **Calling an instance method from `static`** — `docs/11`. Until then, everything is instance.
 8. **Confusing `Console.WriteLine`/`MessageBox.Show` with returning a value.** Printing is not returning.
-9. **Modifying an array parameter and expecting the caller's *variable* to change.** Contents change; reassignment does not.
-10. **A method that both computes and writes to a label** — untestable, unreusable. Split it.
+9. **A method that both computes and writes to a label** — untestable, unreusable. Split it.
 
 ---
 

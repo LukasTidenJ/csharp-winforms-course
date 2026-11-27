@@ -65,7 +65,7 @@ This is worth knowing precisely, because it explains why your program sometimes 
               │
               │  (1) BUILD  — csc compiles .cs → .exe
               ▼
-      HelloWinForms.exe        ← a file in bin\Debug
+      HelloForm.exe        ← a file in bin\Debug
       contains IL (Intermediate Language), a half-compiled form
               │
               │  (2) START — the CLR loads the .exe
@@ -112,21 +112,21 @@ Your professor requires **.NET 6+**, so this course uses **.NET 8+ (`net8.0-wind
 ## 4. Solution, project, file — three nesting levels
 
 ```
-HelloWinForms.sln                  ← SOLUTION: a container for 1..n projects.
+HelloForm.sln                  ← SOLUTION: a container for 1..n projects.
  │  (plain text; double-click opens VS. You rarely edit it.)
  │
- └── HelloWinForms\                ← PROJECT: one compile unit → one .exe
+ └── HelloForm\                ← PROJECT: one compile unit → one .exe
      │  (folder)
-     ├── HelloWinForms.csproj      ← the project file: which files, which
+     ├── HelloForm.csproj      ← the project file: which files, which
      │                               framework, which output type, which
      │                               references. The real configuration.
      ├── Program.cs                ← entry point: static void Main()
      ├── Form1.cs                  ← YOUR code for the window
      ├── Form1.Designer.cs         ← MACHINE code for the window
      ├── Form1.resx                ← resources (images, icons) for the form
-     ├── App.config                ← runtime config (rarely touched)
+     ├── App.config                ← .NET Framework only — NOT in your .NET 8 project
      ├── Properties\
-     │   └── AssemblyInfo.cs       ← assembly metadata: version, title
+     │   └── AssemblyInfo.cs       ← .NET Framework only — NOT in your .NET 8 project
      ├── bin\Debug\                ← build output. Generated. Ignore.
      └── obj\                      ← intermediate build junk. Generated. Ignore.
 ```
@@ -141,37 +141,30 @@ HelloWinForms.sln                  ← SOLUTION: a container for 1..n projects.
 
 ### 5.1 `Program.cs`
 
-```csharp
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
-using System.Windows.Forms;
+This is the file your .NET 8 project actually creates. The book's Ch 1 shows the older .NET Framework version with two `Application.*` lines instead of `ApplicationConfiguration.Initialize()`; the effect is the same. If your file looks like the shorter version below, nothing is missing.
 
-namespace HelloWinForms
+```csharp
+namespace HelloForm;
+
+static class Program
 {
-    static class Program
+    [STAThread]
+    static void Main()
     {
-        [STAThread]
-        static void Main()
-        {
-            Application.EnableVisualStyles();
-            Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new Form1());
-        }
+        ApplicationConfiguration.Initialize();
+        Application.Run(new Form1());
     }
 }
 ```
 
 | Piece | Meaning |
 |---|---|
-| `using System.Windows.Forms;` | "let me write `Form` instead of `System.Windows.Forms.Form`". A *shortcut*, not an import of code. It does not affect what gets compiled in any meaningful way. |
-| `namespace HelloWinForms { ... }` | a name box around everything in this file. Two files in the same namespace can see each other's types by short name. Your project name becomes the namespace. |
+| `namespace HelloForm;` | a name box around everything in this file. The semicolon form is **file-scoped**: it applies to the rest of the file. Two files in the same namespace can see each other's types by short name. Your project name becomes the namespace. |
+| implicit usings | .NET 8 projects import `System`, `System.Windows.Forms`, etc. automatically; you do not see the long `using` list in every file. You can still add your own `using System.IO;` when a chapter asks. |
 | `static class Program` | a class that cannot be instantiated; it exists only to host `Main`. |
 | `[STAThread]` | an **attribute**: "run this thread in Single-Threaded Apartment mode". Required for clipboard, drag-drop, and common dialogs to work correctly. WinForms apps need it; deleting it causes weird COM errors later. It is boilerplate — keep it. |
 | `static void Main()` | **the entry point.** The CLR looks for exactly this signature (`Main`, `static`, returns `void` or `int`, takes no args or `string[]`) and starts there. |
-| `Application.EnableVisualStyles()` | tells Windows to draw controls with the modern themed look instead of Windows 95 grey. Delete the line and your buttons turn flat and ugly. |
-| `Application.SetCompatibleTextRenderingDefault(false)` | picks the newer text-measuring engine. Must be called before any window is created. Boilerplate. |
+| `ApplicationConfiguration.Initialize()` | one generated call that does the work of the old `EnableVisualStyles()` + `SetCompatibleTextRenderingDefault(false)` pair: modern themed controls and the current text engine. Must run before any window exists. Keep it. |
 | `Application.Run(new Form1())` | creates one `Form1` object and starts the **message loop**. This call does not return until the form closes. |
 
 That last line is the whole architecture in miniature: **`new Form1()`** is the object; `Application.Run` is the engine that keeps it alive and feeds it events.
@@ -179,27 +172,18 @@ That last line is the whole architecture in miniature: **`new Form1()`** is the 
 ### 5.2 `Form1.cs` — the file you own
 
 ```csharp
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
+namespace HelloForm;
 
-namespace HelloWinForms
+public partial class Form1 : Form
 {
-    public partial class Form1 : Form
+    public Form1()
     {
-        public Form1()
-        {
-            InitializeComponent();
-        }
+        InitializeComponent();
     }
 }
 ```
+
+The book prints the same class with a block-scoped `namespace HelloForm { ... }` and a long list of `using` lines. Both are valid C#; your template uses the shorter modern style. The part that matters — `public partial class Form1 : Form`, the constructor, and `InitializeComponent()` — is identical.
 
 | Piece | Meaning |
 |---|---|
@@ -215,7 +199,7 @@ namespace HelloWinForms
 Trimmed:
 
 ```csharp
-namespace HelloWinForms
+namespace HelloForm
 {
     partial class Form1
     {
@@ -247,8 +231,8 @@ namespace HelloWinForms
 | Piece | Meaning |
 |---|---|
 | `partial class Form1` (again) | the same class as in `Form1.cs`, different half. |
-| `components` | a bag holding non-visual components (timers, dialogs) so they get disposed. |
-| `Dispose` | cleanup when the form closes. `base.Dispose` matters — it chains to `Form.Dispose`. Don't touch. |
+| `components` | a bag holding non-visual components (timers, dialogs) so they get disposed. You do not need to understand this field yet — it is generated boilerplate. |
+| `Dispose` | cleanup when the form closes. `base.Dispose` matters — it chains to `Form.Dispose`. **You are not expected to understand this method yet**; it is here so the file holds no surprises. Don't touch. |
 | `SuspendLayout()` / `ResumeLayout()` | "stop recalculating layout while I move 40 controls around, then do it once". Performance. |
 | `AutoScaleMode.Font` | scales the layout with the system font size — why your form looks right on a 125 % DPI screen. |
 | `ClientSize` | inner size in pixels, *excluding* title bar and borders. |
@@ -315,7 +299,7 @@ Two exceptions worth knowing now, both used in labs:
 
 ## 8. The build system, in one paragraph
 
-`HelloWinForms.csproj` is a short **SDK-style** project file: `<OutputType>WinExe</OutputType>`, `<TargetFramework>net8.0-windows</TargetFramework>`, `<UseWindowsForms>true</UseWindowsForms>`, and `<Nullable>enable</Nullable>`. Unlike old .NET Framework projects, it does **not** list every `.cs` file — the SDK includes all `.cs` files under the project folder automatically. Adding a class via **Project → Add → Class** is still the habit to keep; if you drop a file into the folder, it is included on the next build. If a type is still “not found”, check the namespace and the file's location (`CS0246`).
+`HelloForm.csproj` is a short **SDK-style** project file: `<OutputType>WinExe</OutputType>`, `<TargetFramework>net8.0-windows</TargetFramework>`, `<UseWindowsForms>true</UseWindowsForms>`, and `<Nullable>enable</Nullable>`. Unlike old .NET Framework projects, it does **not** list every `.cs` file — the SDK includes all `.cs` files under the project folder automatically. Adding a class via **Project → Add → Class** is still the habit to keep; if you drop a file into the folder, it is included on the next build. If a type is still “not found”, check the namespace and the file's location (`CS0246`).
 
 
 ---
@@ -346,11 +330,9 @@ Still no event handlers. Just prove you understand design time vs runtime and ge
 
 ---
 
----
-
 ## 9. Gate: 5 questions
 
-Answer without scrolling up. Write your answers down, then check with me.
+Answer without scrolling up. Write your answers down, then compare with the key below.
 
 1. What is the difference between a *solution* and a *project*, and which file is which?
 2. Why does `Form1` exist as two files, and what does `partial` do?
@@ -358,4 +340,12 @@ Answer without scrolling up. Write your answers down, then check with me.
 4. You add `label1.Text = "x";` in the constructor. The designer also set `label1.Text = "y";`. Which one do you see at runtime, and why?
 5. Name one thing that makes code compile in .NET 8+ but not in .NET Framework.
 
-When you have answers — right or wrong — tell me and I grade them, then we start `docs/02` (Ch 1: what the machine actually is) and `docs/03` (Ch 2: your first real form — types, conversion and the `Parse`/`TryParse` trap arrive in `docs/04`).
+### Key
+
+1. A **solution** (`.sln`) groups projects; a **project** (`.csproj`) builds one program. You open the `.sln`; the `.csproj` names the target framework and files.
+2. `Form1.cs` holds your code; `Form1.Designer.cs` holds generated control creation/layout. `partial` tells the compiler the two halves are one class.
+3. It starts the message loop and shows the first form. Without it, `Main` returns immediately and the process exits with no window.
+4. `"x"` — your constructor runs **after** `InitializeComponent()`, so your assignment wins. If you set it before the call, the designer's value would win.
+5. Anything using an API added after .NET Framework 4.8 — e.g. `DateOnly` or `Random.Shared` (both .NET 6). The target framework decides which APIs exist; the C# version alone does not.
+
+**Next:** `docs/02` (Ch 1 — what the machine actually is), then `docs/03` (Ch 2 — your first real form). Types, conversion and the `Parse`/`TryParse` trap arrive in `docs/04`.

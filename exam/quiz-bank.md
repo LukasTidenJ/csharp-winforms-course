@@ -378,7 +378,7 @@ Console.WriteLine(s);
 - A. `dict["k"]`
 - B. `dict.TryGetValue("k", out int v)`
 - C. `dict.Get("k")`
-- D. `dict.Contains("k")` then `dict["k"]` — still throws
+- D. `dict.Keys.Contains("k")` then `dict["k"]` — works, but does two lookups (the key can disappear between them)
 
 ---
 

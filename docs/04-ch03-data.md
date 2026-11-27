@@ -40,6 +40,10 @@ Read the sections, then build the Kvitto exercise at the end.
 
 `double` is binary floating point: `0.1` cannot be represented exactly. `decimal` is base-10: exactly what a cash register needs. The exam asks "vilken typ för pris?" → `decimal`.
 
+> **`null` in one box.** `null` means “this reference points to no object”. A `string` variable can be `null`; an `int` cannot. Reading a member of `null` (`s.Length`, `s.ToUpper()`) throws `NullReferenceException`. Test it with `s == null` or `s != null`. A TextBox's `Text` is `""` when empty, never `null`. `docs/12` covers `?.` and `??`; for now, just recognize null and guard it.
+
+> **`Console.WriteLine` in exam questions.** A WinForms app has no console window. When an exam snippet says `Console.WriteLine(x)`, read it as “print `x`”. To see the same value in your app, write `lblResult.Text = x.ToString();`. You do not need to add a console to your project.
+
 **Declaration, assignment, initialisation:**
 
 ```csharp
@@ -47,8 +51,11 @@ int count;              // declaration; local variable is UNASSIGNED
 count = 5;              // assignment
 int total = 0;          // declaration + initialisation
 int a = 1, b = 2;       // two in one line (legal, use sparingly)
+var count = 5;          // var = "compiler, infer the type from the right side" → int
 const double TaxRate = 0.25;   // named constant: must be initialised here, never changes
 ```
+
+**`var` in one paragraph.** `var` is not “no type”; it is “the compiler writes the type for me”. `var count = 5;` is exactly `int count = 5;`. Course rule: use `var` only when the type is obvious from the right-hand side, and never for a bare number or string (`var x = 5;` is worse than `int x = 5;`). You will need `var` for anonymous objects and tuple deconstruction in later chapters; everywhere else, write the type.
 
 Using an **unassigned local** is a compile error (`CS0165: Use of unassigned local variable`). A **field** (declared in the class, outside any method) is automatically `0`/`false`/`null` — that difference is exam material.
 
@@ -66,7 +73,7 @@ int    w = (2 + 3) * 4;  // 20     parentheses first
 
 Order of precedence (high → low): `()` → unary `-` `!` → `* / %` → `+ -` → comparisons → `&&` → `||` → assignment. When unsure, parenthesise — it costs nothing and examiners love it.
 
-**Combined assignment:** `x += 3` is `x = x + 3`; same for `-=`, `*=`, `/=`, `%=`. **Increment:** `x++` adds 1. Prefix vs postfix matters only inside a larger expression (Ch 5).
+**Combined assignment:** `x += 3` is `x = x + 3`; same for `-=`, `*=`, `/=`, `%=`. **Increment:** `x++` adds 1. Prefix vs postfix matters only inside a larger expression (`docs/06`).
 
 **Overflow:** `int big = int.MaxValue; big = big + 1;` wraps to `−2 147 483 648` (unchecked by default). For money-sized sums use `long`/`decimal`. `int.MaxValue` and `int.MinValue` are worth remembering.
 
@@ -95,8 +102,20 @@ decimal money = decimal.Parse(txtMoney.Text);
 **Culture-proof alternative** (use it whenever input may come from either convention):
 
 ```csharp
-double d = double.Parse(txt.Text, System.Globalization.CultureInfo.InvariantCulture);
+using System.Globalization;
+
+double d = double.Parse(txt.Text, CultureInfo.InvariantCulture);
 ```
+
+**The reverse — writing a culture-independent string** (needed for CSV, SQL, and any file another machine will read):
+
+```csharp
+decimal price = 49.9m;
+string fileValue = price.ToString(CultureInfo.InvariantCulture);   // "49.9"  dot
+string uiValue    = price.ToString("C");                            // "49,90 kr" sv-SE
+```
+
+Course rule: **UI uses the current culture; files/CSV use `InvariantCulture`; SQL literals always use `.`**. Pick one rule per direction and apply it consistently — mixing them is the classic “works on my machine” bug. `Convert.ToDecimal("49.9", CultureInfo.InvariantCulture)` is the matching reader.
 
 `int.Parse("42")` → 42. `int.Parse("4.2")` → FormatException (ints have no decimal part). `int.Parse("")` → FormatException. `int.Parse(null)` → ArgumentNullException.
 
@@ -105,6 +124,8 @@ double d = double.Parse(txt.Text, System.Globalization.CultureInfo.InvariantCult
 ```csharp
 double d = 3.9;
 int i = (int)d;          // 3   — truncation toward zero
+// int bad = 3.9;        // CS0266: cannot implicitly convert 'double' to 'int'
+//                       // you must cast: (int)3.9
 int j = Convert.ToInt32(3.9);  // 4 — rounds to nearest even! 2.5 → 2, 3.5 → 4
 int k = (int)Math.Round(3.9);  // 4
 ```
@@ -116,6 +137,8 @@ Implicit conversions widen without loss (`int` → `double` → `decimal`). Narr
 ---
 
 ## Formatting output: `ToString`
+
+> **All formatted output below assumes Swedish Windows culture** (comma decimal, space thousands separator, `kr`). The exam assumes it too. On an English machine you will see `1,234.57` and `$`; the *shape* is the same. If your output looks different, check `Control Panel → Region`, or pass `CultureInfo` explicitly when it matters.
 
 ```csharp
 double v = 1234.5678;
@@ -132,7 +155,31 @@ v.ToString("E2")   // "1,23E+003"  scientific
 - Output follows the machine's culture. On Swedish Windows you get comma and `kr`; on English, dot and `$`. The exam may ask what `1234.5.ToString("N2")` produces — answer with the *format's shape*, and note that the separator depends on culture.
 - `ToString()` with no format on a `double` gives the shortest round-trippable text (`2.5`, not `2.500000`).
 
-**Interpolation preview** (Ch 8 makes it official): `$"Total: {total:C}"` is `"Total: " + total.ToString("C")`.
+---
+
+## String interpolation — the formatting shortcut you will use constantly
+
+From this point on, the course uses **interpolated strings**. They are not a new data type; they are a shorter way to build a string from pieces.
+
+```csharp
+decimal total = 1234.5m;
+string name = "Anna";
+
+string a = "Total: " + total.ToString("C") + " för " + name;   // concatenation
+string b = $"Total: {total:C} för {name}";                    // interpolation
+// a and b contain the same text
+```
+
+Rules:
+
+- The string starts with `$` before the opening quote: `$"..."`.
+- Inside `{ }` you put any expression: a variable, `total.ToString("C")`, even `2 + 3`.
+- The expression is converted to text automatically.
+- A format after a colon applies to that value: `{total:C}`, `{price:F2}`, `{count:D3}`.
+- To show a literal brace, double it: `$"{{}}"`
+- Interpolation is still just string concatenation underneath. It does not change the value; it only changes how the value is written.
+
+The book introduces interpolation in Ch 8; this course introduces it here because it makes every later example easier to read. You can always use `+` instead if you prefer.
 
 ---
 
@@ -158,11 +205,11 @@ catch (DivideByZeroException)
 - The program does **not** crash if the exception is caught. Uncaught → the yellow "unhandled exception" dialog and the app dies.
 - Catch **specific** types, most specific first. `catch (Exception ex)` catches everything and hides bugs; use it only as a last resort around user input.
 - `ex.Message` is the runtime's text ("Input string was not in a correct format."). `ex.GetType().Name` gives `FormatException`.
-- You can throw your own: `throw new ArgumentException("Ålder måste vara positiv");` (Ch 11/12 use this in constructors).
+- The message is for the user; `ex.Message` is often too technical to show directly. `MessageBox.Show("Ange ett heltal.")` is friendlier.
 
-**Three exception families you will meet:** `FormatException` (bad text → number), `DivideByZeroException` (integer `/ 0`; `double / 0` gives `Infinity`, not an exception), `NullReferenceException` (calling a method on `null` — Ch 11).
+**Two exception families you will meet in this chapter:** `FormatException` (bad text → number) and `DivideByZeroException` (integer `/ 0`; `double / 0` gives `Infinity`, not an exception). Later chapters add more; you do not need them yet.
 
-**`TryParse` is the polite version** (Ch 4 §4.5, but you will want it in Lab 1):
+**`TryParse` is the polite version** (taught fully in `docs/05`, but you will want it in Lab 1). The `if`/`else` below is the plain-English version: *if the text is a number, do the first block; otherwise do the second.* `docs/05` teaches decisions properly; you only need this shape here.
 
 ```csharp
 int n;
@@ -172,7 +219,7 @@ else
     MessageBox.Show("Inte ett heltal.");
 ```
 
-No exception, returns `true`/`false`, puts the value in `n`. If parsing fails, `n` is `0`. This is the standard way to validate input, and it is why the `out` keyword exists (Ch 6).
+No exception, returns `true`/`false`, puts the value in `n`. If parsing fails, `n` is `0`. This is the standard way to validate input, and it is why the `out` keyword exists (`docs/07`).
 
 ---
 
@@ -235,14 +282,14 @@ All take/return `double` (except `Max`/`Min` overloads for `int`). Assigning `Ma
 2. **`%` is remainder, not percent.** `17 % 5` = `2`. Percent formatting is `ToString("P")`.
 3. **`"5" + 2` = `"52"`.** Parse before you add.
 4. **`Parse` throws on empty input.** Empty TextBox is the most common runtime crash in student labs. `TryParse` or `try`/`catch`.
-5. **Swedish decimal comma.** `double.Parse("1.5")` fails on sv-SE. Use the value the user's culture produces, or `InvariantCulture`.
+5. **Swedish decimal comma.** `double.Parse("1.5")` fails on sv-SE. Parse **user input** with the current culture (or `TryParse`); parse **file/CSV** with `InvariantCulture`. Do not use one for the other.
 6. **`Math.Round(2.5)` = `2`** (banker's rounding). Use `MidpointRounding.AwayFromZero` for 3.
 7. **`(int)3.9` = `3`** (truncate), `Convert.ToInt32(3.9)` = `4` (round). They are not interchangeable.
 8. **`decimal` needs `m`.** `decimal d = 1.5;` is a compile error (double → decimal); write `1.5m`.
 9. **Overflow wraps silently.** `int.MaxValue + 1` is negative. Money → `decimal`.
 10. **Unassigned local** → compile error; unassigned **field** → `0`/`null`. Do not confuse the two defaults.
 11. **`const` must be initialised at declaration** and cannot be assigned later. `const` is implicitly `static`.
-12. **Culture in `ToString`.** `ToString("N2")` on sv-SE gives `1 234,57` (non-breaking space as group separator); the exam may show either. Read the culture stated in the question; if none, say "beroende på kultur".
+12. **Culture in `ToString`.** `ToString("N2")` on sv-SE gives `1 234,57` (non-breaking space as group separator); `"C"` gives `kr`. Use the current culture for UI and `InvariantCulture` for files. Read the culture stated in the question; if none, say "beroende på kultur".
 
 ---
 
@@ -286,13 +333,13 @@ All take/return `double` (except `Max`/`Min` overloads for `int`). Assigning `Ma
 
 **Now build it.** A "Kvitto" form — three TextBoxes (`txtPrice`, `txtCount`, `txtVat`), one button, one result label.
 
-- Parse price as `decimal`, count as `int`, VAT as `decimal` (e.g. `0.25`).
+- Parse price as `decimal`, count as `int`, VAT as `decimal` (e.g. `0.25m` — the `m` is required for a decimal literal; `0.25` is a `double`).
 - Compute `subtotal = price * count`, `vat = subtotal * vatRate`, `total = subtotal + vat`.
 - Show with `subtotal.ToString("C")`, etc.
 - Then enter `abc` and empty strings and watch it die. Wrap the parsing in `try`/`catch (FormatException)` and show a Swedish message.
 - Finally, make one of the values a **field** and confirm it survives a second click.
 
-**Lab 1 is due 27 Nov at 23:59** — `labs/lab1-calculator.md`. It is exactly this exercise plus division and a clear button. Do the lab, not more exercises.
+**Lab 1** — `labs/lab1-calculator.md` — is this exercise plus division, a clear button, and four radio buttons in a `GroupBox`. The radio buttons are taught in `docs/05`; read the “Radio buttons, check boxes, groups” section there before you start the lab. There is no deadline: finish the exercise first, then build the lab at your own pace.
 
 > **No looking back yet.** If a line feels unfamiliar, the explanation above is the reference — that is normal while learning.
 

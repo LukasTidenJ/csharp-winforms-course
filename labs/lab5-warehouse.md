@@ -1,8 +1,8 @@
 # Lab 5 — Warehouse (optional, grade lift)
 
-> **Due:** Friday 4 December, 23:59. **Optional.** A clean Lab 4 beats a broken Lab 5; do this only if Lab 4 is handed in and you can still answer every exam question in `docs/05`–`docs/12`.
+> **Do after:** `docs/13` and `docs/15`. **No deadline. Optional.** A clean Lab 4 beats a broken Lab 5; do this only if Lab 4 is finished and you can still answer every exam question in `docs/05`–`docs/12`.
 > **Optional book practice:** Ch 12 *Ship, CruiseShip, CargoShip* (p. 805), *String Extension Methods* (p. 806), *Crypto Interface* (p. 806); Ch 15 for the summary queries. Extra reps only; the lab below is self-contained.
-> **Docs:** `docs/13`, `docs/15`. Reuses Lab 4's repository/CSV habits. **Read Ch 12 on 3 Dec if you plan to attempt this** — the schedule puts the chapter on the due date. If you have not read it, skip Lab 5; Lab 4 and the mocks are worth more.
+> **Docs:** `docs/13`, `docs/15`. Reuses Lab 4's repository/CSV habits. Read both briefs **before** starting; the LINQ summary needs `docs/15`. If you have not read them, skip Lab 5; Lab 4 and the mocks are worth more.
 
 ---
 
@@ -35,14 +35,19 @@ A warehouse inventory where **one list holds different kinds of items**, each be
 4. **`interface IStorable`**: `string ToCsv();` — implemented by both derived classes, each writing its own fields (type tag first: `F;...` / `D;...`).
 5. **`interface IDiscountable`**: `decimal DiscountRate { get; }` — implemented by `Perishable` only; the form checks `item is IDiscountable` and shows the discount.
 6. **One list:** `List<Item> _items`. The `ListBox` is filled by a single loop calling `Describe()`; no `if (item is Perishable)` in the display loop.
-7. **Add dialog** (second form or inline panel): choose type with radio buttons, common fields + type-specific field(s); returns an `Item` (the factory):
+7. **Add dialog** (second form or inline panel): choose type with radio buttons, common fields + type-specific field(s); returns an `Item` (the factory). Keep `private int _nextId = 1;` in the form and make `Id` settable (`public int Id { get; set; }`), so the object initializer below compiles:
    ```csharp
    private Item CreateItem()
    {
+       // after normal validation
+       decimal price = decimal.Parse(txtPrice.Text);
+       int qty = int.Parse(txtQuantity.Text);
+       int id = _nextId++;                   // one field for the whole app
+
        if (radPerishable.Checked)
-           return new Perishable { Name = txtName.Text, Price = price, Quantity = qty,
+           return new Perishable { Id = id, Name = txtName.Text, Price = price, Quantity = qty,
                                    BestBefore = dtpBestBefore.Value.Date };
-       return new Durable { Name = txtName.Text, Price = price, Quantity = qty,
+       return new Durable { Id = id, Name = txtName.Text, Price = price, Quantity = qty,
                             WarrantyMonths = (int)numWarranty.Value };
    }
    ```
@@ -87,4 +92,4 @@ Do not start a WPF rewrite, a login system, or a plugin architecture. The exam d
 
 `Lab5Warehouse/` + `README.txt` + `report.md`. State clearly whether the database stretch is included.
 
-That is the last build. From 5 December: mocks, weak spots, cheat sheet, sleep.
+Next: `labs/lab6-capstone.md` (optional) — combines classes, LINQ, CSV, and a second form. After it: mocks, weak spots, cheat sheet, sleep. No dates.
