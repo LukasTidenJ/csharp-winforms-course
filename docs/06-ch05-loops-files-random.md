@@ -311,6 +311,115 @@ private void Form1_Load(object sender, EventArgs e)
 
 ---
 
+## Solution — compare after you finish
+
+### Designer setup
+
+| Control | `(Name)` | `Text` / notes |
+|---|---|---|
+| Label | `lblTitle` | `Text = "Tärning 1–6"` |
+| Button | `btnRoll` | `Text = "Slå"` |
+| Label | `lblDie` | `Text = "–"`, large font |
+| Label | `lblTotal` | `Text = "Summa: 0"` |
+| ListBox | `lstHistory` | empty |
+| Button | `btnReset` | `Text = "Nollställ"` |
+| Button | `btnSeedDemo` | optional, `Text = "Seed-demo"` |
+
+### `Form1.cs`
+
+```csharp
+using System;
+using System.Windows.Forms;
+
+namespace Tärningsspelet
+{
+    public partial class Form1 : Form
+    {
+        // ONE Random for the whole form. Creating a new Random on every click
+        // can repeat the same sequence, especially on older .NET versions.
+        private readonly Random _rand = new Random();
+
+        // Fields keep the running total and the roll count between clicks.
+        private int _total = 0;
+        private int _rolls = 0;
+
+        public Form1()
+        {
+            InitializeComponent();
+        }
+
+        private void Form1_Load(object sender, EventArgs e)
+        {
+            // Load runs once before the form is first shown.
+            // Set the initial display here instead of in the constructor,
+            // because the controls already exist at this point.
+            lblDie.Text = "–";
+            lblTotal.Text = "Summa: 0";
+            lstHistory.Items.Clear();
+            lstHistory.Items.Add("Tärning 1–6");
+        }
+
+        private void btnRoll_Click(object sender, EventArgs e)
+        {
+            // The button is disabled after 10 rolls, but this guard also
+            // protects against a stray Enter key or a future code change.
+            if (_rolls >= 10)
+                return;
+
+            // Next(1, 7) returns 1–6; the upper bound is exclusive.
+            int die = _rand.Next(1, 7);
+
+            _total += die;
+            _rolls++;
+
+            lblDie.Text = die.ToString();
+            lblTotal.Text = $"Summa: {_total} (kast {_rolls}/10)";
+
+            // Insert at index 0 so the newest roll appears at the top.
+            lstHistory.Items.Insert(0, $"Kast {_rolls}: {die} (summa {_total})");
+
+            // Stop after ten rolls. Reset re-enables the button.
+            if (_rolls == 10)
+                btnRoll.Enabled = false;
+        }
+
+        private void btnReset_Click(object sender, EventArgs e)
+        {
+            _total = 0;
+            _rolls = 0;
+
+            lblDie.Text = "–";
+            lblTotal.Text = "Summa: 0";
+            lstHistory.Items.Clear();
+            lstHistory.Items.Add("Tärning 1–6");
+
+            btnRoll.Enabled = true;
+        }
+
+        private void btnSeedDemo_Click(object sender, EventArgs e)
+        {
+            // Two separate Random objects with the same seed produce the same
+            // first value. That proves the seed controls the sequence.
+            int first = new Random(12345).Next();
+            int second = new Random(12345).Next();
+            MessageBox.Show($"Samma seed: {first} och {second}");
+        }
+    }
+}
+```
+
+### Why it is written this way
+
+- The `Random` object is a **field**, not a local in the click handler. A field keeps its internal state, so each call continues the sequence. A local `new Random()` created repeatedly can return the same value on older runtimes.
+- `Next(1, 7)` is the standard “die” call: the lower bound is included, the upper bound is excluded, so the result is 1–6.
+- `_total` and `_rolls` are fields for the same reason: they must survive between button clicks. The form object lives until the window closes.
+- `Items.Insert(0, ...)` is different from `Items.Add(...)`: it puts the newest entry at the top. Removing it or using `Add` changes the display order, not the logic.
+- `Form1_Load` is the correct place for initial UI values. The constructor also works, but `Load` runs after the form is ready and is the pattern used in the rest of the course.
+- The `btnRoll.Enabled = false` line is the user-facing limit. The `if (_rolls >= 10) return;` guard is the defensive copy; a disabled button cannot normally be clicked, but the guard makes the method safe on its own.
+- The seed demo is deliberately separate. `new Random(12345)` twice gives two generators with the same starting point, so their first values match. That is not how the game uses `Random`: the game creates one generator and asks it for a new value each time.
+
+---
+
 ## Exam check
 
 1. Hur många gånger körs kroppen i `for (int i = 1; i <= 10; i++)`? Och i `for (int i = 0; i < 10; i++)`?

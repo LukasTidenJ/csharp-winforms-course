@@ -345,6 +345,84 @@ All take/return `double` (except `Max`/`Min` overloads for `int`). Assigning `Ma
 
 ---
 
+## Solution — compare after you finish
+
+### Designer setup
+
+| Control | `(Name)` | `Text` / notes |
+|---|---|---|
+| TextBox | `txtPrice` | price per item, e.g. `49,90` |
+| TextBox | `txtCount` | whole number, e.g. `3` |
+| TextBox | `txtVat` | VAT rate, e.g. `0,25` |
+| Button | `btnCalc` | `Text = "Beräkna"` |
+| Label | `lblResult` | empty, tall enough for four lines |
+
+### `Form1.cs`
+
+```csharp
+using System;
+using System.Windows.Forms;
+
+namespace Kvitto
+{
+    public partial class Form1 : Form
+    {
+        // A FIELD belongs to the form object, so it survives between clicks.
+        // A local variable inside btnCalc_Click would be recreated as 0 every time.
+        private int _receiptCount = 0;
+
+        public Form1()
+        {
+            InitializeComponent();
+        }
+
+        private void btnCalc_Click(object sender, EventArgs e)
+        {
+            try
+            {
+                // Parse each TextBox according to the type it represents.
+                // decimal is the right type for money: exact base-10 arithmetic.
+                decimal price = decimal.Parse(txtPrice.Text);
+                int count = int.Parse(txtCount.Text);
+                decimal vatRate = decimal.Parse(txtVat.Text);
+
+                // Do the arithmetic in the same order a receipt does.
+                decimal subtotal = price * count;
+                decimal vat = subtotal * vatRate;
+                decimal total = subtotal + vat;
+
+                // Increment the field only after all parsing and math succeeded.
+                _receiptCount++;
+
+                // "C" uses the current culture's currency format (kr in sv-SE).
+                lblResult.Text =
+                    $"Kvitto #{_receiptCount}\n" +
+                    $"Delsumma: {subtotal:C}\n" +
+                    $"Moms:     {vat:C}\n" +
+                    $"Totalt:   {total:C}";
+            }
+            catch (FormatException)
+            {
+                // Parse throws this when the text is empty or not a number.
+                // Show a friendly message instead of letting the program crash.
+                MessageBox.Show("Ange pris, antal och moms som giltiga tal.");
+            }
+        }
+    }
+}
+```
+
+### Why it is written this way
+
+- The exercise asks for `decimal`, and the `m` suffix matters only for **literals** such as `0.25m`. Here the values come from `Parse`, so no suffix is needed.
+- `decimal.Parse` uses the current culture. On a Swedish machine `0,25` works; on an English machine you would type `0.25`. That is normal for user input. File storage would use `InvariantCulture` (later in the course).
+- The `try` block contains **all** parsing and calculation. If any line throws `FormatException`, the `catch` runs and no half-finished receipt is shown.
+- `_receiptCount` is a field because the exercise asks you to prove that state survives a second click. The form object stays alive while the window is open, so its fields keep their values.
+- `ToString("C")` is culture-aware. On a Swedish Windows install you get `kr`; on another machine you may get another currency symbol. The number formatting is still correct.
+- `\n` inside an interpolated string starts a new line in the Label. Set `AutoSize = false` and give the label enough height, or the extra lines are clipped.
+
+---
+
 ## Exam check
 
 1. Vad skrivs ut?

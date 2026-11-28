@@ -172,6 +172,37 @@ No lab for this chapter. Do this on paper:
 
 ---
 
+## Solution — compare after you finish
+
+This chapter has no program, so the “solution” is a model answer. Compare your reasoning, not just the final numbers.
+
+### 1. Binary conversions
+
+| Decimal | 8-bit binary | Check |
+|---:|---|---|
+| 7 | `0000 0111` | 4 + 2 + 1 |
+| 42 | `0010 1010` | 32 + 8 + 2 |
+| 100 | `0110 0100` | 64 + 32 + 4 |
+| 255 | `1111 1111` | 128 + 64 + 32 + 16 + 8 + 4 + 2 + 1 |
+
+To go back, add the place values where the bit is 1. For example, `0010 1010` = 32 + 8 + 2 = 42. Eight bits give 2⁸ = 256 patterns, which is why an unsigned byte holds 0–255.
+
+### 2. The five components
+
+Input, output, CPU, main memory (RAM), and secondary storage.
+
+RAM is **volatile** (loses its contents when power goes off) and **temporary** (it holds the program and data only while they are in use). Secondary storage — SSD, hard disk, USB — is non-volatile and keeps data without power.
+
+### 3. Compile-time error vs runtime error
+
+`int x = "5";` is a **compile-time** error because the compiler can see the types without running anything: the left side is `int`, the right side is `string`, and no implicit conversion exists (`CS0029`).
+
+`int.Parse("hej")` is syntactically valid: the compiler sees “a method that takes a string and returns an int.” Whether `"hej"` is a number is not known until the program runs, so the failure is a **runtime** exception (`FormatException`).
+
+That is the whole reason `TryParse` exists: it lets the program test the text instead of crashing. You will use it from `docs/04` onward.
+
+---
+
 ## Exam check
 
 1. Vilken komponent är **flyktig** och förlorar sitt innehåll när strömmen stängs av?

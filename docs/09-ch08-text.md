@@ -343,6 +343,167 @@ string joined = string.Join(" ", words);       // inverse of Split
 
 ---
 
+## Solution — compare after you finish
+
+### Designer setup
+
+| Control | `(Name)` | `Text` / notes |
+|---|---|---|
+| TextBox | `txtInput` | `Multiline = true`, `ScrollBars = Vertical`, `AcceptsReturn = true` |
+| Button | `btnAnalyse` | `Text = "Analysera"` |
+| Button | `btnClean` | `Text = "Rensa"` |
+| Label | `lblStats` | empty, tall |
+
+### `Form1.cs`
+
+```csharp
+using System;
+using System.Text;
+using System.Windows.Forms;
+
+namespace Textverktyg
+{
+    public partial class Form1 : Form
+    {
+        public Form1()
+        {
+            InitializeComponent();
+        }
+
+        private void btnAnalyse_Click(object sender, EventArgs e)
+        {
+            string text = txtInput.Text;
+
+            if (text.Trim() == "")
+            {
+                lblStats.Text = "Skriv något först.";
+                return;
+            }
+
+            // Split on all whitespace characters. RemoveEmptyEntries prevents
+            // double spaces from producing empty "words".
+            string[] words = text.Split(
+                new char[] { ' ', '\t', '\r', '\n' },
+                StringSplitOptions.RemoveEmptyEntries);
+
+            // Normalise line endings before counting lines, so \r\n counts once.
+            int lineCount = text.Replace("\r\n", "\n").Split('\n').Length;
+
+            string longest = FindLongestWord(words);
+            string common = MostCommonFirstLetter(words);
+
+            // StringBuilder is used instead of += because the report has
+            // several lines. It appends without creating a new string each time.
+            StringBuilder report = new StringBuilder();
+            report.AppendLine($"Tecken: {text.Length}");
+            report.AppendLine($"Rader: {lineCount}");
+            report.AppendLine($"Ord: {words.Length}");
+            report.AppendLine($"Längsta ord: {longest}");
+            report.AppendLine($"Vanligaste första bokstav: {common}");
+
+            lblStats.Text = report.ToString();
+        }
+
+        private string FindLongestWord(string[] words)
+        {
+            string longest = "";
+
+            foreach (string word in words)
+            {
+                // ">" keeps the first word on a tie. ">=" would keep the last.
+                if (word.Length > longest.Length)
+                    longest = word;
+            }
+
+            return longest;
+        }
+
+        private string MostCommonFirstLetter(string[] words)
+        {
+            // One slot per letter a–z. Index 0 = 'a', index 25 = 'z'.
+            int[] counts = new int[26];
+
+            foreach (string word in words)
+            {
+                if (word.Length == 0 || !char.IsLetter(word[0]))
+                    continue;
+
+                char first = char.ToLowerInvariant(word[0]);
+
+                // 'a' has code 97. Subtract it to get an index 0–25.
+                if (first >= 'a' && first <= 'z')
+                    counts[first - 'a']++;
+            }
+
+            int bestIndex = 0;
+            for (int i = 1; i < counts.Length; i++)
+            {
+                if (counts[i] > counts[bestIndex])
+                    bestIndex = i;
+            }
+
+            char bestLetter = (char)('a' + bestIndex);
+            return $"{bestLetter} ({counts[bestIndex]} ord)";
+        }
+
+        private void btnClean_Click(object sender, EventArgs e)
+        {
+            string[] words = txtInput.Text.Split(
+                new char[] { ' ', '\t', '\r', '\n' },
+                StringSplitOptions.RemoveEmptyEntries);
+
+            // Join puts exactly one space between words, so runs of spaces
+            // and stray newlines collapse to a single space.
+            string joined = string.Join(" ", words);
+            string cleaned = CapitalizeSentences(joined);
+
+            txtInput.Text = cleaned;
+            txtInput.Focus();
+            txtInput.Select(cleaned.Length, 0);   // cursor at the end
+        }
+
+        private string CapitalizeSentences(string text)
+        {
+            StringBuilder result = new StringBuilder();
+            bool startOfSentence = true;
+
+            foreach (char c in text)
+            {
+                if (char.IsLetter(c))
+                {
+                    // Only the first letter of a sentence is uppercased.
+                    result.Append(startOfSentence ? char.ToUpper(c) : c);
+                    startOfSentence = false;
+                }
+                else
+                {
+                    result.Append(c);
+
+                    // ".", "!" and "?" end a sentence, so the next letter
+                    // starts a new one. A newline also starts fresh text.
+                    if (c == '.' || c == '!' || c == '?' || c == '\n')
+                        startOfSentence = true;
+                }
+            }
+
+            return result.ToString();
+        }
+    }
+}
+```
+
+### Why it is written this way
+
+- `Split` needs a `char[]` when you pass several separators. `new char[] { ... }` is the explicit form; `StringSplitOptions.RemoveEmptyEntries` is what makes `"a  b"` two words, not three.
+- `Replace("\r\n", "\n")` first means a Windows line ending counts as one line, not two.
+- `FindLongestWord` returns `""` for an empty array, so the caller never indexes `words[0]` without checking.
+- The `int[26]` counter uses the fact that `char` is a number underneath. `first - 'a'` maps `a`→0, `b`→1, and so on. The `if` guard skips punctuation and non-Latin letters instead of writing outside the array.
+- `StringBuilder` is the right tool for a multi-line report. `report.AppendLine` appends text plus a newline without building a new string for every line.
+- `CapitalizeSentences` tracks a **bool state** rather than looking backward at the previous character. That makes the rule explicit and handles the first letter naturally.
+- `Select(cleaned.Length, 0)` puts the caret at the end. `Select(start, length)` with length 0 is a cursor move, not a selection.
+
+---
+
 ## Exam check
 
 1. Vad är resultatet av `"Programming".Substring(3, 4)`?

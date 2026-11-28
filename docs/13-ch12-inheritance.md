@@ -304,6 +304,208 @@ if (txtPrice.Text.IsValidPrice(out decimal p)) { ... }
 
 ---
 
+## Solution — compare after you finish
+
+### `Ship.cs`
+
+```csharp
+using System;
+
+namespace Fartyg
+{
+    public abstract class Ship
+    {
+        // Protected: derived classes can read these, the form cannot.
+        protected Ship(string name, int year)
+        {
+            Name = name;
+            Year = year;
+        }
+
+        public string Name { get; private set; }
+        public int Year { get; private set; }
+
+        // Abstract: every concrete ship MUST provide its own version.
+        public abstract string Describe();
+
+        // Short() is an extension method declared below. Calling it here is
+        // allowed because extension methods are in scope in the same namespace.
+        public override string ToString()
+        {
+            return this.Short();
+        }
+    }
+
+    public interface IStorable
+    {
+        string ToCsv();
+    }
+
+    public class CruiseShip : Ship, IStorable
+    {
+        public CruiseShip(string name, int year, int passengers)
+            : base(name, year)
+        {
+            Passengers = passengers;
+        }
+
+        public int Passengers { get; private set; }
+
+        public override string Describe()
+        {
+            return $"{Name} ({Year}) – kryssning, {Passengers} passagerare";
+        }
+
+        public string ToCsv()
+        {
+            return $"C;{Name};{Year};{Passengers}";
+        }
+    }
+
+    public class CargoShip : Ship, IStorable
+    {
+        public CargoShip(string name, int year, int capacityTon)
+            : base(name, year)
+        {
+            CapacityTon = capacityTon;
+        }
+
+        public int CapacityTon { get; private set; }
+
+        public override string Describe()
+        {
+            return $"{Name} ({Year}) – lastfartyg, {CapacityTon} ton";
+        }
+
+        public string ToCsv()
+        {
+            return $"G;{Name};{Year};{CapacityTon}";
+        }
+    }
+
+    public static class ShipExtensions
+    {
+        // `this Ship s` makes this an extension method: it is called like
+        // an instance method, but it is a static method in a static class.
+        public static string Short(this Ship s)
+        {
+            return $"{s.Name} ({s.Year})";
+        }
+    }
+}
+```
+
+### Designer setup
+
+| Control | `(Name)` | `Text` / notes |
+|---|---|---|
+| TextBox | `txtName` | ship name |
+| TextBox | `txtYear` | build year |
+| TextBox | `txtExtra` | passengers or tonnage |
+| RadioButton | `radCruise` | `Text = "Kryssning"`, `Checked = true` |
+| RadioButton | `radCargo` | `Text = "Lastfartyg"` |
+| Button | `btnAdd` | `Text = "Lägg till"` |
+| ComboBox | `cboShips` | `DropDownStyle = DropDownList` |
+| Label | `lblDetails` | empty, tall |
+
+### `Form1.cs`
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Windows.Forms;
+
+namespace Fartyg
+{
+    public partial class Form1 : Form
+    {
+        // One list of the base type. It can hold any Ship subclass.
+        private readonly List<Ship> _fleet = new List<Ship>();
+
+        public Form1()
+        {
+            InitializeComponent();
+        }
+
+        private void btnAdd_Click(object sender, EventArgs e)
+        {
+            string name = txtName.Text.Trim();
+
+            if (name == "")
+            {
+                MessageBox.Show("Ange ett namn.");
+                return;
+            }
+
+            if (!int.TryParse(txtYear.Text, out int year))
+            {
+                MessageBox.Show("Ange ett giltigt byggår.");
+                return;
+            }
+
+            if (!int.TryParse(txtExtra.Text, out int extra))
+            {
+                MessageBox.Show("Ange passagerare eller tonnage som heltal.");
+                return;
+            }
+
+            try
+            {
+                // The variable is Ship, but the object is a subclass.
+                // This is upcasting; it is always safe.
+                Ship ship;
+                if (radCruise.Checked)
+                    ship = new CruiseShip(name, year, extra);
+                else
+                    ship = new CargoShip(name, year, extra);
+
+                _fleet.Add(ship);
+                cboShips.Items.Add(ship);
+                cboShips.SelectedIndex = cboShips.Items.Count - 1;
+            }
+            catch (ArgumentException ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
+        }
+
+        private void cboShips_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            // SelectedItem is object. `as` returns null if the cast is not
+            // valid, instead of throwing like a direct cast would.
+            Ship ship = cboShips.SelectedItem as Ship;
+
+            if (ship == null)
+            {
+                lblDetails.Text = "Välj ett fartyg.";
+                return;
+            }
+
+            // Three different behaviours through the same Ship-typed variable:
+            // Describe() is virtual/abstract, ToCsv() is from the interface,
+            // Short() is an extension method.
+            lblDetails.Text =
+                ship.Describe() + "\n" +
+                "CSV: " + ship.ToCsv() + "\n" +
+                "Kort: " + ship.Short();
+        }
+    }
+}
+```
+
+### Why it is written this way
+
+- `abstract class Ship` cannot be instantiated. It exists to hold shared state (`Name`, `Year`) and to force every subclass to implement `Describe()`.
+- `: base(name, year)` runs the base constructor before the derived constructor body. Without it, `Name`/`Year` would never be set.
+- `public override string Describe()` replaces the abstract method. The `override` keyword is required; without it you get a warning and polymorphism does not work as intended.
+- `List<Ship>` holds `CruiseShip` and `CargoShip` objects because both are `Ship`. The loop calls `Describe()` once; the runtime picks the subclass version. That is polymorphism.
+- `IStorable` is a contract: both classes promise `ToCsv()`. The form can call it without knowing which subclass it has.
+- `ShipExtensions.Short(this Ship s)` is an extension method. It does not change `Ship`; it adds a callable method for any `Ship` (and subclass) in scope.
+- `cboShips.SelectedItem as Ship` is the graceful cast. If the selected item were somehow not a `Ship`, `ship` is null and the fallback runs. A direct `(Ship)` cast would throw `InvalidCastException`.
+- `cboShips.Items.Add(ship)` adds the object, not a string. The ComboBox calls `ToString()`. `Ship` overrides it to return `Short()`, so the ComboBox shows `"Aurora (2010)"` instead of `Fartyg.CruiseShip`.
+
+---
+
 ## Exam check
 
 1. Vad skrivs ut?

@@ -326,6 +326,150 @@ for (int i = list.Count - 1; i >= 0; i--)
 
 ---
 
+## Solution — compare after you finish
+
+### Designer setup
+
+| Control | `(Name)` | `Text` / notes |
+|---|---|---|
+| TextBox | `txtInput` | one whole number |
+| Button | `btnAdd` | `Text = "Lägg till"` |
+| ListBox | `lstNumbers` | empty |
+| Label | `lblStats` | empty, tall |
+| Button | `btnClear` | `Text = "Rensa"` |
+| Button | `btnAlias` | optional, `Text = "Alias-demo"` |
+
+### `Form1.cs`
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Windows.Forms;
+
+namespace Statistik
+{
+    public partial class Form1 : Form
+    {
+        // The list is a field because it must survive between button clicks.
+        // A local List inside the handler would be empty on the next click.
+        private readonly List<int> _numbers = new List<int>();
+
+        public Form1()
+        {
+            InitializeComponent();
+        }
+
+        private void btnAdd_Click(object sender, EventArgs e)
+        {
+            // TryParse is the safe way to read a number from a TextBox.
+            if (!int.TryParse(txtInput.Text, out int number))
+            {
+                MessageBox.Show("Ange ett heltal.");
+                txtInput.Focus();
+                txtInput.SelectAll();
+                return;
+            }
+
+            _numbers.Add(number);
+            RefreshList();
+            UpdateStats();
+
+            txtInput.Clear();
+            txtInput.Focus();
+        }
+
+        private void RefreshList()
+        {
+            // The ListBox and the List are two different collections.
+            // Clearing the List does not clear the ListBox by itself.
+            lstNumbers.Items.Clear();
+
+            // foreach reads the List in order. The display does not sort.
+            foreach (int number in _numbers)
+                lstNumbers.Items.Add(number);
+        }
+
+        private void UpdateStats()
+        {
+            if (_numbers.Count == 0)
+            {
+                lblStats.Text = "Inga tal ännu.";
+                return;
+            }
+
+            int sum = 0;
+            foreach (int number in _numbers)
+                sum += number;
+
+            // Average is a double because an average can have decimals.
+            double average = (double)sum / _numbers.Count;
+
+            // Start min and max from the first value, not from 0.
+            // If all numbers are negative, starting at 0 would give a wrong max.
+            int min = _numbers[0];
+            int max = _numbers[0];
+
+            foreach (int number in _numbers)
+            {
+                if (number < min) min = number;
+                if (number > max) max = number;
+            }
+
+            // Sort a COPY. Sorting the field would change the user's order.
+            List<int> sorted = new List<int>(_numbers);
+            sorted.Sort();
+            string sortedText = string.Join(", ", sorted);
+
+            lblStats.Text =
+                $"Antal: {_numbers.Count}\n" +
+                $"Summa: {sum}\n" +
+                $"Medel: {average:F2}\n" +
+                $"Min: {min}\n" +
+                $"Max: {max}\n" +
+                $"Sorterat: {sortedText}";
+        }
+
+        private void btnClear_Click(object sender, EventArgs e)
+        {
+            // Two collections, two clears. This is the most common mistake.
+            _numbers.Clear();
+            lstNumbers.Items.Clear();
+            lblStats.Text = "Inga tal ännu.";
+            txtInput.Clear();
+            txtInput.Focus();
+        }
+
+        private void btnAlias_Click(object sender, EventArgs e)
+        {
+            // This is NOT a copy. Both variables point to the same List object.
+            List<int> copy = _numbers;
+            copy.Add(999);
+
+            // Refresh reads _numbers, but 999 appears because copy and _numbers
+            // are the same object in memory.
+            RefreshList();
+            UpdateStats();
+
+            MessageBox.Show(
+                "999 syns i listan eftersom copy och _numbers är samma List<int>.\n" +
+                "En riktig kopia skulle vara new List<int>(_numbers).");
+        }
+    }
+}
+```
+
+### Why it is written this way
+
+- `_numbers` is `readonly`: the field always points to the same `List<int>` object. `readonly` does **not** make the list immutable; `Add` and `Clear` still change its contents. It only prevents `_numbers = new List<int>()` later.
+- `RefreshList` redraws the UI from the model. This “model → view” habit avoids trying to keep two collections in sync by hand.
+- `UpdateStats` recomputes from scratch after every add. With five or ten numbers that is instant, and it removes a whole class of stale-total bugs.
+- The average cast `(double)sum` happens **before** division. `sum / _numbers.Count` would be integer division and would throw away the decimals.
+- `min`/`max` start at `_numbers[0]` because the list is known non-empty at that point. Starting at `0` is the classic all-negative bug.
+- `new List<int>(_numbers)` invokes the **copy constructor**. It creates a new list with the same values. `List<int> copy = _numbers` only copies the reference.
+- `string.Join(", ", sorted)` calls `ToString` on each int and puts the separator between them. It is shorter than a loop that builds a string with `+=`.
+
+---
+
 ## Exam check
 
 1. Vad skrivs ut?

@@ -283,6 +283,163 @@ foreach (var p in query) { ... }                   // NOW the filter runs
 
 ---
 
+## Solution — compare after you finish
+
+This solution assumes the `Product` class from `docs/11`/`docs/12`, with `Name`, `Price`, `Category`, and `Stock`. If your Lab 4 model has more properties, the LINQ lines still work.
+
+### Designer setup
+
+| Control | `(Name)` | `Text` / notes |
+|---|---|---|
+| Button | `btnRun` | `Text = "Kör rapport"` |
+| Button | `btnDiscount` | `Text = "10 % rabatt"` |
+| ListBox | `lstCheap` | products under 50 |
+| ListBox | `lstTop` | top 3 by price |
+| ListBox | `lstGroups` | per-category summary |
+| ListBox | `lstSorted` | sorted copy |
+| Label | `lblWarning` | empty, red |
+
+### `Product.cs`
+
+```csharp
+namespace Butik
+{
+    public class Product
+    {
+        public Product(string name, decimal price, string category, int stock)
+        {
+            Name = name;
+            Price = price;
+            Category = category;
+            Stock = stock;
+        }
+
+        public string Name { get; set; }
+        public decimal Price { get; set; }
+        public string Category { get; set; }
+        public int Stock { get; set; }
+
+        public override string ToString()
+        {
+            return $"{Name} ({Price:C})";
+        }
+    }
+}
+```
+
+### `Form1.cs`
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Windows.Forms;
+
+namespace Butik
+{
+    public partial class Form1 : Form
+    {
+        private readonly List<Product> _products = new List<Product>();
+
+        public Form1()
+        {
+            InitializeComponent();
+            CreateSampleData();
+        }
+
+        private void CreateSampleData()
+        {
+            // In Lab 4 this list comes from your repository/CSV loader.
+            _products.Add(new Product("Kaffe", 49.90m, "Dryck", 20));
+            _products.Add(new Product("Te", 39.90m, "Dryck", 0));
+            _products.Add(new Product("Kaka", 25.00m, "Bakverk", 30));
+            _products.Add(new Product("Limpa", 35.00m, "Bakverk", 5));
+            _products.Add(new Product("Choklad", 89.90m, "Godis", 8));
+        }
+
+        private void btnRun_Click(object sender, EventArgs e)
+        {
+            // Where filters, Select projects. The result is a sequence of names.
+            lstCheap.Items.Clear();
+            foreach (string name in _products
+                .Where(p => p.Price < 50m)
+                .Select(p => p.Name))
+            {
+                lstCheap.Items.Add(name);
+            }
+
+            // OrderByDescending + Take gives the three most expensive.
+            // If you need to keep the result, call .ToList().
+            lstTop.Items.Clear();
+            foreach (Product product in _products
+                .OrderByDescending(p => p.Price)
+                .Take(3))
+            {
+                lstTop.Items.Add($"{product.Name} – {product.Price:C}");
+            }
+
+            // GroupBy returns one IGrouping per key. Each group can be
+            // counted and summed with the same LINQ methods as a list.
+            lstGroups.Items.Clear();
+            foreach (var group in _products.GroupBy(p => p.Category))
+            {
+                lstGroups.Items.Add(
+                    $"{group.Key}: {group.Count()} st, " +
+                    $"{group.Sum(p => p.Price):C}");
+            }
+
+            // Any stops at the first match and returns bool.
+            lblWarning.Text = _products.Any(p => p.Stock == 0)
+                ? "Slut i lager!"
+                : "";
+
+            // Sort a COPY with a Comparison<T> delegate. This is not LINQ;
+            // List<T>.Sort takes a method that compares two items.
+            List<Product> sorted = new List<Product>(_products);
+            sorted.Sort((a, b) => a.Price.CompareTo(b.Price));
+
+            lstSorted.Items.Clear();
+            foreach (Product product in sorted)
+                lstSorted.Items.Add($"{product.Name} – {product.Price:C}");
+        }
+
+        private void btnDiscount_Click(object sender, EventArgs e)
+        {
+            // Func<Product, decimal> is a delegate: "give me a product,
+            // I return a decimal". Different lambdas = different strategies.
+            ApplyDiscount(p => p.Price * 0.9m);
+        }
+
+        private void ApplyDiscount(Func<Product, decimal> strategy)
+        {
+            foreach (Product product in _products)
+                product.Price = strategy(product);
+
+            // The list shows the new prices after the next report run.
+            MessageBox.Show("Rabatten är tillämpad. Kör rapporten igen.");
+        }
+    }
+}
+```
+
+### Why it is written this way
+
+- `Where` filters; `Select` projects. `Where(p => p.Price < 50m).Select(p => p.Name)` produces names, not `Product` objects.
+- `OrderByDescending` returns a **new** sequence and does not modify `_products`. `Take(3)` is lazy until the `foreach` asks for items.
+- `GroupBy` returns `IEnumerable<IGrouping<string, Product>>`. `group.Key` is the category; `group.Count()` and `group.Sum(...)` work because a group is a sequence.
+- `Any` is a bool test, not a filter. Use `Any` when you only need “does at least one match?”; use `Where` when you need the matching items.
+- `List<Product> sorted = new List<Product>(_products)` creates a copy before sorting. Sorting `_products` directly would change the order everywhere else.
+- `sorted.Sort((a, b) => a.Price.CompareTo(b.Price))` passes a **lambda** where a `Comparison<Product>` delegate is expected. `CompareTo` returns a negative number, zero, or a positive number, which is exactly the contract `Sort` needs.
+- `Func<Product, decimal>` is a built-in generic delegate: the last type parameter is the return type. `ApplyDiscount` does not know the discount rule; the caller supplies it as a lambda.
+- The discount mutates `Product.Price`. If `Price` had a private setter, this line would not compile — another example of a model decision affecting the form.
+- `OfType<Durable>()` / `OfType<Perishable>()` only compile if you did Lab 5 and those classes exist. In a standalone store exercise, skip that bullet; in Lab 5, add:
+
+```csharp
+int durableCount = items.OfType<Durable>().Count();
+decimal perishableValue = items.OfType<Perishable>().Sum(i => i.InventoryValue);
+```
+
+---
+
 ## Exam check
 
 1. Vad är en delegat?

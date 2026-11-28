@@ -6,7 +6,7 @@ Labs: **no internal deadlines.** Do them in the order below; each lab says which
 
 This is not a tour of the C# language. It is the subset of C# + WinForms that the book teaches, that the labs need, and that the exam asks about. Everything else is deliberately cut.
 
-The course is **read-then-build**: every chapter explains the idea first in plain language, then gives you a small program to build. The `docs/` files are your textbook; the book's pages are optional depth, not required reading.
+The course is **read-then-build**: every chapter explains the idea first in plain language, then gives you a small program to build. The `docs/` files are your textbook; the book's pages are optional depth, not required reading. Every exercise ends with a **complete commented solution**, so you can compare your own attempt after you finish.
 
 ---
 
@@ -44,7 +44,7 @@ The `docs/` files are your textbook. The book is optional; you never need it to 
 For each row in the schedule below:
 
 1. **Read (20–30 min).** Open the day's `docs/NN` file. Read the **chapter summary** and the explanation sections. Do not skim past the code examples — type the short ones.
-2. **Build (45–90 min).** Now do the **Exercise** at the end of the same brief. Run it. Break it. Fix it. The exercise assumes only what the brief just taught.
+2. **Build (45–90 min).** Now do the **Exercise** at the end of the same brief. Run it. Break it. Fix it. The exercise assumes only what the brief just taught. After a real attempt, open the **Solution** directly below the exercise and compare: what did you do differently, and can you explain why the solution chose its version?
 3. **Check (15 min).** Answer the brief's `Exam check` questions before looking at the key.
 4. **Lab (90–150 min).** Build the lab milestone, or a slice of it.
 5. **Tick** the progress log at the bottom only when you can do it without notes.
@@ -71,7 +71,9 @@ If the day collapses to 90 minutes: **read the chapter summary → do the exerci
 
 ## The one rule
 
-> **You write the code. I never hand you a finished method.**
+> **You write the code first. The solution is for comparison, not for copying.**
+
+Every chapter exercise now ends with a complete, commented solution. Open it **after** you have made a real attempt: type your version, run it, then diff the two. If you read the solution first, you rob yourself of the struggle that makes the lesson stick.
 
 Every lab follows the same loop:
 
@@ -80,6 +82,7 @@ Every lab follows the same loop:
 3. **Incremental build** — smallest runnable slice, run it, next slice. Never 400 lines then F5.
 4. **Monkey test** — you attack your own program with the checklist in `labs/README.md`.
 5. **Review** — if you cannot explain a line, it is not yours yet.
+6. **Compare** — for chapter exercises, read the solution and note one thing you will do differently next time.
 
 ---
 
@@ -143,7 +146,8 @@ README.md                  this file: course path, rules, progress
 docs/00-setup…             Visual Studio, project anatomy, framework decision
 docs/01-mental-model…      what is on screen, what F5 actually does
 docs/02…15                 read-first briefs, one per chapter (Ch 14–15 share one): chapter
-                           summary, explanation, exercise, traps, Swedish terms, exam questions + key
+                           summary, explanation, exercise with a complete commented solution,
+                           traps, Swedish terms, exam questions + key
 docs/16-swedish-terms…     the Swedish↔English vocabulary the exam uses
 labs/README…               rules, grading checklist, monkey-test script
 labs/lab0…lab6             seven labs in prerequisite order, with acceptance tests
@@ -160,7 +164,7 @@ Optional book page numbers are **printed page numbers**, matching the PDF's head
 ## What changed from the previous version
 
 - The course is now **read-then-build**: every chapter opens with a plain-language summary and explanation, then a small exercise that uses only what you just read. The docs are the textbook; the book is optional.
-- Each chapter keeps the book's order but adds a **chapter summary** and moves the exercise to the end. The optional book map stays at the bottom.
+- Each chapter keeps the book's order but adds a **chapter summary** and moves the exercise to the end. Every exercise has a **complete commented solution** (designer setup, full code, “why” notes), placed after the exercise and before the exam check. The optional book map stays at the bottom.
 - **No internal deadlines**: the dated schedule was removed. Sessions are ordered by prerequisite and each has a checkpoint; lab instructions say which docs to finish first. Lab 0 (HelloForm) was added so the first lab does not arrive before the first form lesson.
 - Labs now name **optional book practice** for extra reps, but every lab is self-contained: you never need the book to know what "good" looks like.
 - Exam material expanded: **3 full mocks in Swedish**, an 85-question bank, a filled cheat sheet, and a weak-spot ledger. The old cheat sheet was empty by design; this one is written, with a blank recall version.

@@ -402,6 +402,85 @@ That exercise is 70 % of **Lab 1** (`labs/lab1-calculator.md`) minus arithmetic/
 
 ---
 
+## Solution — compare after you finish
+
+### Designer setup
+
+| Control | `(Name)` | `Text` / notes |
+|---|---|---|
+| RadioButton | `radSmall` | `Text = "Liten (50 kr)"`, `Checked = true` |
+| RadioButton | `radMedium` | `Text = "Mellan (80 kr)"` |
+| RadioButton | `radLarge` | `Text = "Stor (120 kr)"` |
+| GroupBox | `grpSize` | contains the three radios |
+| CheckBox | `chkStudent` | `Text = "Student"` |
+| TextBox | `txtAge` | age in whole years |
+| Button | `btnCalc` | `Text = "Beräkna"` |
+| Label | `lblPrice` | empty |
+
+Put all three radio buttons **inside** the GroupBox. That is what makes them one group: one can be checked at a time.
+
+### `Form1.cs`
+
+```csharp
+using System;
+using System.Windows.Forms;
+
+namespace Prisberäknare
+{
+    public partial class Form1 : Form
+    {
+        public Form1()
+        {
+            InitializeComponent();
+        }
+
+        private void btnCalc_Click(object sender, EventArgs e)
+        {
+            // Age is optional information here, but if it is present it must be a number.
+            // TryParse returns false instead of throwing, so no try/catch is needed.
+            if (!int.TryParse(txtAge.Text, out int age))
+            {
+                MessageBox.Show("Ange åldern som ett heltal.");
+                return;                 // stop before changing lblPrice
+            }
+
+            // Pick the base price from the checked radio.
+            // The else branch is a safe fallback if the designer default was changed.
+            decimal price;
+            if (radSmall.Checked)
+                price = 50m;
+            else if (radMedium.Checked)
+                price = 80m;
+            else
+                price = 120m;
+
+            // 10 % student discount = pay 90 % of the price.
+            // 0.9m is a decimal literal, so the whole calculation stays in decimal.
+            if (chkStudent.Checked)
+                price *= 0.9m;
+
+            // A nested decision: age under 18 adds information, it does not change the price.
+            string note = "";
+            if (age < 18)
+                note = " (ungdomspris)";
+
+            lblPrice.Text = price.ToString("C") + note;
+        }
+    }
+}
+```
+
+### Why it is written this way
+
+- `int.TryParse` is the right tool for a TextBox value that may be empty. It gives a `bool` result and an `out` value in one call, with no exception.
+- `return;` after the error is an **early exit**. It keeps the happy path unindented and guarantees that a bad age never produces a price.
+- `50m`, `80m`, `120m`, and `0.9m` are `decimal` literals. Without `m`, `0.9` is a `double`, and `price *= 0.9` would not compile without a cast.
+- The radio choice is read with `if`/`else if` rather than `switch`, because only one can be true and the checks are simple.
+- The GroupBox is a **container**. Without it, all three radios would be in the form's container and still form one group; the exercise asks you to remove it and observe that the visual grouping changes, then put it back.
+- The note is appended after formatting the price, so the currency formatting applies only to the number.
+
+---
+
 ## Exam check
 
 1. Vad skrivs ut?

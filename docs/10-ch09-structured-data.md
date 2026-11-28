@@ -263,6 +263,123 @@ lbl.Text = person.name + " " + person.age;
 
 ---
 
+## Solution — compare after you finish
+
+### Designer setup
+
+| Control | `(Name)` | `Text` / notes |
+|---|---|---|
+| TextBox | `txtTitle` | book title |
+| TextBox | `txtPrice` | price, e.g. `149,90` |
+| Button | `btnAdd` | `Text = "Lägg till"` |
+| ListBox | `lstBooks` | empty |
+| Label | `lblTotal` | `Text = "Totalt: 0 kr"` |
+| Label | `lblStatus` | empty, for the dictionary count and time |
+
+### `Form1.cs`
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Windows.Forms;
+
+namespace Bokhandel
+{
+    public partial class Form1 : Form
+    {
+        // A struct is a value type. The list stores copies of each Book value.
+        private readonly List<Book> _books = new List<Book>();
+
+        // Dictionary: title -> number of copies added.
+        private readonly Dictionary<string, int> _titleCounts =
+            new Dictionary<string, int>();
+
+        public Form1()
+        {
+            InitializeComponent();
+        }
+
+        private void btnAdd_Click(object sender, EventArgs e)
+        {
+            string title = txtTitle.Text.Trim();
+
+            if (title == "")
+            {
+                MessageBox.Show("Ange en titel.");
+                txtTitle.Focus();
+                return;
+            }
+
+            if (!decimal.TryParse(txtPrice.Text, out decimal price))
+            {
+                MessageBox.Show("Ange ett giltigt pris.");
+                txtPrice.Focus();
+                txtPrice.SelectAll();
+                return;
+            }
+
+            // Build the struct value. All fields must be assigned before use.
+            Book book;
+            book.Title = title;
+            book.Price = price;
+
+            _books.Add(book);
+
+            // Dictionary indexer: if the key is missing, create it with 0,
+            // then add 1. If it exists, just add 1.
+            if (_titleCounts.ContainsKey(title))
+                _titleCounts[title]++;
+            else
+                _titleCounts[title] = 1;
+
+            RefreshBooks();
+
+            lblStatus.Text =
+                $"{title}: {_titleCounts[title]} exemplar – " +
+                DateTime.Now.ToString("HH:mm");
+
+            txtTitle.Clear();
+            txtPrice.Clear();
+            txtTitle.Focus();
+        }
+
+        private void RefreshBooks()
+        {
+            lstBooks.Items.Clear();
+            decimal total = 0m;
+
+            foreach (Book book in _books)
+            {
+                // Struct fields are read with dot notation, just like properties.
+                lstBooks.Items.Add($"{book.Title} – {book.Price:C}");
+                total += book.Price;
+            }
+
+            lblTotal.Text = $"Totalt: {total:C}";
+        }
+    }
+
+    // A struct groups a few small values. Public fields are acceptable for
+    // this tiny exercise; docs/11 explains why a class would use properties.
+    public struct Book
+    {
+        public string Title;
+        public decimal Price;
+    }
+}
+```
+
+### Why it is written this way
+
+- `Book` is a **struct**, so `_books.Add(book)` stores a copy of the value. Later changes to the local `book` variable would not change the stored copy. That is the value-type behaviour the chapter is teaching.
+- The dictionary is updated with `ContainsKey` + indexer, which is the explicit beginner pattern. `_titleCounts[title]++` alone would throw `KeyNotFoundException` the first time.
+- `DateTime.Now.ToString("HH:mm")` uses the current local time. `HH` is 24-hour; `hh` would be 12-hour and needs `tt` for AM/PM.
+- `RefreshBooks` recomputes the total from the list after every add. It does not keep a separate `_total` field that could get out of sync.
+- `decimal` is correct for prices. `double` would introduce tiny binary rounding errors that show up when totals are formatted.
+- Converting `Book` from `struct` to `class` changes one keyword, but it changes semantics: a class variable holds a reference, and the list would store references to the same object. For this exercise, nothing else needs to change.
+
+---
+
 ## Exam check
 
 1. Vilken är den viktigaste skillnaden mellan en `struct` och en `class`?

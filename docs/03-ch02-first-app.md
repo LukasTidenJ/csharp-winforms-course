@@ -485,6 +485,85 @@ This is the skeleton of **Lab 1** (`labs/lab1-calculator.md`). If this is your f
 
 ---
 
+## Solution — compare after you finish
+
+This is the complete `Form1.cs` for the exercise. The designer work is listed first because the code depends on those exact control names.
+
+### Designer setup
+
+| Control | `(Name)` | `Text` / important properties |
+|---|---|---|
+| Form | `Form1` | `Text = "HelloForm"`, `StartPosition = CenterScreen` |
+| Label | `lblPrompt` | `Text = "Namn:"` |
+| TextBox | `txtName` | `Text` empty |
+| Button | `btnGreet` | `Text = "Hälsa"` |
+| Button | `btnClear` | `Text = "Rensa"` |
+| Button | `btnClose` | `Text = "Stäng"` |
+| Label | `lblMessage` | `Text` empty, larger font |
+
+Set the form's `AcceptButton` to `btnGreet` and `CancelButton` to `btnClose` in the Properties window. The designer writes those two lines in `Form1.Designer.cs`; you do not need to write them by hand.
+
+### `Form1.cs`
+
+```csharp
+using System;
+using System.Windows.Forms;
+
+namespace HelloForm
+{
+    public partial class Form1 : Form
+    {
+        public Form1()
+        {
+            InitializeComponent();
+        }
+
+        private void btnGreet_Click(object sender, EventArgs e)
+        {
+            // Trim first: " Anna " and "Anna" should behave the same.
+            string name = txtName.Text.Trim();
+
+            // An empty name is not a greeting. Check before building the text.
+            if (name == "")
+            {
+                MessageBox.Show("Skriv ditt namn först.");
+                return;                 // stop this handler; do not overwrite lblMessage
+            }
+
+            // "+" joins string pieces. The spaces are part of the text.
+            lblMessage.Text = "Hej, " + name + "!";
+        }
+
+        private void btnClear_Click(object sender, EventArgs e)
+        {
+            // Two different things: clear the result, then clear the input.
+            lblMessage.Text = "";
+            txtName.Clear();
+
+            // Put the cursor back so the user can type immediately.
+            txtName.Focus();
+        }
+
+        private void btnClose_Click(object sender, EventArgs e)
+        {
+            // "this" is this Form1 object. Close only this form.
+            this.Close();
+        }
+    }
+}
+```
+
+### Why it is written this way
+
+- `Trim()` returns a **new** string; the TextBox itself is unchanged. Storing the result in `name` is what makes the check work.
+- `return;` is an early exit from a `void` method. Without it, the greeting would still be assigned after the message box.
+- `txtName.Clear()` and `lblMessage.Text = ""` look similar but act on different controls. A Label has no `Clear()` method.
+- `Focus()` returns `bool`, but the return value is usually ignored. The cursor move is the useful part.
+- `sender` and `e` are unused here. They become useful when several buttons share one handler, or when you need the mouse/key information in `e`.
+- The `AcceptButton`/`CancelButton` properties are set in the designer because they are fixed for the life of the form. Setting them in the constructor would also work, but the designer is the natural place.
+
+---
+
 ## Exam check
 
 1. Du har en knapp med `(Name)` = `btnOK` och `Text` = `"OK"`. Vilket uttryck ändrar texten som visas på knappen?

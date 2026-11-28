@@ -364,6 +364,318 @@ var list = new[]
 
 ---
 
+## Solution — compare after you finish
+
+This builds directly on `docs/11`'s `Product`. The model classes go in their own files; the form uses them.
+
+### `Product.cs`
+
+```csharp
+using System;
+
+namespace Butik
+{
+    public class Product
+    {
+        private string _name;
+        private decimal _price;
+        private int _quantity;
+
+        public Product(string name, decimal price, int quantity)
+        {
+            Name = name;
+            Price = price;
+            Quantity = quantity;
+            Category = "Övrigt";
+        }
+
+        // Copy constructor: takes an existing object and copies its values.
+        public Product(Product other)
+        {
+            if (other == null)
+                throw new ArgumentException("Källobjektet får inte vara null.");
+
+            // Strings are immutable, so copying the reference is safe.
+            _name = other._name;
+            _price = other._price;
+            _quantity = other._quantity;
+            Category = other.Category;
+        }
+
+        public string Name
+        {
+            get { return _name; }
+            set
+            {
+                if (string.IsNullOrWhiteSpace(value))
+                    throw new ArgumentException("Namnet får inte vara tomt.");
+                _name = value.Trim();
+            }
+        }
+
+        public decimal Price
+        {
+            get { return _price; }
+            set
+            {
+                if (value < 0m)
+                    throw new ArgumentException("Priset får inte vara negativt.");
+                _price = value;
+            }
+        }
+
+        public int Quantity
+        {
+            get { return _quantity; }
+            set { _quantity = value < 0 ? 0 : value; }
+        }
+
+        public string Category { get; set; }
+
+        public decimal TotalValue
+        {
+            get { return _price * _quantity; }
+        }
+
+        public void Restock(int amount)
+        {
+            if (amount > 0)
+                _quantity += amount;
+        }
+
+        // Clone is an explicit copy method. The caller can see that a new
+        // object is created, unlike a copy constructor hidden inside `new`.
+        public Product Clone()
+        {
+            return new Product(this);
+        }
+
+        public override string ToString()
+        {
+            // ListBox calls this automatically when you add a Product object.
+            return $"{Name} ({Price:C})";
+        }
+    }
+}
+```
+
+### `Order.cs`
+
+```csharp
+using System.Collections.Generic;
+
+namespace Butik
+{
+    public class OrderLine
+    {
+        public Product Product { get; set; }
+        public int Quantity { get; set; }
+
+        public decimal LineTotal
+        {
+            get { return Product.Price * Quantity; }
+        }
+    }
+
+    public class Order
+    {
+        // Aggregation: Order HAS OrderLine objects, but does not inherit them.
+        private readonly List<OrderLine> _lines = new List<OrderLine>();
+
+        public decimal Total
+        {
+            get
+            {
+                decimal sum = 0m;
+                foreach (OrderLine line in _lines)
+                    sum += line.LineTotal;
+                return sum;
+            }
+        }
+
+        public void Add(Product product, int quantity)
+        {
+            // Keep one line per product and increase its quantity.
+            foreach (OrderLine line in _lines)
+            {
+                if (line.Product == product)
+                {
+                    line.Quantity += quantity;
+                    return;
+                }
+            }
+
+            _lines.Add(new OrderLine
+            {
+                Product = product,
+                Quantity = quantity
+            });
+        }
+    }
+}
+```
+
+### Designer setup
+
+| Control | `(Name)` | `Text` / notes |
+|---|---|---|
+| TextBox | `txtName` | name |
+| TextBox | `txtPrice` | price |
+| TextBox | `txtQuantity` | whole number |
+| Button | `btnAdd` | `Text = "Lägg till"` |
+| Button | `btnClone` | `Text = "Klona +10 kr"` |
+| Button | `btnOrder` | `Text = "Lägg i order"` |
+| ListBox | `lstProducts` | empty |
+| ListBox | `lstMoms` | empty, for the anonymous projection |
+| Label | `lblTotal` | stock value |
+| Label | `lblOrderTotal` | `Text = "Order: 0 kr"` |
+| Label | `lblLast` | last product, null-safe |
+
+### `Form1.cs`
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Windows.Forms;
+
+namespace Butik
+{
+    public partial class Form1 : Form
+    {
+        private readonly List<Product> _products = new List<Product>();
+        private readonly Order _order = new Order();
+
+        public Form1()
+        {
+            InitializeComponent();
+        }
+
+        private void btnAdd_Click(object sender, EventArgs e)
+        {
+            // The factory returns null when parsing fails. The caller checks
+            // once, instead of repeating three TryParse blocks here.
+            Product product = FromTextBoxes();
+
+            if (product == null)
+            {
+                MessageBox.Show("Fyll i namn, pris och antal med giltiga värden.");
+                return;
+            }
+
+            _products.Add(product);
+            RefreshProducts();
+
+            // Null-safe read: if product were null this would show "saknas"
+            // instead of throwing. The guard above already returned, so this
+            // is mostly a demonstration of `?.` and `??`.
+            lblLast.Text = product?.Name ?? "saknas";
+        }
+
+        private Product FromTextBoxes()
+        {
+            string name = txtName.Text.Trim();
+
+            if (name == "")
+                return null;
+
+            if (!decimal.TryParse(txtPrice.Text, out decimal price))
+                return null;
+
+            if (!int.TryParse(txtQuantity.Text, out int quantity))
+                return null;
+
+            // The constructor can throw for a negative price. The factory
+            // turns that into null, because its contract is "parse, don't throw".
+            try
+            {
+                return new Product(name, price, quantity);
+            }
+            catch (ArgumentException)
+            {
+                return null;
+            }
+        }
+
+        private void btnClone_Click(object sender, EventArgs e)
+        {
+            if (lstProducts.SelectedIndex < 0)
+            {
+                MessageBox.Show("Välj en produkt.");
+                return;
+            }
+
+            Product original = _products[lstProducts.SelectedIndex];
+            Product clone = original.Clone();
+
+            // Changing the clone must not change the original.
+            clone.Price += 10m;
+            _products.Add(clone);
+            RefreshProducts();
+
+            MessageBox.Show(
+                $"Original: {original.Price:C}\nKlon: {clone.Price:C}\n" +
+                "Priserna är olika, så kopian är oberoende.");
+        }
+
+        private void btnOrder_Click(object sender, EventArgs e)
+        {
+            if (lstProducts.SelectedIndex < 0)
+            {
+                MessageBox.Show("Välj en produkt.");
+                return;
+            }
+
+            Product product = _products[lstProducts.SelectedIndex];
+            _order.Add(product, 1);
+
+            lblOrderTotal.Text = $"Order: {_order.Total:C}";
+        }
+
+        private void RefreshProducts()
+        {
+            lstProducts.Items.Clear();
+
+            // Add the objects directly. ListBox calls ToString() for display.
+            foreach (Product product in _products)
+                lstProducts.Items.Add(product);
+
+            decimal stockValue = 0m;
+            foreach (Product product in _products)
+                stockValue += product.TotalValue;
+
+            lblTotal.Text = $"Lagervärde: {stockValue:C}";
+
+            // Anonymous object: the compiler creates a type with these two
+            // read-only properties. We only need it for this loop.
+            lstMoms.Items.Clear();
+            foreach (Product product in _products)
+            {
+                var row = new
+                {
+                    Name = product.Name,
+                    Moms = product.Price * 0.25m
+                };
+
+                lstMoms.Items.Add($"{row.Name}: moms {row.Moms:C}");
+            }
+        }
+    }
+}
+```
+
+### Why it is written this way
+
+- The copy constructor copies **field by field**. `_name = other._name` is safe because `string` is immutable; if a field held a mutable `List<T>`, you would need `new List<T>(other._list)` for a deep copy.
+- `Clone()` makes the copy explicit at the call site. `Product clone = new Product(original)` and `Product clone = original.Clone()` do the same job; the method name states the intent.
+- `Order` is **aggregation**, not inheritance: an `Order` has `OrderLine` objects. `LineTotal` is computed from `Product.Price * Quantity`, so changing the price changes the line total.
+- `Order.Add` compares `line.Product == product`, which compares **references** for a class. That is what we want: the same product object already in the order. Comparing names would merge two different products with the same name.
+- `FromTextBoxes` returns `null` on any parse failure. The caller checks once. This is the factory pattern the exercise asks for, and it keeps the handler short.
+- `product?.Name ?? "saknas"` is safe even though `product` is known non-null after the guard. It demonstrates the null-safe style you will use when the factory can legitimately return null.
+- `lstProducts.Items.Add(product)` relies on `ToString()`. If you forget `override`, the list shows `Butik.Product` instead of the name — the classic bug from the chapter.
+- The anonymous object `row` has no class name in your source. The compiler generates one, and `row.Name`/`row.Moms` are read-only properties. It is perfect for a short projection, not for data you need to pass around.
+
+---
+
 ## Exam check
 
 1. Du lägger `Product`-objekt i en `ListBox` men ser bara `Lab4.Product`. Vad saknas?

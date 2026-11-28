@@ -339,6 +339,225 @@ Then answer: why does the form never write `p._price`? Because it cannot — and
 
 ---
 
+## Solution — compare after you finish
+
+### `Product.cs`
+
+```csharp
+using System;
+
+namespace Produktbutik
+{
+    public class Product
+    {
+        // Fields are private. The form cannot touch them directly.
+        private string _name;
+        private decimal _price;
+        private int _quantity;
+
+        public Product()
+        {
+            _name = "Okänd";
+            _price = 0m;
+            _quantity = 0;
+            Category = "Övrigt";
+        }
+
+        public Product(string name, decimal price, int quantity)
+        {
+            // Assign through the properties so the constructor obeys the same
+            // rules as every other caller. Duplicating validation here would
+            // let the two copies drift apart.
+            Name = name;
+            Price = price;
+            Quantity = quantity;
+            Category = "Övrigt";
+        }
+
+        public string Name
+        {
+            get { return _name; }
+            set
+            {
+                // string.IsNullOrEmpty is taught in docs/05. Trim first so a
+                // name made only of spaces is also rejected.
+                if (value == null || value.Trim() == "")
+                    throw new ArgumentException("Namnet får inte vara tomt.");
+                _name = value.Trim();
+            }
+        }
+
+        public decimal Price
+        {
+            get { return _price; }
+            set
+            {
+                // A property can reject bad data. The caller sees an exception
+                // with a message that explains the rule.
+                if (value < 0m)
+                    throw new ArgumentException("Priset får inte vara negativt.");
+                _price = value;
+            }
+        }
+
+        public int Quantity
+        {
+            get { return _quantity; }
+            set
+            {
+                // Quantity is forgiving: a negative count becomes 0.
+                // This is a design choice; the important thing is that it is
+                // consistent and documented.
+                _quantity = value < 0 ? 0 : value;
+            }
+        }
+
+        public string Category { get; set; }
+
+        // Computed property: no backing field, recalculated on every read.
+        public decimal TotalValue
+        {
+            get { return _price * _quantity; }
+        }
+
+        public void Restock(int amount)
+        {
+            // Ignore zero/negative restocks instead of creating negative stock.
+            if (amount > 0)
+                _quantity += amount;
+        }
+    }
+}
+```
+
+### Designer setup
+
+| Control | `(Name)` | `Text` / notes |
+|---|---|---|
+| TextBox | `txtName` | product name |
+| TextBox | `txtPrice` | price |
+| TextBox | `txtQuantity` | whole number |
+| Button | `btnAdd` | `Text = "Lägg till"` |
+| ListBox | `lstProducts` | empty |
+| Label | `lblTotal` | `Text = "Lagervärde: 0 kr"` |
+| Button | `btnRestock` | `Text = "Påfyllning +5"` |
+
+### `Form1.cs`
+
+```csharp
+using System;
+using System.Collections.Generic;
+using System.Windows.Forms;
+
+namespace Produktbutik
+{
+    public partial class Form1 : Form
+    {
+        // The list stores references to Product objects, not copies.
+        private readonly List<Product> _products = new List<Product>();
+
+        public Form1()
+        {
+            InitializeComponent();
+        }
+
+        private void btnAdd_Click(object sender, EventArgs e)
+        {
+            if (txtName.Text.Trim() == "")
+            {
+                MessageBox.Show("Ange ett namn.");
+                txtName.Focus();
+                return;
+            }
+
+            if (!decimal.TryParse(txtPrice.Text, out decimal price))
+            {
+                MessageBox.Show("Ange ett giltigt pris.");
+                txtPrice.Focus();
+                txtPrice.SelectAll();
+                return;
+            }
+
+            if (!int.TryParse(txtQuantity.Text, out int quantity))
+            {
+                MessageBox.Show("Ange ett heltal som antal.");
+                txtQuantity.Focus();
+                txtQuantity.SelectAll();
+                return;
+            }
+
+            try
+            {
+                // The constructor can throw ArgumentException through the
+                // Price property. Catch it here so the user sees the message
+                // instead of an unhandled-exception dialog.
+                Product product = new Product(txtName.Text, price, quantity);
+                _products.Add(product);
+            }
+            catch (ArgumentException ex)
+            {
+                MessageBox.Show(ex.Message);
+                return;
+            }
+
+            RefreshProducts();
+
+            txtName.Clear();
+            txtPrice.Clear();
+            txtQuantity.Clear();
+            txtName.Focus();
+        }
+
+        private void btnRestock_Click(object sender, EventArgs e)
+        {
+            if (lstProducts.SelectedIndex < 0)
+            {
+                MessageBox.Show("Välj en produkt först.");
+                return;
+            }
+
+            // The selected index matches the list index because RefreshProducts
+            // adds the products in the same order.
+            Product selected = _products[lstProducts.SelectedIndex];
+            selected.Restock(5);
+
+            // Keep the same row selected after the refresh.
+            int index = lstProducts.SelectedIndex;
+            RefreshProducts();
+            lstProducts.SelectedIndex = index;
+        }
+
+        private void RefreshProducts()
+        {
+            lstProducts.Items.Clear();
+            decimal total = 0m;
+
+            foreach (Product product in _products)
+            {
+                // TotalValue is computed by the class, not stored by the form.
+                lstProducts.Items.Add(
+                    $"{product.Name} – {product.Price:C} – {product.TotalValue:C}");
+
+                total += product.TotalValue;
+            }
+
+            lblTotal.Text = $"Lagervärde: {total:C}";
+        }
+    }
+}
+```
+
+### Why it is written this way
+
+- The constructor assigns `Price = price`, not `_price = price`. If it bypassed the property, `new Product("X", -1m, 1)` would create an invalid object even though `p.Price = -1m` is rejected.
+- `Name` trims in the setter. The form also trims for its own empty check, but the class does not rely on the form being careful.
+- `Quantity` clamps negatives to 0 instead of throwing. That is a **policy choice**; the chapter's model uses it, so the solution keeps it. The exam may ask you to explain the difference between “reject” and “clamp”.
+- `_products[lstProducts.SelectedIndex]` is safe only because `RefreshProducts` preserves order. If you later sort the ListBox, you must sort the list too, or store the `Product` object in the ListBox and use `SelectedItem`.
+- The `try/catch` surrounds only the construction, because that is the only line that can throw `ArgumentException`. Catching a whole method hides bugs you did not intend to handle.
+- The form never writes `product._price`: the field is private. It uses `Price`/`Quantity`/`TotalValue`. That is encapsulation working, not a limitation.
+
+---
+
 ## Exam check
 
 1. Vilken är skillnaden mellan en klass och ett objekt?

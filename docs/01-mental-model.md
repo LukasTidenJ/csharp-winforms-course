@@ -330,6 +330,29 @@ Still no event handlers. Just prove you understand design time vs runtime and ge
 
 ---
 
+## Solution — compare after you finish
+
+This mini-project has no calculator logic; the “solution” is the exact state you should end up with.
+
+**Step 1–3 — design time vs runtime.** The designer writes `label1.Text = "Design time";` into `Form1.Designer.cs`. Your constructor runs **after** `InitializeComponent()`, so setting `label1.Text = "Runtime";` there overwrites the designer value. At runtime you see `Runtime`. If you put the assignment before `InitializeComponent()`, it would be overwritten by the designer line and you would see `Design time` again.
+
+**Step 4 — the field.** The class now contains:
+
+```csharp
+private int clicks = 0;
+```
+
+It compiles but shows nothing because a field is data, not a control. It exists on each `Form1` object and will be used by a click handler in `docs/04`.
+
+**Step 5 — the two deliberate errors.**
+
+- Removing the semicolon gives **CS1002: ; expected**. The designer file is ordinary C#; punctuation rules still apply.
+- `new System.Drawing.Size(800, "x")` gives a type error (roughly **CS1503**: cannot convert `string` to `int`). `Size` expects two integers. The fix is `"x"` → a number, not a cast.
+
+The lesson: `Form1.Designer.cs` is generated, but it is still source code. The designer and the compiler both read it. Edit it only through the designer unless you are deliberately demonstrating what breaks.
+
+---
+
 ## 9. Gate: 5 questions
 
 Answer without scrolling up. Write your answers down, then compare with the key below.

@@ -326,6 +326,204 @@ Do this after the code above runs. It is the minimum Lab 5 database stretch and 
 
 ---
 
+## Solution — compare after you finish
+
+### Database setup (run once)
+
+In **View → SQL Server Object Explorer** → `(localdb)\MSSQLLocalDB` → **Databases** → right-click → **Add New Database** → name `Store`. Then open a query window on `Store` and run:
+
+```sql
+CREATE TABLE Products
+(
+    Id    INT IDENTITY(1,1) PRIMARY KEY,
+    Name  NVARCHAR(50)  NOT NULL,
+    Price DECIMAL(18,2) NOT NULL,
+    Stock INT           NOT NULL
+);
+
+INSERT INTO Products (Name, Price, Stock) VALUES
+('Kaffe',   49.90, 20),
+('Te',      39.90, 15),
+('Kaka',    25.00, 30);
+```
+
+Install the NuGet package **`Microsoft.Data.SqlClient`** before compiling the form.
+
+### Designer setup
+
+| Control | `(Name)` | `Text` / notes |
+|---|---|---|
+| DataGridView | `dgvProducts` | `AutoSizeColumnsMode = Fill` |
+| Button | `btnSave` | `Text = "Spara"` |
+| TextBox | `txtSearch` | search text |
+| Button | `btnSearch` | `Text = "Sök"` |
+| Button | `btnRaise` | `Text = "Höj priser 10 %"` |
+
+### `Form1.cs`
+
+```csharp
+using System;
+using System.Data;
+using System.Windows.Forms;
+using Microsoft.Data.SqlClient;
+
+namespace Store
+{
+    public partial class Form1 : Form
+    {
+        // LocalDB is a per-user SQL Server instance. TrustServerCertificate
+        // avoids a certificate error on a local development machine.
+        private readonly string _connectionString =
+            "Data Source=(LocalDB)\\MSSQLLocalDB;" +
+            "Initial Catalog=Store;" +
+            "Integrated Security=True;" +
+            "TrustServerCertificate=True";
+
+        public Form1()
+        {
+            InitializeComponent();
+        }
+
+        private void Form1_Load(object sender, EventArgs e)
+        {
+            ShowProducts("");
+        }
+
+        private DataTable LoadProducts(string search)
+        {
+            DataTable table = new DataTable();
+
+            using (SqlConnection connection = new SqlConnection(_connectionString))
+            {
+                connection.Open();
+
+                using (SqlCommand command = new SqlCommand())
+                {
+                    command.Connection = connection;
+
+                    if (search == "")
+                    {
+                        command.CommandText =
+                            "SELECT Id, Name, Price, Stock FROM Products ORDER BY Id";
+                    }
+                    else
+                    {
+                        // Always use a parameter for user input. Never build SQL
+                        // by concatenating a TextBox into the command text.
+                        command.CommandText =
+                            "SELECT Id, Name, Price, Stock FROM Products " +
+                            "WHERE Name LIKE @name ORDER BY Name";
+                        command.Parameters.AddWithValue("@name", "%" + search + "%");
+                    }
+
+                    // ExecuteReader returns rows; DataTable.Load copies them
+                    // into an in-memory table that the grid can display.
+                    using (SqlDataReader reader = command.ExecuteReader())
+                    {
+                        table.Load(reader);
+                    }
+                }
+            }
+
+            return table;
+        }
+
+        private void ShowProducts(string search)
+        {
+            dgvProducts.DataSource = LoadProducts(search);
+
+            // These columns exist because the SELECT lists them explicitly.
+            dgvProducts.Columns["Id"].ReadOnly = true;
+            dgvProducts.Columns["Price"].DefaultCellStyle.Format = "C2";
+        }
+
+        private void btnSearch_Click(object sender, EventArgs e)
+        {
+            ShowProducts(txtSearch.Text.Trim());
+        }
+
+        private void btnSave_Click(object sender, EventArgs e)
+        {
+            // The grid edits the DataTable in memory. Without this method the
+            // changes disappear when the form closes.
+            DataTable table = dgvProducts.DataSource as DataTable;
+
+            if (table == null)
+            {
+                MessageBox.Show("Det finns inga rader att spara.");
+                return;
+            }
+
+            using (SqlConnection connection = new SqlConnection(_connectionString))
+            {
+                using (SqlDataAdapter adapter = new SqlDataAdapter(
+                    "SELECT Id, Name, Price, Stock FROM Products", connection))
+                using (SqlCommandBuilder builder = new SqlCommandBuilder(adapter))
+                {
+                    // Update compares the DataTable's rows with the database
+                    // and runs INSERT/UPDATE/DELETE for the changes.
+                    adapter.Update(table);
+                }
+            }
+
+            MessageBox.Show("Sparat.");
+        }
+
+        private void btnRaise_Click(object sender, EventArgs e)
+        {
+            using (SqlConnection connection = new SqlConnection(_connectionString))
+            {
+                connection.Open();
+
+                using (SqlCommand command = new SqlCommand(
+                    "UPDATE Products SET Price = Price * 1.10", connection))
+                {
+                    int rows = command.ExecuteNonQuery();
+                    MessageBox.Show($"{rows} priser höjdes.");
+                }
+            }
+
+            // Reload so the grid shows the database values, not stale rows.
+            ShowProducts(txtSearch.Text.Trim());
+        }
+    }
+}
+```
+
+### The SQL drill
+
+```sql
+-- All products under 50, cheapest first
+SELECT * FROM Products
+WHERE Price < 50
+ORDER BY Price;
+
+-- The two most expensive
+SELECT TOP 2 * FROM Products
+ORDER BY Price DESC;
+
+-- Number of products and average price
+SELECT COUNT(*) AS Antal, AVG(Price) AS Medelpris
+FROM Products;
+
+-- Names starting with K
+SELECT * FROM Products
+WHERE Name LIKE 'K%';
+```
+
+### Why it is written this way
+
+- `LoadProducts` returns a **new** `DataTable` every call. Reusing one table and calling `Load` again would append or merge rows, which is not what a fresh search wants.
+- `using` on `SqlConnection`, `SqlCommand`, `SqlDataReader`, `SqlDataAdapter`, and `SqlCommandBuilder` guarantees `Dispose` even if an exception is thrown. A leaked connection is a real bug, not just untidy code.
+- `DataTable.Load(reader)` is the bridge from the database to the grid. The grid never talks to SQL Server directly.
+- `adapter.Update(table)` is the only line that writes to the database. Comment it out and the edit survives only until the app closes — that is the exercise's “break it” step.
+- `SqlCommandBuilder` generates the `INSERT`/`UPDATE`/`DELETE` commands by inspecting the `SELECT`. It needs a primary key; `Products.Id` is the key.
+- `AddWithValue("@name", "%" + search + "%")` keeps the user's text out of the SQL string. If you concatenated it, a name containing `'` would break the query, and a malicious value could change its meaning.
+- `ExecuteNonQuery` returns the number of affected rows. It is the right call for `UPDATE`/`INSERT`/`DELETE`; `ExecuteReader` is for `SELECT`.
+- The search rebinds the grid to a filtered `DataTable`. Saving still uses a `SELECT` of the whole table, so edits to filtered rows are written correctly.
+
+---
+
 ## Exam check
 
 1. Vad är en primärnyckel?

@@ -235,6 +235,209 @@ Then: `btnCalc_Click` becomes 6 lines — parse, switch on operator, call, show.
 
 ---
 
+## Solution — compare after you finish
+
+This solution matches Lab 1's control names. If your form uses other names, rename the identifiers — the structure is the same.
+
+### Designer setup
+
+| Control | `(Name)` | `Text` / notes |
+|---|---|---|
+| TextBox | `txtTal1` | first number |
+| TextBox | `txtTal2` | second number |
+| RadioButton | `radPlus` | `+`, `Checked = true` |
+| RadioButton | `radMinus` | `−` |
+| RadioButton | `radGånger` | `×` |
+| RadioButton | `radDelat` | `÷` |
+| GroupBox | `grpOperator` | contains the four radios |
+| Button | `btnBeräkna` | `Text = "Beräkna"` |
+| Button | `btnRensa` | `Text = "Rensa"` |
+| Button | `btnStäng` | `Text = "Stäng"` |
+| Label | `lblResultat` | empty |
+
+### `Form1.cs`
+
+```csharp
+using System;
+using System.Windows.Forms;
+
+namespace Lab1Calculator
+{
+    public partial class Form1 : Form
+    {
+        public Form1()
+        {
+            InitializeComponent();
+        }
+
+        private void btnBeräkna_Click(object sender, EventArgs e)
+        {
+            // Four lines: read input, choose operation, calculate, show.
+            if (!TryReadInput(out decimal a, out decimal b))
+                return;
+
+            if (!TryCalculate(a, b, out decimal result))
+                return;
+
+            ShowResult(result);
+        }
+
+        private bool TryReadInput(out decimal a, out decimal b)
+        {
+            // Read both numbers before doing any math. If either is bad,
+            // put the cursor in the offending box and stop.
+            if (!TryReadDecimal(txtTal1.Text, out a))
+            {
+                ShowError("Tal 1 måste vara ett giltigt tal.", txtTal1);
+                b = 0m;
+                return false;
+            }
+
+            if (!TryReadDecimal(txtTal2.Text, out b))
+            {
+                ShowError("Tal 2 måste vara ett giltigt tal.", txtTal2);
+                return false;
+            }
+
+            return true;
+        }
+
+        private bool TryReadDecimal(string text, out decimal value)
+        {
+            // One place that knows how a TextBox becomes a decimal.
+            // TryParse uses the current culture, so "1,5" works on sv-SE.
+            return decimal.TryParse(text, out value);
+        }
+
+        private decimal ParseDecimal(string text)
+        {
+            // The exercise also asks for this signature, but returning 0 on
+            // failure is dangerous: 0 is a valid number and looks like success.
+            // It is kept here for comparison; the handler uses TryReadDecimal.
+            return decimal.TryParse(text, out decimal value) ? value : 0m;
+        }
+
+        private decimal Add(decimal a, decimal b)
+        {
+            return a + b;
+        }
+
+        private decimal Subtract(decimal a, decimal b)
+        {
+            return a - b;
+        }
+
+        private decimal Multiply(decimal a, decimal b)
+        {
+            return a * b;
+        }
+
+        private bool TryDivide(decimal a, decimal b, out decimal result)
+        {
+            // Division has a condition that the other operations do not.
+            // A bool result lets the caller decide what to tell the user.
+            if (b == 0m)
+            {
+                result = 0m;
+                return false;
+            }
+
+            result = a / b;
+            return true;
+        }
+
+        private bool TryCalculate(decimal a, decimal b, out decimal result)
+        {
+            // This is the "switch on operator" step. Only one branch runs.
+            if (radPlus.Checked)
+            {
+                result = Add(a, b);
+                return true;
+            }
+
+            if (radMinus.Checked)
+            {
+                result = Subtract(a, b);
+                return true;
+            }
+
+            if (radGånger.Checked)
+            {
+                result = Multiply(a, b);
+                return true;
+            }
+
+            if (radDelat.Checked)
+            {
+                // Division can fail, so it returns false and the caller stops.
+                return TryDivide(a, b, out result);
+            }
+
+            // The designer sets radPlus by default, so this should be
+            // unreachable. It is a safe fallback, not the normal path.
+            result = 0m;
+            MessageBox.Show("Välj ett räknesätt.");
+            return false;
+        }
+
+        private void ShowResult(decimal value)
+        {
+            // The label is formatted in exactly one place.
+            // "N2" gives two decimals with thousands separators.
+            lblResultat.Text = value.ToString("N2");
+        }
+
+        private void ShowError(string message, TextBox box)
+        {
+            MessageBox.Show(message);
+            box.Focus();
+            box.SelectAll();
+        }
+
+        private void btnRensa_Click(object sender, EventArgs e)
+        {
+            txtTal1.Clear();
+            txtTal2.Clear();
+            lblResultat.Text = "";
+            radPlus.Checked = true;
+            txtTal1.Focus();
+        }
+
+        private void btnStäng_Click(object sender, EventArgs e)
+        {
+            this.Close();
+        }
+    }
+}
+```
+
+### Why it is written this way
+
+- The handler is short because each method has **one job**. That is what “metoder med tydligt ansvar” means in the lab rubric.
+- `TryReadDecimal` keeps `TryParse` in one place. If you later decide to accept both comma and dot, you change one method instead of every handler.
+- `TryDivide` returns `bool` because division by zero is a **rule of the operation**, not an exception the user should see as a crash.
+- `TryCalculate` selects the operation and returns `false` for both “divide by zero” and “no operator selected”. The handler only needs to know “did it work?”.
+- `ShowResult` is the only method that formats `lblResultat`. If the lab asks for `N2` instead of `C`, you change one line.
+- `ParseDecimal` is deliberately **not** used. A method that returns `0` on failure cannot tell “the user typed 0” from “the user typed abc”. The exercise asks you to notice this design problem.
+- `_` is not needed here; no field state is kept. After `Rensa`, the form is back to its starting values.
+
+### A 6-line variant
+
+If your teacher insists on the literal six-line handler, this also satisfies the exercise:
+
+```csharp
+private void btnBeräkna_Click(object sender, EventArgs e)
+{
+    if (!TryReadInput(out decimal a, out decimal b)) return;
+    if (!TryCalculate(a, b, out decimal result)) return;
+    ShowResult(result);
+}
+```
+
+The braces and blank lines add physical lines, but the logic is the same three steps.
+
+---
+
 ## Exam check
 
 1. Vad skrivs ut?
