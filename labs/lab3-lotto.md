@@ -1,14 +1,14 @@
-# Lab 2 — Lotto
+# Lab 3 — Lotto
 
-> **Do after:** `docs/05`–`docs/08`. **No deadline.** Pass/fail.
+> **Do after:** lessons `16`–`21` (loops, Random, methods, arrays, Lists). **No deadline.** Pass/fail.
 > **Optional book practice:** Ch 5 *Random Number Guessing Game* (p. 337), *Dice Simulator* (p. 337); Ch 7 *Charge Account Validation* (p. 469), *Slot Machine* (p. 471). Extra reps only — the lab spec is self-contained.
-> **Docs:** `docs/05`–`docs/08`. Uses arrays, loops, validation, `Random`, methods, and one file. Do Lab 1 first if you have not wired a form yet.
+> **Docs:** the six lessons above, plus Lab 1 for the form/event loop. No files are needed; file persistence comes in lesson 22.
 
 ---
 
 ## What you build
 
-A Lotto simulator: the user enters **7 unique numbers between 1 and 35**, the program draws **7 unique numbers**, sorts both rows, and shows how many matched. Every played row is appended to a file so the history survives a restart.
+A Lotto simulator: the user enters **7 unique numbers between 1 and 35**, the program draws **7 unique numbers**, sorts both rows, and shows how many matched. Each played row is added to a history list for this session.
 
 ```
 ┌─ Lotto ────────────────────────────────────────┐
@@ -36,28 +36,28 @@ A Lotto simulator: the user enters **7 unique numbers between 1 and 35**, the pr
    - outside 1–35 → "Talet måste vara mellan 1 och 35."
    - duplicate → "Du har redan valt 12."
    - fewer/more than 7 → cannot happen with seven fields; with one field, "Ange exakt 7 tal."
-3. **Draw:** 7 **unique** numbers 1–35, in random order, then **sorted ascending** for display. Use a `Random` field created once (not inside the loop — see `docs/06`).
+3. **Draw:** 7 **unique** numbers 1–35, in random order, then **sorted ascending** for display. Use a `Random` field created once (not inside the loop — see lesson 17).
 4. **Compare:** count matches; display the matched numbers. The count must be correct even with duplicates in the draw (there should be none) and with the user's row sorted differently.
-5. **History file:** append one line per played row to `lottohistorik.txt` next to the `.exe` (`Application.StartupPath`). Load the file into the `ListBox` on `Form_Load`. Format: `din rad;dragning;antal träffar` (semicolon-separated; the numbers space-separated inside the fields). No timestamp — that would need `DateTime`, which is `docs/10`; this lab stays within `docs/05`–`docs/08`.
-6. **New draw / play again** resets the result but keeps the history; **Rensa** clears inputs and result.
+5. **History list:** after each play, add one line to `lstHistory`, newest first: `3 träff  Din: 3 7 12 …  Drag: 7 9 12 …`. Keep it in memory; no file and no timestamp in this lab.
+6. **New draw / play again** resets the result but keeps the history; **Rensa** clears inputs, result, and history.
 7. **Methods** (this is assessed — do not put everything in the button handler):
    ```csharp
    private bool ValidateRow(int[] row, out string error)
    private int[] DrawNumbers()
    private int CountMatches(int[] a, int[] b)
-   private void AppendHistory(int[] user, int[] draw, int matches)
-   private void LoadHistory()
+   private void AddHistory(int[] user, int[] draw, int matches)
+   private string FormatRow(int[] row)
    ```
-8. **No crash** on empty, letters, `0`, `36`, duplicates, huge numbers, or a missing/corrupt history file (catch `IOException` and show a friendly message; the game must still run).
+8. **No crash** on empty, letters, `0`, `36`, duplicates, or huge numbers.
 9. `AcceptButton` = Spela, sensible Tab order, `MaxLength = 2` on number fields.
 
 ## Build plan (2–3 h)
 
 1. **Seven fields + parse into `int[7]`** (30 min): a helper `bool TryReadRow(out int[] row, out string error)`; test with letters, 0, 36, duplicates.
 2. **Draw + sort** (30 min): `int[] draw = new int[7]`, loop with `do { n = _rng.Next(1, 36); } while (Array.IndexOf(draw, n, 0, i) != -1);` — or a `List<int>` with `Contains`. Sort with `Array.Sort`.
-3. **Compare + display** (30 min): nested loops or `Array.IndexOf`; display both rows with `string.Join(" ", row)`.
-4. **File append/load** (45 min): `StreamWriter(path, true)`, `File.ReadAllLines`, `Split(';')`; `try/catch` around both.
-5. **Polish + monkey test** (30 min): messages, buttons disabled during a draw if you animate, reset, tab order.
+3. **Compare + display** (30 min): nested loops or `Array.IndexOf`; display both rows with `FormatRow(row)`.
+4. **History display** (20 min): `FormatRow(row)`, format one line, `lstHistory.Items.Insert(0, line)`.
+5. **Polish + monkey test** (30 min): messages, reset, tab order, history cap at 20 rows.
 
 ### The one algorithm to get right
 
@@ -83,6 +83,23 @@ private int[] DrawNumbers()
 
 `Random.Next(1, 36)` returns 1–35. `Next(1, 35)` returns 1–34 — the classic off-by-one.
 
+`FormatRow` keeps the history readable without `string.Join` (that comes in lesson 24):
+
+```csharp
+private string FormatRow(int[] row)
+{
+    string line = "";
+    for (int i = 0; i < row.Length; i++)
+    {
+        if (i > 0) line += " ";
+        line += row[i];
+    }
+    return line;
+}
+```
+
+
+
 ---
 
 ## Acceptance checklist
@@ -91,10 +108,9 @@ private int[] DrawNumbers()
 - [ ] Duplicate input rejected with a message naming the duplicate
 - [ ] `0`, `36`, `-1`, `abc`, empty → specific Swedish messages, no crash
 - [ ] Match count correct for 0, 1, and 7 matches (test by forcing the draw in debugger or a temporary "fusk" button you remove before hand-in)
-- [ ] History line appended and reloaded after restart
-- [ ] Corrupt/missing history file → message, program continues
+- [ ] History line added after each play, newest first
+- [ ] Rensa clears the history list
 - [ ] Spela twice in a row works (no stale state)
-- [ ] File is created in `bin\Debug`, not in `Documents` (check the path in the message if unsure)
 
 ## Common failures
 
@@ -103,19 +119,18 @@ private int[] DrawNumbers()
 | Duplicates in the draw | `new Random()` inside the loop (same seed) or no duplicate check | one `Random` field; `do-while` + `IndexOf` |
 | Always `0` matches | comparing strings (`"7" != "7 "`) or comparing unsorted arrays by index | compare values with `IndexOf`/nested loops |
 | Numbers 1–34 only | `Next(1, 35)` | `Next(1, 36)` |
-| History lost on restart | wrote with `CreateText` (overwrites) or wrong path | `new StreamWriter(path, true)`; `Application.StartupPath` |
-| Crash on missing file | `ReadAllLines` without `try/catch` | catch `FileNotFoundException`/`IOException` |
-| History shows `System.Int32[]` | `listBox.Items.Add(row)` | `string.Join(" ", row)` |
+| History shows `System.Int32[]` | `lstHistory.Items.Add(row)` | `FormatRow(row)` |
 | User can type 3 digits | no `MaxLength` | `MaxLength = 2` (and still validate) |
 
 ## Stretch
 
 - **Statistics:** after 20 plays, show how often each number 1–35 has been drawn (int array of size 36, Ch 7).
-- **Simulated weeks:** a "Spela 10 veckor" button that draws 10 rows and reports the best match — uses loops + file append.
+- **Simulated weeks:** a "Spela 10 veckor" button that draws 10 rows and reports the best match — uses loops.
+- **File history (after lesson 22):** append each row to `lottohistorik.txt` and reload it in `Form_Load`.
 - **Colour the matches** in the history with `DrawItem` — optional, owner-draw is beyond the exam.
 
 ## Hand-in
 
-`Lab2Lotto/` + `README.txt` (name, how to run, one field vs seven, known limitations). No report required.
+`Lab3Lotto/` + `README.txt` (name, how to run, one field vs seven, known limitations). No report required.
 
-Next: `labs/lab3-text-editor.md`.
+Next: `labs/lab4-text-editor.md`.

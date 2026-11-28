@@ -1,6 +1,6 @@
-# Lab 6 — StudyTracker (capstone, optional)
+# Lab 7 — StudyTracker (capstone, optional)
 
-> **Do after:** `docs/10`–`docs/15`. **No deadline. Optional, but the best exam practice in the course.** This lab adds no new C# concepts: it makes you combine classes, a collection, files, LINQ, and a second form in one program.
+> **Do after:** lessons `26`–`35`. **No deadline. Optional, but the best exam practice in the course.** This lab adds no new C# concepts: it makes you combine classes, a collection, files, LINQ, and a second form in one program.
 > **Optional book practice:** Ch 10 *Employee Class* / *RetailItem Class*, Ch 11 *Playlist Application*, Ch 15 *Unique Words* / *Text File Analysis*. Extra reps only; the spec below is self-contained.
 
 ---
@@ -16,7 +16,7 @@ A small study tracker:
 - Save/load the list to `kurser.csv` next to the `.exe`.
 - Open an **About/Statistics** form that shows the summary — a second form, opened with `ShowDialog()`.
 
-This is the same shape as Lab 4, but smaller and focused on **LINQ over objects**. If you can build this without looking back at the book, you are ready for the exam's programming questions.
+This is the same shape as Lab 5, but smaller and focused on **LINQ over objects**. If you can build this without looking back at the book, you are ready for the exam's programming questions.
 
 ---
 
@@ -167,7 +167,7 @@ Answer in your own words:
 
 ## Stretch (only after acceptance)
 
-- Store the data in LocalDB (`docs/14`) instead of CSV; keep the same UI and repository methods.
+- Store the data in LocalDB (lesson 35) instead of CSV; keep the same UI and repository methods.
 - Add an interface `ISaveable { string ToCsv(); }` implemented by `Course`; make the repository save any `List<ISaveable>`.
 - Add a second filter that combines two conditions with `&&`, and one that uses `||`; test the difference.
 - Write three unit-style checks as buttons: `TestEmptySummary`, `TestMalformedLine`, `TestFilterKeepsMaster`.

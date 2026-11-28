@@ -1,8 +1,8 @@
-# Lab 5 — Warehouse (optional, grade lift)
+# Lab 6 — Warehouse (optional, grade lift)
 
-> **Do after:** `docs/13` and `docs/15`. **No deadline. Optional.** A clean Lab 4 beats a broken Lab 5; do this only if Lab 4 is finished and you can still answer every exam question in `docs/05`–`docs/12`.
+> **Do after:** lessons `31`–`35` (inheritance, polymorphism, interfaces, LINQ, database). **No deadline. Optional.** A clean Lab 5 beats a broken Lab 6; do this only if Lab 5 is finished and you can still answer the exam questions from lessons 11–30.
 > **Optional book practice:** Ch 12 *Ship, CruiseShip, CargoShip* (p. 805), *String Extension Methods* (p. 806), *Crypto Interface* (p. 806); Ch 15 for the summary queries. Extra reps only; the lab below is self-contained.
-> **Docs:** `docs/13`, `docs/15`. Reuses Lab 4's repository/CSV habits. Read both briefs **before** starting; the LINQ summary needs `docs/15`. If you have not read them, skip Lab 5; Lab 4 and the mocks are worth more.
+> **Docs:** lessons 31–35. Reuses Lab 5's repository/CSV habits. Read the five lessons **before** starting; the LINQ summary needs lesson 34. If you have not read them, skip Lab 6; Lab 5 and the mocks are worth more.
 
 ---
 
@@ -51,11 +51,11 @@ A warehouse inventory where **one list holds different kinds of items**, each be
                             WarrantyMonths = (int)numWarranty.Value };
    }
    ```
-8. **Summary panel** (LINQ, `docs/15`): total inventory value (`Sum`), count expiring within 3 days (`Count` + `Where`), count with warranty ≥ 12 months (`OfType<Durable>().Count(...)` or `is`), grouped count/value per kind (`GroupBy`).
+8. **Summary panel** (LINQ, lesson 34): total inventory value (`Sum`), count expiring within 3 days (`Count` + `Where`), count with warranty ≥ 12 months (`OfType<Durable>().Count(...)` or `is`), grouped count/value per kind (`GroupBy`).
 9. **Sort/Filter:** a ComboBox "Alla / Färskvaror / Hållbara" filtering with `OfType<Perishable>()` / `OfType<Durable>()`; a search box on name.
 10. **Persistence:** `lager.csv`, UTF-8, one line per item with a type tag; load uses a `switch` on the tag to construct the right subclass (the factory again). Missing file → samples; corrupt line → skip with a status message, do not crash.
 11. **Extension method** (book §12.4): `static class ItemExtensions { public static string ShortLabel(this Item item) => ...; }` used somewhere real (e.g. the ListBox or a tooltip).
-12. Validation, Swedish messages, `try/catch` on file I/O, `AcceptButton`/`CancelButton` — same standard as Lab 4.
+12. Validation, Swedish messages, `try/catch` on file I/O, `AcceptButton`/`CancelButton` — same standard as Lab 5.
 
 ## Report (1–2 pages)
 
@@ -82,7 +82,7 @@ A warehouse inventory where **one list holds different kinds of items**, each be
 
 ## Stretch
 
-- **Database:** replace CSV with LocalDB + ADO.NET (Ch 13): table `Items(Id, Type, Name, Price, Quantity, BestBefore, WarrantyMonths)`, a `DataGridView` bound to a `DataTable`, and a Save button that calls `adapter.Update(table)`. Nullable columns for the type-specific fields. The book's `UpdateAll`/TableAdapter designer is .NET Framework-only; `docs/14` has the .NET 8+ version. Only if the database cooperates — CSV is fully acceptable.
+- **Database:** replace CSV with LocalDB + ADO.NET (lesson 35): table `Items(Id, Type, Name, Price, Quantity, BestBefore, WarrantyMonths)`, a `DataGridView` bound to a `DataTable`, and a Save button that calls `adapter.Update(table)`. Nullable columns for the type-specific fields. The book's `UpdateAll`/TableAdapter designer is .NET Framework-only; lesson 35 has the .NET 8+ version. Only if the database cooperates — CSV is fully acceptable.
 - **Expiry report:** a second form listing items expiring within 7 days, sorted by date, with a "kassera" button that sets quantity to 0.
 - **Generic repository:** `Repository<T> where T : Item` — beyond the book, only for fun.
 
@@ -92,4 +92,4 @@ Do not start a WPF rewrite, a login system, or a plugin architecture. The exam d
 
 `Lab5Warehouse/` + `README.txt` + `report.md`. State clearly whether the database stretch is included.
 
-Next: `labs/lab6-capstone.md` (optional) — combines classes, LINQ, CSV, and a second form. After it: mocks, weak spots, cheat sheet, sleep. No dates.
+Next: `labs/lab7-capstone.md` (optional) — combines classes, LINQ, CSV, and a second form. After it: mocks, weak spots, cheat sheet, sleep. No dates.
